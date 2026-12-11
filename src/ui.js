@@ -94,7 +94,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
 function applyWorking(working,source,profileOrigin=null){
  clearActualInput();
  Object.assign(state,working,{source,profileOrigin});
- r06Reset();
+ r06Reset();r08Reset();
  const {adjustment,annual,revision:active}=working;
  const selectedRevision=working.revisions.find(r=>r.id===working.selectedRevision);
  $('material').value=adjustment.material;$('price').value=adjustment.price;

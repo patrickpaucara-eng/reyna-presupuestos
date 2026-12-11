@@ -1,4 +1,4 @@
-name: Windows Edge R07 Acceptance
+name: Windows Edge R08 Acceptance
 on:
   push:
     paths:
@@ -60,7 +60,7 @@ jobs:
           ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
           if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Microsoft Edge was not found; no browser download attempted.' }
           $env:PATH = ((Resolve-Path pilot-qa-output/venv/Scripts).Path + [IO.Path]::PathSeparator + $env:PATH)
-          $env:REYNA_R07_PROOF = (Resolve-Path pilot-qa-output).Path
+          $env:REYNA_R08_PROOF = (Resolve-Path pilot-qa-output).Path
           & node windows/browser-smoke.cjs windows-output/Presupuestos.html excel/05_Carga.xlsx 2>&1 |
             Tee-Object -FilePath pilot-qa-output/EDGE_BROWSER.txt
           if ($LASTEXITCODE -ne 0) { throw 'Live Edge browser smoke failed.' }
@@ -84,4 +84,5 @@ jobs:
           path: |
             pilot-qa-output/NODE_HARNESS.txt
             pilot-qa-output/EDGE_BROWSER.txt
-            pilot-qa-output/R07_Costeo_Actividades_2027-01.xlsx
+            pilot-qa-output/R08_Informe_Decision_2027.xlsx
+            pilot-qa-output/R08_Informe_Decision_2027_Edge.pdf

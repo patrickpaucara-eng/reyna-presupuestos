@@ -726,3 +726,77 @@ test('R07 standalone backup cannot add duplicate cost; missing optional analytic
  assert.ok(!('r07'in saved.lot.inputs));
  assert.throws(()=>evalJS('prepareLotView(state.base[0],{...state.lotAllocation.inputs,r07:{...R07_DEMO,injected:99}})'),/seis inductores/);
 });
+
+const r08Oracle=JSON.parse(fs.readFileSync(path.join(here,'R08_ESPERADOS.json'),'utf8'));
+test('R08 actual XLSX: 3 annual cases, 36 monthly policy rows, DuPont, bridge and printable Excel match independent Decimal oracle',async()=>{
+ const x=await r06Prepare(),{ids,evalJS,output}=x;
+ await ids['r06-close'].onchange({target:{files:[file(fs.readFileSync(exactCloseXlsx),'CIERRE_T1_R06.xlsx')]}});
+ const before=evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.lotAllocation,state.rolling])');
+ const frozenHash=require('node:crypto').createHash('sha256').update(fs.readFileSync(fixture)).digest('hex');
+ assert.equal(frozenHash,r08Oracle.sha.xlsx);
+ assert.equal(ids['r08-export'].disabled,true);assert.equal(ids['r08-print'].disabled,true);
+ ids['r08-volume'].value='0';ids['r08-form'].onsubmit({preventDefault(){}});
+ const report=evalJS('r08Current');
+ assert.equal(report.cases.length,3);
+ assert.equal(report.volume,0);
+ assert.match(report.recommendation,/No elevar ningún escenario.*Optimista/);
+ assert.ok(report.cases.every(c=>!c.eligible&&c.monthly.length===12));
+ const cols={sales:'totals.sales',profit:'totals.profit',cash:'totals.cash',margin:'totals.margin',avg_assets:'dup.avgAssets',avg_equity:'dup.avgEquity',turnover:'dup.turnover',multiplier:'dup.multiplier',roe:'dup.roe',check:'dup.gap'};
+ for(const expected of r08Oracle.cases.filter(x=>x.scope==='Año')){
+  const c=report.cases.find(x=>x.name===expected.case);
+  for(const [key,fn] of Object.entries(cols))nearly(fn.split('.').reduce((o,k)=>o[k],c),Number(expected[key]));
+  nearly(c.dup.product,c.dup.roe);
+  assert.equal(c.monthly.filter(m=>m.margin!==null&&m.margin<m.minMargin).map(m=>m.period).join(','),expected.margin_months.join(','));
+  assert.equal(c.monthly.filter(m=>m.issues.includes('CIF superior al tope')).map(m=>m.period).join(','),expected.cif_months.join(','));
+  assert.equal(c.monthly.filter(m=>m.issues.includes('Caja final negativa')).map(m=>m.period).join(','),expected.cash_months.join(','));
+  assert.equal(c.counts.material,0);nearly(c.minCash.cash,Number(expected.min_cash));assert.equal(c.minCash.period,expected.min_period);
+  for(const k of ['sales','profit','cash'])nearly(c.bridge.reconciliation[k],0);
+ }
+ for(const r of r08Oracle.bridge.filter(x=>x.scope==='Año'&&x.case!=='Control volumen/precio')){
+  const row=report.cases.find(c=>c.name===r.case).bridge.steps.find(x=>x.step===r.driver);
+  for(const k of ['sales','profit','cash'])nearly(row.change[k],Number(r[k]));
+ }
+ const january=report.cases.map(c=>c.monthly[0]);
+ for(const e of r08Oracle.cases.filter(x=>x.scope==='Enero')){
+  const p=report.cases.findIndex(c=>c.name===e.case);for(const k of ['sales','profit','cash','margin'])nearly(january[p][k],Number(e[k]));
+ }
+ assert.equal(ids['r08-export'].disabled,false);assert.equal(ids['r08-print'].disabled,false);
+ evalJS('window.print=()=>{document.body.dataset.printAssert=document.body.dataset.printR08}');
+ ids['r08-print'].onclick();assert.equal(evalJS('document.body.dataset.printAssert'),'1');assert.equal(evalJS('document.body.dataset.printR08'),undefined);
+ ids['r08-export'].onclick();const filename='R08_Informe_Decision_2027.xlsx';
+ const bytes=Buffer.from(await output.get(filename).arrayBuffer());const side=spawnSync('python',[path.join(__dirname,'verify-r08-export.py')],{input:bytes,encoding:'utf8'});
+ assert.equal(side.status,0,side.stderr);if(process.env.REYNA_R08_EXPORT==='1')fs.writeFileSync(path.join(here,filename),bytes);
+ assert.equal(evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.lotAllocation,state.rolling])'),before);
+});
+test('R08 applies volume then price including interaction; rejects invalid controls and distinguishes no-sales metrics',async()=>{
+ const x=await r06Prepare(),{ids,evalJS,output}=x;
+ const before=evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.lotAllocation])');
+ ids['r08-volume'].value='10';ids['r08-volume'].oninput();ids['r08-form'].onsubmit({preventDefault(){}});
+ const positive=evalJS('r08Current.cases.find(c=>c.name==="Optimista")');
+ const ex=r08Oracle.interaction.find(x=>x.case==='Control volumen/precio'&&x.scope==='Año');
+ for(const [name,amount] of [['Volumen',Number(ex.vol)],['Precio',Number(ex.price)+Number(ex.interaction)]]){
+  nearly(positive.bridge.steps.find(r=>r.step===name).change.sales,amount);
+ }
+ nearly(positive.totals.sales-220970,Number(ex.total));
+ assert.equal(positive.monthly[0].sold,1100);assert.equal(positive.monthly[0].made,1150);
+ assert.equal(evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.lotAllocation])'),before);
+ for(const v of ['-30.1','50.1','']){
+  ids['r08-volume'].value=v;ids['r08-volume'].oninput();ids['r08-form'].onsubmit({preventDefault(){}});
+  assert.equal(evalJS('r08Current'),null);
+  assert.equal(ids['r08-export'].disabled,true);assert.equal(ids['r08-print'].disabled,true);
+  assert.match(ids.notice.textContent,/−30 % y \+50 %/);
+ }
+ const noSales=evalJS('r08DuPont(state.base.map(row=>({...row,sales:0})),state.data.opening)');
+ assert.equal(noSales.margin,null);assert.equal(noSales.product,null);assert.equal(noSales.gap,null);
+ const exactLimit=evalJS('r08Month({margin:.20,cif:2500,cash:0},state.data.policy,10)');
+ assert.equal(exactLimit.issues.length,0);
+ const roundingCif=evalJS('r08Month({margin:.20,cif:2500.004,cash:0},state.data.policy,10)');
+ assert.equal(roundingCif.issues.length,0);
+ const gap=evalJS('r08Month({margin:.1999,cif:2500.006,cash:-1},state.data.policy,10.1)');
+ assert.equal(gap.issues.length,4);
+ const hypothetical=evalJS('r08Report({...state.data,policy:{margen_minimo:.2,cif_max_s:10000,alza_mp_max:.1}},state.base,0)');
+ assert.match(hypothetical.recommendation,/Elevar Optimista a revisión.*antes de aprobar/);
+ assert.ok(hypothetical.cases.find(x=>x.name==='Optimista').eligible);
+ assert.equal(hypothetical.cases.find(x=>x.name==='Pesimista').eligible,false);
+ ids['r08-export'].onclick();assert.equal(output.size,0);
+});

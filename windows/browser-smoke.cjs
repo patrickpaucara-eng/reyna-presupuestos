@@ -66,7 +66,7 @@ class Cdp {
 }
 
 async function main(htmlArg, workbookArg) {
-  if (!htmlArg || !workbookArg || !process.env.REYNA_BROWSER || !process.env.REYNA_R07_PROOF)
+  if (!htmlArg || !workbookArg || !process.env.REYNA_BROWSER || !process.env.REYNA_R08_PROOF)
     throw new Error('Usage: REYNA_BROWSER=<Edge path> node windows/browser-smoke.cjs <packaged html> <xlsx>');
   const html = path.resolve(htmlArg), workbook = path.resolve(workbookArg);
   const hash = createHash('sha256').update(await fs.readFile(html)).digest('hex');
@@ -79,8 +79,8 @@ async function main(htmlArg, workbookArg) {
   assert.equal(fullHash, 'bea8190e4fd190a93d8327ad4d2645e3b93a86bb74ece1c96f67735d3eb2730f');
   assert.equal(partialHash, '1825c79241e22bfc74c055f5a33732fa286a595e29a40a9f5df7a11f1bea4745');
 
-  const proof = path.resolve(process.env.REYNA_R07_PROOF);
-  assert.equal(hash, '42c82a7aa85bf3a29c14eff72a8cac734e41f1d07893530e2e4a1195dd7bf132', 'Not the exact R07 candidate');
+  const proof = path.resolve(process.env.REYNA_R08_PROOF);
+  assert.equal(hash, '5386fe8d582e9b14f71253380169a2920b88bfb5b36ba050b412c3a2bbc4b869', 'Not the exact R08 candidate');
   assert.equal(fixtureHash, '7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a', 'Unexpected budget workbook');
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'reyna-browser-'));
   const child = spawn(process.env.REYNA_BROWSER, [
@@ -153,69 +153,66 @@ async function main(htmlArg, workbookArg) {
     };
     const message = () => client.evaluate("document.querySelector('#r06-message').textContent");
     const nativeBase = await client.evaluate("document.querySelector('#monthly').textContent");
-    const q = async selector => client.evaluate("document.querySelector("+JSON.stringify(selector)+").textContent");
-    const set = (id,value) => client.evaluate("document.getElementById("+JSON.stringify(id)+").value="+JSON.stringify(value));
-    const notice = () => q('#notice');
-    const rows = async selector => client.evaluate("[...document.querySelectorAll("+JSON.stringify(selector)+")].map(x=>Array.from(x.cells,c=>c.textContent))");
-    const trace = () => rows('#r07-output .detailbox:first-of-type tbody tr');
-    assert.equal(await client.evaluate("document.querySelector('#period').value"),'2027-01');
-    await click('#abc-panel > summary');
-    assert.equal(await client.evaluate("document.querySelector('#abc-panel').open"),true);
-    const submit = () => click('#abc button[type=submit]');
-    await click('#abc-demo'); await submit();
-    assert.match(await notice(),/Costos reconciliados/);
-    const t=await trace(), l=await q('#abc-output');
-    assert.equal(t.length,6);
-    assert.match(t[0][0],/CIF-COR.*Plan.cif_corte_s/);
-    assert.match(t[3][0],/G-ADM.*Plan.gasto_admin_s/);
-    assert.deepEqual(t.map(r=>value(r[3])),[1000,1000,200,700,300,100]);
-    assert.deepEqual(t.slice(0,2).map(r=>r.slice(7).map(value)),[[600,400],[350,650]]);
-    assert.deepEqual(t[3].slice(7).map(value),[490,210]);
-    assert.ok(l.includes('9,550.00'));
-    await set('abc-cut-a',80); await submit();
-    assert.deepEqual((await trace())[0].slice(7).map(value),[500,500]);
-    assert.ok((await q('#abc-output')).includes('9,550.00'));
-    await click('#abc-demo'); await submit();
-    assert.deepEqual(await trace(),t);
-    await set('r07-admin-a',0); await set('r07-admin-b',0); await submit();
-    assert.equal(await client.evaluate("document.querySelector('#notice').dataset.error"),'true');
-    assert.match(await notice(),/no hay consumo.*último reparto válido/);
-    assert.deepEqual(await trace(),t);
-    assert.equal(await q('#abc-output'),l);
+    const q = selector => client.evaluate("document.querySelector("+JSON.stringify(selector)+").textContent");
+    const rows = selector => client.evaluate("[...document.querySelectorAll("+JSON.stringify(selector)+")].map(x=>Array.from(x.cells,c=>c.textContent))");
+    await click('#simGo'); await click('#r08-panel > summary');
+    assert.equal(await client.evaluate("document.querySelector('#r08-panel').open"),true);
+    assert.equal(await client.evaluate("document.querySelector('#r08-export').disabled"),true);
+    await click('#r08-form button[type=submit]');
+    assert.match(await q('#notice'),/Informe de decisión calculado/);
     assert.equal(await q('#monthly'),nativeBase);
-    assert.equal(await client.evaluate("document.querySelector('#r07-export').disabled"),false);
-    console.log('PASS: January six traced pools, cut 600/400 to 500/500 after editing driver, production S/ 9550; invalid zero-total administrative driver rejected without changing plan or last valid trace.');
+    const tables='#r08-report section.detailbox';
+    const annual=await rows(tables+':nth-of-type(1) tbody tr'), dupont=await rows(tables+':nth-of-type(3) tbody tr');
+    assert.deepEqual(annual.map(r=>[r[0],value(r[6]),value(r[7])]),[['Pesimista',18.34,39570.88],['Base',23.29,52021.10],['Optimista',26.64,61962.58]]);
+    assert.deepEqual(dupont.map(r=>[r[0],value(r[6]),value(r[7]),value(r[8])]),[['Pesimista',129.85,129.85,0],['Base',142.43,142.43,0],['Optimista',149.64,149.64,0]]);
+    const decisions=await rows(tables+':nth-of-type(2) tbody tr');
+    assert.ok(decisions.every(r=>r[1]==='No elevar' && ['2027-10','2027-11','2027-12'].every(m=>r[2].includes(m))));
+    assert.match(await q('#r08-report'),/No elevar ningún escenario tal como está/);
+    const monthTables = [];
+    for(let i=5;i<=7;i++){
+      const m=await rows(tables+':nth-of-type('+i+') tbody tr');
+      assert.equal(m.length,12);
+      assert.deepEqual(m.filter(r=>/CIF superior/.test(r[6])).map(r=>r[0]),['2027-10','2027-11','2027-12']);
+      monthTables.push(m);
+    }
+    assert.ok(monthTables[0].every(r=>/Margen inferior/.test(r[6])));
+    assert.ok(monthTables.slice(1).every(m=>m.every(r=>!/Margen inferior/.test(r[6]))));
+    console.log('PASS: annual margin, cash and ROE match all three cases; pessimistic margin below threshold in 12/12 months, all cases CIF exceeded October-December, no case eligible.');
     await client.call('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:proof});
-    await click('#r07-export');
-    const xls=path.join(proof,'R07_Costeo_Actividades_2027-01.xlsx');
-    const xlsBody=await poll(async()=>{const b=await fs.readFile(xls);return b.length>1000&&b[0]===80&&b[1]===75?b:null;},'Native browser R07 XLSX download');
+    await click('#r08-export');
+    const xls=path.join(proof,'R08_Informe_Decision_2027.xlsx');
+    const xlsBody=await poll(async()=>{const b=await fs.readFile(xls);return b.length>1000&&b[0]===80&&b[1]===75?b:null;},'Native browser R08 XLSX download');
     const excelHash=createHash('sha256').update(xlsBody).digest('hex');
-    assert.equal(excelHash,'612ae9c7f5d4d020a1a83c85adf13e1c47216335d17c39b435e80f3f6a200d7c','Browser trace workbook differs from exact expected bytes');
-    const verify=spawnSync('python',[path.join(rootDir,'test','verify-r07-export.py'),xls],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});
+    assert.equal(excelHash,'74d39f5c5a0f8d9b52e11d17817667f0c0831f8e1c65e29bbdc8fc09b4726691','Browser decision workbook differs from exact expected bytes');
+    const verify=spawnSync('python',[path.join(rootDir,'test','verify-r08-export.py'),xls],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}});
     assert.equal(verify.status,0,verify.stdout+verify.stderr);
     console.log(verify.stdout.trim());
-    console.log('PASS: browser downloaded exact four-sheet ABC XLSX after rejected control.');
-    await click('#simGo'); await click('#r06-panel > summary');
-    await transfer('#r06-close',full);
-    await poll(async()=>/^Cierre 2027-03 conciliado/.test(await message()),'Prior R06 full T1 close remains compatible');
-    const revised=await rows('#r06-output .detailbox:nth-of-type(2) tbody tr');
-    assert.equal(revised.length,12);
-    assert.equal(value(revised[3][5]),11020.30);
-    assert.equal(value(revised[11][5]),48123.68);
-    assert.ok(revised.every(r=>value(r[7])===0));
-    assert.deepEqual(await trace(),t);
-    assert.equal(await q('#monthly'),nativeBase);
-    console.log('PASS: R06 regression in exact R07 HTML: full T1 closure, 12 balances, April cash 11020.30 and December cash 48123.68; ABC trace retained.');
+    // Verify the print button calls the real API under the scoped flag, then render
+    // CDP with that same transient flag. The headless dialog itself is not exercised.
+    const printState=await client.evaluate("(() => { const old=window.print; let observed=null; window.print=()=>{observed=document.body.dataset.printR08;}; try {document.querySelector('#r08-print').click(); return {observed,cleared:!document.body.dataset.printR08}; }finally {window.print=old;} })()");
+    assert.deepEqual(printState,{observed:'1',cleared:true});
+    await client.evaluate("document.body.dataset.printR08='1'; true");
+    await client.call('Emulation.setEmulatedMedia',{media:'print'});
+    const printCss=await client.evaluate("(() => { const show=(s)=>getComputedStyle(document.querySelector(s)).display!=='none'; return [show('#r08-report'),show('#comparison'),show('#r08-form'),show('#quarter-panel')]; })()");
+    assert.deepEqual(printCss,[true,false,false,false]);
+    const print=await client.call('Page.printToPDF',{landscape:true,paperWidth:8.27,paperHeight:11.69,printBackground:true,marginTop:.35,marginBottom:.35,marginLeft:.35,marginRight:.35});
+    const pdf=Buffer.from(print.data,'base64');
+    assert.equal(pdf.subarray(0,5).toString('ascii'),'%PDF-');
+    assert.ok(pdf.length>=10000);
+    await fs.writeFile(path.join(proof,'R08_Informe_Decision_2027_Edge.pdf'),pdf);
+    await client.evaluate("delete document.body.dataset.printR08; true");
+    await client.call('Emulation.setEmulatedMedia',{media:''});
+    console.log('PASS: print button requested native print with R08-only flag; Edge produced an A4 landscape PDF of scoped report through automated CDP.');
     assert.deepEqual(client.errors, [], 'Uncaught page exceptions');
     assert.deepEqual(client.network, [], 'Packaged app attempted an HTTP(S) request');
     console.log('PASS: file:// browser; zero HTTP(S) requests.');
     console.log('browser=' + meta.Browser);
     console.log('html.sha256=' + hash);
     console.log('fixture.sha256=' + fixtureHash);
-    console.log('full.close.sha256=' + fullHash);
     console.log('export.xlsx.sha256=' + excelHash);
+    console.log('export.pdf.sha256=' + createHash('sha256').update(pdf).digest('hex'));
     console.log('source.commit=' + (process.env.GITHUB_SHA || 'local'));
-    console.log('Scope: exact Windows Edge, native XLSX download with Decimal verification, rejected input and R06 regression. Not physical double click, print or production acceptance.');
+    console.log('Scope: native Edge XLSX download and automated report-only PDF, not physical double click, system print dialog or production acceptance.');
 
   } finally {
     if (client) {
