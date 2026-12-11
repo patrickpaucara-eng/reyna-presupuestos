@@ -144,14 +144,15 @@ test('native XLSX exports can be read with openpyxl and preserve numeric evidenc
  ids.demo.onclick();
  ids['export08'].onclick();assert.equal(output.size,0);
  ids['year-units'].value='3';ids['year-price'].value='2';ids['year-mp'].value='5';ids.forecast.onsubmit({preventDefault(){}});
+ ids['abc-demo'].onclick();ids.abc.onsubmit({preventDefault(){}});
  ids.material.value='10';ids.price.value='-5';ids.scenario.onsubmit({preventDefault(){}});
  ids['quarter-no'].value='1';
  ids['actual-sales'].value=String(x.evalJS('state.base.slice(0,3).reduce((a,r)=>a+r.sales,0)')*.9);
  ids['actual-cogs'].value=String(x.evalJS('state.base.slice(0,3).reduce((a,r)=>a+r.cogs,0)')*1.1);
  ids.quarter.onsubmit({preventDefault(){}});
  for(const [id,filename,sheets,cell,value] of [
-  ['export06','06_Resultados_REYNA.xlsx',['Ficha','Base','Escenario'],['Base','E2'],15000],
-  ['export07','07_Analitica_REYNA.xlsx',['Ficha','DuPont','Politicas','Historico','Riesgo'],['Riesgo','B10'],314159265],
+  ['export06','06_Resultados_REYNA.xlsx',['Ficha','Base','Escenario','CosteoLotes'],['CosteoLotes','B5'],9550],
+  ['export07','07_Analitica_REYNA.xlsx',['Ficha','DuPont','Politicas','Historico','Riesgo','Energia'],['Riesgo','B10'],314159265],
   ['export08','08_Proyecciones_REYNA.xlsx',['Ficha','Proyeccion','Revision'],['Proyeccion','A2'],2028]
  ]){
   ids[id].onclick();
@@ -165,4 +166,42 @@ test('native XLSX exports can be read with openpyxl and preserve numeric evidenc
    fs.writeFileSync(path.join(process.env.REYNA_TEST_EXPORT_DIR,name),Buffer.from(await b.arrayBuffer()));
   }
  }
+});
+test('energy OLS identifies known slope, rejects no x variation and predicts exact planned volumes',()=>{
+ const x=setup(),{ids,evalJS}=x;
+ ids.demo.onclick();
+ const r=evalJS('historyRegression(state.data.history)');
+ const hist=JSON.parse(evalJS('JSON.stringify(state.data.history)'));
+ const expected=spawnSync('python',['-c','import json, statistics, sys; h=json.load(sys.stdin); print(json.dumps(statistics.linear_regression([r["unidades_producidas"] for r in h],[r["energia_s"] for r in h])))'],{input:JSON.stringify(hist),encoding:'utf8'});
+ assert.equal(expected.status,0);
+ const [slope,intercept]=JSON.parse(expected.stdout);
+ nearly(r.slope,slope);nearly(r.intercept,intercept);
+ const f=evalJS('energyProjection(state.base,historyRegression(state.data.history))');
+ assert.equal(f.length,12);nearly(f[0].energy,Math.max(0,intercept+1050*slope));
+ assert.ok(f.every(m=>m.p10<=m.p90&&m.energy>=0));
+ assert.equal(evalJS("historyRegression(Array.from({length:12},(_,i)=>({unidades_producidas:100,energia_s:i})))"),null);
+ const synthetic=evalJS('historyRegression(Array.from({length:10},(_,i)=>({unidades_producidas:i,energia_s:5+3*i})))');
+ nearly(synthetic.slope,3);nearly(synthetic.intercept,5);nearly(synthetic.rmse,0);nearly(synthetic.r2,1);
+ const constant=evalJS('historyRegression(Array.from({length:10},(_,i)=>({unidades_producidas:i,energia_s:22})))');
+ nearly(constant.slope,0);assert.equal(constant.r2,null);
+});
+test('two-lot driver costing reconciles every cost pool and persists without changing the plan',async()=>{
+ const x=setup(),{ids,evalJS}=x;
+ ids.demo.onclick();
+ const baseline=evalJS('JSON.stringify(state.base)');
+ ids['abc-demo'].onclick();ids.abc.onsubmit({preventDefault(){}});
+ const r=evalJS('state.lotAllocation.result');
+ assert.match(ids.notice.textContent,/reconciliados/);
+ assert.equal(r.lots[0].units+r.lots[1].units,1050);
+ nearly(r.lots[0].cut,600);nearly(r.lots[1].cut,400);
+ nearly(r.lots[0].arm,350);nearly(r.lots[1].arm,650);
+ nearly(r.lots[0].dep+r.lots[1].dep,200);nearly(r.sum,9550);nearly(r.diff,0);
+ assert.equal(evalJS('JSON.stringify(state.base)'),baseline);
+ assert.throws(()=>evalJS('twoLotAllocation(state.base[0],{unitsA:1050,cutA:120,cutB:80,armA:70,armB:130})'),/Cada lote/);
+ assert.throws(()=>evalJS('twoLotAllocation(state.base[0],{unitsA:50,cutA:0,cutB:0,armA:70,armB:130})'),/minutos en cada actividad/);
+ ids.save.onclick();
+ const copy=setup(), saved=await x.output.get('REYNA-respaldo.json').text();
+ await copy.ids.reopen.onchange({target:{files:[file(saved,'respaldo.json')]}});
+ assert.equal(copy.evalJS('JSON.stringify(state.lotAllocation)'),evalJS('JSON.stringify(state.lotAllocation)'));
+ assert.equal(copy.evalJS('JSON.stringify(state.base)'),baseline);
 });

@@ -1,17 +1,19 @@
-✔ exact offline build: real compressed XLSX, 12 monthly balances, scenario, CSV, save/reopen (202.661839ms)
-✔ wrong file / corrupt ZIP and different backup are rejected without overwriting working state (12.187745ms)
-✔ input and scenario controls reject incoherent balances, duplicates, invalid percentages and negative production (4.769246ms)
-✔ embedded demo is the workbook; annual/quarter/DuPont/risk do not mutate the baseline (170.483174ms)
-✔ native XLSX exports can be read with openpyxl and preserve numeric evidence (433.910375ms)
-ℹ tests 5
+✔ exact offline build: real compressed XLSX, 12 monthly balances, scenario, CSV, save/reopen (219.545188ms)
+✔ wrong file / corrupt ZIP and different backup are rejected without overwriting working state (10.660837ms)
+✔ input and scenario controls reject incoherent balances, duplicates, invalid percentages and negative production (4.567077ms)
+✔ embedded demo is the workbook; annual/quarter/DuPont/risk do not mutate the baseline (195.852384ms)
+✔ native XLSX exports can be read with openpyxl and preserve numeric evidence (393.315497ms)
+✔ energy OLS identifies known slope, rejects no x variation and predicts exact planned volumes (30.129265ms)
+✔ two-lot driver costing reconciles every cost pool and persists without changing the plan (19.488599ms)
+ℹ tests 7
 ℹ suites 0
-ℹ pass 5
+ℹ pass 7
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 902.471381
-0b0214dc9e0bc550c02f7bea0d0613f6a1e759390887dd6e4ab44df39eeb18f3  dist/Presupuestos.html
-2fc00e1e1fb1b7a640559f4c4d30cd2b06968d5717aaea317951ec5c21ea7b07  examples/06_Resultados.xlsx
-d66b0ebcdcd8bdfd9c96ad3af281d652c779f0bd976ee078495e65e929513821  examples/07_Analitica.xlsx
+ℹ duration_ms 933.858698
+81d3f426e6f3ee2c9e096f73bbc4bb2ce7f0d4e74e68d055a3a75e9f9491a49e  dist/Presupuestos.html
+2a8c94dce34de4adadd7ec8a15940c06be139314e8997926285e235782cd328f  examples/06_Resultados.xlsx
+eb8524374bc98ac73eedd11e6eca993351f9db289e218f889d51b93c1d518b5d  examples/07_Analitica.xlsx
 02e8c3b8e5b91472eeb38c1985c6c0fabde9577b134d1311f1c67100129c2a17  examples/08_Proyecciones_Alternativas.xlsx

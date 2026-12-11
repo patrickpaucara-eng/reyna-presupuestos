@@ -154,36 +154,67 @@ function quarterRevision(base,q,actualSales,actualCogs){
  return {plannedSales,plannedCogs,actualSales,actualCogs,salesRatio,cogsRatio,fullSales,fullCogs,expectedSales,expectedCogs,
   fullGross:fullSales-fullCogs,expectedGross:expectedSales-expectedCogs};
 }
+function quantile(sorted,probability){
+ const position=(sorted.length-1)*probability,lower=Math.floor(position),fraction=position-lower;
+ return sorted[lower]+(sorted[Math.min(lower+1,sorted.length-1)]-sorted[lower])*fraction;
+}
 function historyRegression(rows){
  const n=rows.length;if(n<6)return null;
- const avg=k=>rows.reduce((a,r)=>a+r[k],0)/n;
- const x=avg('unidades_producidas'),z=avg('energia_s'),y=avg('costo_real_s');
- let xx=0,xz=0,zz=0,xy=0,zy=0,yy=0;
+ const x=rows.reduce((a,r)=>a+r.unidades_producidas,0)/n;
+ const y=rows.reduce((a,r)=>a+r.energia_s,0)/n;
+ let xx=0,xy=0,yy=0;
  for(const r of rows){
-  const a=r.unidades_producidas-x,b=r.energia_s-z,c=r.costo_real_s-y;
-  xx+=a*a;xz+=a*b;zz+=b*b;xy+=a*c;zy+=b*c;yy+=c*c;
+  const a=r.unidades_producidas-x,b=r.energia_s-y;
+  xx+=a*a;xy+=a*b;yy+=b*b;
  }
- const det=xx*zz-xz*xz;
- if(xx===0||zz===0||det<=xx*zz*1e-10||!yy)return null;
- const units=(xy*zz-zy*xz)/det,energy=(zy*xx-xy*xz)/det,intercept=y-units*x-energy*z;
- const residuals=rows.map(r=>r.costo_real_s-(intercept+units*r.unidades_producidas+energy*r.energia_s));
+ if(!xx)return null;
+ const slope=xy/xx,intercept=y-slope*x,known=rows.map(r=>r.unidades_producidas);
+ const residuals=rows.map(r=>r.energia_s-(intercept+slope*r.unidades_producidas));
  const sse=residuals.reduce((a,v)=>a+v*v,0);
- return {n,units,energy,intercept,residuals,r2:1-sse/yy,rmse:Math.sqrt(sse/n)};
+ return {n,slope,intercept,residuals,r2:yy?Math.max(0,Math.min(1,1-sse/yy)):null,rmse:Math.sqrt(sse/n),minUnits:Math.min(...known),maxUnits:Math.max(...known)};
+}
+function energyProjection(rows,regression){
+ if(!regression)return [];
+ const sorted=regression.residuals.slice().sort((a,b)=>a-b),q10=quantile(sorted,.10),q90=quantile(sorted,.90);
+ return rows.map(r=>{
+  const linear=regression.intercept+regression.slope*r.made;
+  return {period:r.period,made:r.made,energy:Math.max(0,linear),p10:Math.max(0,linear+q10),p90:Math.max(0,linear+q90),linear,extrapolated:r.made<regression.minUnits||r.made>regression.maxUnits};
+ });
 }
 function residualStress(rows,plan,regression,minimum){
  if(!regression)return null;
- const simulations=1000,seed=314159265;
+ const simulations=1000,seed=314159265,projected=energyProjection(rows,regression);
  let prng=seed;
  const draw=()=>{prng=(Math.imul(1664525,prng)+1013904223)>>>0;return regression.residuals[Math.floor((prng/4294967296)*regression.n)];};
  const sales=rows.reduce((s,r)=>s+r.sales,0);if(!sales)return null;
  let hits=0;const samples=[];
  for(let i=0;i<simulations;i++){
   const profit=rows.reduce((total,r,j)=>{
-   const before=r.pretax-draw();
+   const p=projected[j];
+   const shock=Math.max(0,p.linear+draw())-p.energy;
+   const before=r.pretax-shock;
    return total+before-Math.max(0,before*plan[j].tasa_impuesto);
   },0);
   samples.push(profit);if(profit/sales<minimum)hits++;
  }
  samples.sort((a,b)=>a-b);
- return {simulations,seed,frequency:hits/simulations,p10:samples[Math.floor(simulations*.10)],p90:samples[Math.floor(simulations*.90)]};
+ return {simulations,seed,frequency:hits/simulations,p10:quantile(samples,.10),p90:quantile(samples,.90)};
+}
+
+function twoLotAllocation(r,input){
+ if(r.made<2)fail('Se requieren al menos dos unidades producidas para dividir en dos lotes.');
+ const aUnits=numeric(input.unitsA,'Unidades lote A',{int:true}),bUnits=r.made-aUnits;
+ if(aUnits<1||bUnits<1)fail('Cada lote debe tener al menos una unidad y ambos deben completar la producción del mes.');
+ const aCut=numeric(input.cutA,'Minutos de corte del lote A'),bCut=numeric(input.cutB,'Minutos de corte del lote B');
+ const aArm=numeric(input.armA,'Minutos de armado del lote A'),bArm=numeric(input.armB,'Minutos de armado del lote B');
+ if(aCut+bCut<=0||aArm+bArm<=0)fail('Ingresa minutos en cada actividad para poder repartir su costo.');
+ const cutRate=r.cutting/(aCut+bCut),armRate=r.assembly/(aArm+bArm),depRate=r.dep/r.made;
+ const lots=[['A',aUnits,aCut,aArm],['B',bUnits,bCut,bArm]].map(([lot,units,cutMinutes,armMinutes])=>{
+  const fraction=units/r.made,mp=r.mp*fraction,mod=r.labor*fraction,cut=cutRate*cutMinutes,arm=armRate*armMinutes,dep=depRate*units;
+  const total=mp+mod+cut+arm+dep;
+  return {lot,units,cutMinutes,armMinutes,mp,mod,cut,arm,dep,total,unitCost:total/units};
+ });
+ const sum=lots.reduce((acc,l)=>acc+l.total,0),diff=sum-r.productionCost;
+ if(Math.abs(diff)>.01)fail('El reparto de los lotes no concilia con el costo mensual.');
+ return {period:r.period,lots,cutRate,armRate,depRate,sum,diff};
 }

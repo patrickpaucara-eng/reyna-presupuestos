@@ -4,7 +4,7 @@ const intFmt=new Intl.NumberFormat('es-PE');
 const money=x=>'S/ '+moneyFmt.format(Math.abs(x)<.005?0:x);
 const pct=x=>x===null?'No aplica':moneyFmt.format(x*100)+' %';
 const int=x=>intFmt.format(x);
-const state={data:null,base:null,scenario:null,adjustment:{material:0,price:0},source:'',month:0};
+const state={data:null,base:null,scenario:null,adjustment:{material:0,price:0},source:'',month:0,lotAllocation:null};
 let opened=0;
 function make(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function show(n){
@@ -61,7 +61,7 @@ function renderDetails(){
   ])
  );
  const warnings=make('p',r.risks.join(' ')||'No se activaron alertas en este mes.',r.risks.length?'warn':'ok');
- $('detail').append(warnings);
+ $('detail').append(warnings);renderLots(true);
 }
 function renderComparison(){
  const b=aggregate(state.base),s=aggregate(state.scenario),x=state.adjustment;
@@ -75,12 +75,14 @@ function renderComparison(){
  if(!h.length){$('history').replaceChildren(make('h2','Histórico recibido'),intro,make('p','El archivo no tiene meses históricos.'));return;}
  $('history').replaceChildren(printable('Histórico recibido',['Mes','Producción (u)','Energía','Costo real','Ventas reales','Costo real por unidad'],h.map(r=>[r.periodo,int(r.unidades_producidas),money(r.energia_s),money(r.costo_real_s),money(r.ventas_reales_s),r.unidades_producidas?money(r.costo_real_s/r.unidades_producidas):'No aplica'])),intro);
 }
-function load(tables,source,adjustment={material:0,price:0},period,annualRates,quarter){
+function load(tables,source,adjustment={material:0,price:0},period,annualRates,quarter,lot){
  const data=validate(tables),base=budget(data),scenario=budget(data,adjustment);
  const month=Math.max(0,base.findIndex(r=>r.period===period));
  const annual=annualRates?{rates:annualRates,rows:forecast(data,annualRates)}:null;
  const revision=quarter?{q:quarter.q,sales:quarter.sales,cogs:quarter.cogs,result:quarterRevision(base,quarter.q,quarter.sales,quarter.cogs)}:null;
- Object.assign(state,{data,base,scenario,adjustment,source,month,annual,revision});
+ const lotRow=lot&&base.find(r=>r.period===lot.period);
+ const lotAllocation=lotRow?{inputs:lot.inputs,result:twoLotAllocation(lotRow,lot.inputs)}:null;
+ Object.assign(state,{data,base,scenario,adjustment,source,month,annual,revision,lotAllocation});
  $('material').value=adjustment.material;$('price').value=adjustment.price;
  $('year-units').value=annual?.rates.units??0;$('year-price').value=annual?.rates.price??0;$('year-mp').value=annual?.rates.material??0;
  $('quarter-no').value=revision?.q??1;$('actual-sales').value=revision?.sales??'';$('actual-cogs').value=revision?.cogs??'';
@@ -117,7 +119,7 @@ $('reopen').onchange=async({target})=>{
   if(file.size>300*1024)fail('El respaldo supera 300 KB.');
   const saved=JSON.parse(await file.text());
   if(!saved||saved.format!=='reyna-presupuesto'||saved.version!==1)fail('No es un respaldo compatible con este piloto.');
-  if(ticket===opened)load(saved.tables,'Respaldo reabierto',saved.adjustment,saved.period,saved.annualRates,saved.quarter);
+  if(ticket===opened)load(saved.tables,'Respaldo reabierto',saved.adjustment,saved.period,saved.annualRates,saved.quarter,saved.lot);
  }catch(e){if(ticket===opened)status('No se pudo reabrir. '+e.message,true);}
 };
 $('simGo').onclick=()=>{status('');show(3);};
@@ -130,7 +132,7 @@ $('scenario').onsubmit=e=>{
  }catch(e){status(e.message,true);}
 };
 $('save').onclick=()=>{
- download(JSON.stringify({format:'reyna-presupuesto',version:1,tables:state.data.tables,adjustment:state.adjustment,period:state.base[state.month].period,annualRates:state.annual?.rates,quarter:state.revision?{q:state.revision.q,sales:state.revision.sales,cogs:state.revision.cogs}:undefined},null,2),'application/json;charset=utf-8','REYNA-respaldo.json');
+ download(JSON.stringify({format:'reyna-presupuesto',version:1,tables:state.data.tables,adjustment:state.adjustment,period:state.base[state.month].period,annualRates:state.annual?.rates,quarter:state.revision?{q:state.revision.q,sales:state.revision.sales,cogs:state.revision.cogs}:undefined,lot:state.lotAllocation?{period:state.lotAllocation.result.period,inputs:state.lotAllocation.inputs}:undefined},null,2),'application/json;charset=utf-8','REYNA-respaldo.json');
  status('Respaldo generado con el último escenario calculado.');
 };
 $('csv').onclick=()=>{exportCsv();status('CSV generado con el último escenario calculado.');};
@@ -179,12 +181,14 @@ function renderAnalytics(){
  ]),make('p','Caja negativa: '+state.scenario.filter(r=>r.cash<0).length+' de '+s.months+' meses.'));
  const regression=historyRegression(state.data.history);
  const risk=residualStress(state.scenario,state.data.plan,regression,p.margen_minimo);
- if(!regression){a.append(make('p','Sin ajuste de riesgo: se necesitan al menos seis meses y variación independiente en unidades y energía.'));return;}
- a.append(lines('Costo histórico y ejercicio de riesgo',[
-  ['Meses observados',int(regression.n)],['Costo asociado por unidad producida',money(regression.units)],['Costo asociado por cada sol de energía',money(regression.energy)],
+ if(!regression){a.append(make('p','Sin ajuste de energía: se necesitan por lo menos seis meses y variación en unidades producidas.'));return;}
+ a.append(lines('Energía estimada: relación con la producción',[
+  ['Meses observados',int(regression.n)],['Energía por unidad adicional (pendiente)',money(regression.slope)],['Energía fija del modelo (intercepto)',money(regression.intercept)],
   ['R² dentro de la muestra',pct(regression.r2)],['Error cuadrático medio (raíz)',money(regression.rmse)],['Simulaciones reproducibles',risk?int(risk.simulations):'No aplica'],
   ['Simulaciones bajo el margen mínimo del horizonte',risk?pct(risk.frequency):'No aplica'],['Utilidad percentil 10',risk?money(risk.p10):'No aplica'],['Utilidad percentil 90',risk?money(risk.p90):'No aplica']
- ]),make('p','Regresión descriptiva (costo real frente a unidades y gasto de energía); energía ya está dentro del costo y no se vuelve a sumar. Se sortean residuos con reemplazo (semilla 314159265) como shocks directos de costo de ventas del escenario, sin recalcular inventario ni caja. Frecuencia interna del ejercicio, no probabilidad calibrada ni causalidad.','evidence'));
+ ]),make('p','Ajuste lineal: energía (S/) = intercepto + pendiente × unidades producidas. La banda P10–P90 aplica cuantiles empíricos de los residuos históricos (no es un intervalo estadístico calibrado). Se limita energía a cero y se marca proyección fuera del volumen observado.','evidence'),
+ printable('Energía mensual según volumen programado',['Mes','Producción (u)','Estimación','Banda P10','Banda P90','Frente al histórico'],energyProjection(state.scenario,regression).map(r=>[r.period,int(r.made),money(r.energy),money(r.p10),money(r.p90),r.extrapolated?'Fuera del rango':'Dentro del rango'])),
+ make('p','Estrés: el costo de ventas del escenario recibe sólo el desvío frente a energía estimada, no la energía completa, para no duplicarla. Se remuestrean 1 000 veces los residuos históricos con semilla 314159265. No se cambia inventario ni caja. Los resultados no son probabilidad calibrada ni evidencia de causalidad.','evidence'));
 }
 function renderForecast(){
  const o=$('forecast-output');
@@ -236,19 +240,27 @@ $('export06').onclick=()=>{
  ['CxC S/','ar'],['CxP S/','ap'],['Activo fijo S/','fixed'],['Deuda S/','debt'],['Patrimonio S/','equity'],['Activos S/','assets'],['Pasivo y patrimonio S/','liabEquity'],['Diferencia S/','diff']
  ];
  const sheet=rows=>[cols.map(c=>c[0]),...rows.map(r=>cols.map(c=>r[c[1]]))];
- downloadBook([['Ficha',bookMetadata('Presupuesto maestro por mes')],['Base',sheet(state.base)],['Escenario',sheet(state.scenario)]],'06_Resultados_REYNA.xlsx');
+ const out=[['Ficha',bookMetadata('Presupuesto maestro por mes')],['Base',sheet(state.base)],['Escenario',sheet(state.scenario)]];
+ const r=state.lotAllocation?.result;
+ if(r)out.push(['CosteoLotes',[
+  ['Periodo',r.period],['Tasa corte S/ por minuto',r.cutRate],['Tasa armado S/ por minuto',r.armRate],['Depreciación S/ por unidad',r.depRate],['Costo total repartido S/',r.sum],['Diferencia con producción S/',r.diff],
+  ['Lote','Unidades','Minutos corte','Minutos armado','MP S/','MOD S/','Corte S/','Armado S/','Depreciación S/','Total S/','Unitario S/'],
+  ...r.lots.map(l=>[l.lot,l.units,l.cutMinutes,l.armMinutes,l.mp,l.mod,l.cut,l.arm,l.dep,l.total,l.unitCost])
+ ]]);
+ downloadBook(out,'06_Resultados_REYNA.xlsx');
 };
 $('export07').onclick=()=>{
  const pair=[dupont(state.base,state.data.opening),dupont(state.scenario,state.data.opening)];
  const keys=[['Margen neto (fracción)','margin'],['Rotación activos','turnover'],['Multiplicador','multiplier'],['ROE (fracción)','roe']];
  const dup=[['Componente','Base','Escenario'],...keys.map(([label,key])=>[label,...pair.map(q=>q[key])])];
  const rg=historyRegression(state.data.history),rs=residualStress(state.scenario,state.data.plan,rg,state.data.policy.margen_minimo);
- const risk=[['Indicador','Valor'],['Naturaleza','Regresión descriptiva; simulación no calibrada'],['Observaciones',rg?.n],['Coeficiente unidades',rg?.units],['Coeficiente energía',rg?.energy],['Intercepto',rg?.intercept],['R2',rg?.r2],['RMSE',rg?.rmse],['Simulaciones',rs?.simulations],['Semilla',rs?.seed],['Frecuencia bajo margen mínimo del horizonte',rs?.frequency],['Utilidad P10 S/',rs?.p10],['Utilidad P90 S/',rs?.p90]];
+ const risk=[['Indicador','Valor'],['Naturaleza','Regresión descriptiva; simulación no calibrada'],['Observaciones',rg?.n],['Pendiente de energía por unidad',rg?.slope],['Intercepto de energía',rg?.intercept],['Producción máxima observada',rg?.maxUnits],['R2',rg?.r2],['RMSE',rg?.rmse],['Simulaciones',rs?.simulations],['Semilla',rs?.seed],['Frecuencia bajo margen mínimo del horizonte',rs?.frequency],['Utilidad P10 S/',rs?.p10],['Utilidad P90 S/',rs?.p90]];
  const p=state.data.policy;
  const alerts=[['Periodo','Margen mensual','Mínimo margen','Cambio MP','Máximo alza MP','CIF S/','Tope CIF S/','Caja final S/','Alertas'],
  ...state.scenario.map(r=>[r.period,r.margin,p.margen_minimo,state.adjustment.material/100,p.alza_mp_max,r.cif,p.cif_max_s,r.cash,r.risks.join(' · ')||'Sin alertas'])];
  const hist=[HIST,...state.data.history.map(r=>HIST.map(k=>r[k]))];
- downloadBook([['Ficha',bookMetadata('DuPont, políticas, regresión descriptiva y estrés')],['DuPont',dup],['Politicas',alerts],['Historico',hist],['Riesgo',risk]],'07_Analitica_REYNA.xlsx');
+ const energy=[['Periodo','Producción (u)','Energía prevista S/','P10 S/','P90 S/','Volumen fuera del rango histórico'],...energyProjection(state.scenario,rg).map(r=>[r.period,r.made,r.energy,r.p10,r.p90,r.extrapolated?'Sí':'No'])];
+ downloadBook([['Ficha',bookMetadata('DuPont, políticas, energía estimada por volumen y estrés de sus residuos')],['DuPont',dup],['Politicas',alerts],['Historico',hist],['Riesgo',risk],['Energia',energy]],'07_Analitica_REYNA.xlsx');
 };
 $('export08').onclick=()=>{
  const q=state.revision,a=state.annual;
@@ -263,4 +275,40 @@ $('export08').onclick=()=>{
   sheets.push(['Revision',[['Concepto','Base','Actualizado'],['Ventas acumuladas',r.plannedSales,r.actualSales],['Costo ventas acumulado',r.plannedCogs,r.actualCogs],['Ventas cierre',r.fullSales,r.expectedSales],['Costo ventas cierre',r.fullCogs,r.expectedCogs],['Utilidad bruta cierre',r.fullGross,r.expectedGross]]]);
  }
  downloadBook(sheets,'08_Proyecciones_REYNA.xlsx');
+};
+
+const lotFields={unitsA:'abc-units',cutA:'abc-cut-a',cutB:'abc-cut-b',armA:'abc-arm-a',armB:'abc-arm-b'};
+function renderLots(reset){
+ const period=state.base[state.month].period, stored=state.lotAllocation;
+ const active=stored&&stored.result.period===period?stored:null;
+ if(reset)for(const [k,id] of Object.entries(lotFields))$(id).value=active?.inputs[k]??'';
+ const o=$('abc-output');
+ if(!active){
+  o.replaceChildren(make('p','Mes activo: '+period+' · '+int(state.base[state.month].made)+' unidades que repartir.'));
+  if(stored)o.append(make('p','El respaldo y el Excel conservarán el último reparto calculado, correspondiente a '+stored.result.period+'.'));
+  return;
+ }
+ const r=active.result;
+ o.replaceChildren(lines(r.period+' · Reparto de los costos de fabricación',[
+  ['Tasa de corte por minuto',money(r.cutRate)],['Tasa de armado por minuto',money(r.armRate)],['Depreciación por unidad',money(r.depRate)],['Costo total repartido',money(r.sum)],['Diferencia con producción',money(r.diff)]
+ ]),
+ printable('Costeo por lote',['Lote','Unidades','MP directa','MOD directa','Corte','Armado','Depreciación','Costo total','Costo unitario'],
+ r.lots.map(l=>[l.lot,int(l.units),money(l.mp),money(l.mod),money(l.cut),money(l.arm),money(l.dep),money(l.total),money(l.unitCost)])),
+ make('p','MP y MOD se distribuyen por unidades del mismo producto, igual que la depreciación. Corte y armado se reparten por sus minutos específicos. Los valores sintéticos no representan mediciones de planta.','evidence'));
+}
+$('abc-demo').onclick=()=>{
+ const r=state.base[state.month];
+ if(r.made<2){status('Se requieren al menos dos unidades producidas.',true);return;}
+ const sample={unitsA:Math.floor(r.made*.55),cutA:120,cutB:80,armA:70,armB:130};
+ for(const [k,id] of Object.entries(lotFields))$(id).value=sample[k];
+ status('Minutos sintéticos cargados. Pulsa Asignar por minutos para calcular.');
+};
+$('abc').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const inputs=Object.fromEntries(Object.entries(lotFields).map(([k,id])=>[k,$(id).valueAsNumber]));
+  const result=twoLotAllocation(state.base[state.month],inputs);
+  state.lotAllocation={inputs,result};
+  renderLots(false);status('Costos asignados y reconciliados con la producción del mes. El plan no cambió.');
+ }catch(e){status(e.message,true);}
 };

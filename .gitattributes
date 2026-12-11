@@ -1,0 +1,4 @@
+* text=auto eol=lf
+dist/*.html -text
+*.xlsx -text
+*.exe -text
