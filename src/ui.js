@@ -128,7 +128,7 @@ $('xlsx').onchange=async({target,demo=false})=>{
  const ticket=++opened;target.value='';status('Leyendo el Excel sin conexión…');
  try{
   if(!/\.xlsx$/i.test(file.name))fail('Elige un archivo .xlsx.');
-  const tables=await parseXlsx(file);
+  const tables=await parseXlsx(file,Object.keys(SCHEMA),{strictPlan:true});
   let baseHash=null;
   // SHA is needed only for R06. Previous offline behavior remains available if Web Crypto is unavailable.
   if(globalThis.crypto?.subtle){

@@ -139,7 +139,9 @@ async function r13Recover(plan,p,clos,legacy){
  r13Keys(p,['label','source','working','profiles','profileOrigin','compare','qids','cutoff','t1','rates','varianceMonth','r08',...(Object.hasOwn(p,'costReceipts')?['costReceipts']:[])],'Estado del maestro');
  r13Name(p.label,'Versión académica',64);r13Name(p.source,'Origen del trabajo',160);
  if(typeof p.t1!=='boolean'||typeof p.varianceMonth!=='string'||!Array.isArray(p.qids)||p.qids.length>4||new Set(p.qids).size!==p.qids.length)fail('El índice de cierres no es válido.');
- const originalTables=await parseXlsx(r13Source(plan.id,plan.name,plan.bytes));
+ let originalTables;
+ try{originalTables=await parseXlsx(r13Source(plan.id,plan.name,plan.bytes),Object.keys(SCHEMA),{strictPlan:true});}
+ catch(err){fail('El Excel original del plan no se puede validar. '+err.message+' El maestro no se modificó. Contrasta la fuente con la plantilla; conserva el maestro y todos los datos relevantes.');}
  const original=prepareWorking({tables:originalTables},true);
  const working=prepareWorking(p.working,true);
  r13Equal(working.data.tables,original.data.tables,'El Excel original del plan');

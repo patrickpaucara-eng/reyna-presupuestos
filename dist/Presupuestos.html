@@ -619,6 +619,10 @@ async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA),limits={}){
  const sheets=direct(sheetList,NS_MAIN,'sheet'), out={};
  if(limits.exactSheets&&(sheets.length!==requiredSheets.length||sheets.some((s,i)=>s.getAttribute('name')!==requiredSheets[i])))
   fail('El Excel de Costos debe contener solo Control, Ordenes y Movimientos, en ese orden.');
+ if(limits.strictPlan){
+  const extra=sheets.find(s=>!requiredSheets.includes(s.getAttribute('name')));
+  if(extra)fail('Hoja no admitida: «'+(extra.getAttribute('name')||'sin nombre')+'». La plantilla de presupuesto admite solo '+requiredSheets.join(', ')+'. Retira la hoja de una copia e inténtalo de nuevo.');
+ }
  if(limits.visible&&sheets.some(s=>!['visible',null].includes(s.getAttribute('state'))))fail('La plantilla no admite hojas ocultas.');
  for(const name of requiredSheets){
   const matching=sheets.filter(s=>s.getAttribute('name')===name);
@@ -628,6 +632,18 @@ async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA),limits={}){
   const path=r.target.startsWith('/')?r.target.slice(1):'xl/'+r.target;
   if(!/^xl\/worksheets\/[A-Za-z0-9_-]+\.xml$/.test(path))fail(name+': ruta interna no permitida.');
   out[name]=sheetRows(await read(path),name,strings,limits.maxRows??241);
+  if(limits.strictPlan){
+   const rows=out[name],header=rows[0]??[],fields=SCHEMA[name],nonempty=x=>x!==null&&x!==undefined&&x!=='';
+   const width=rows.reduce((n,row)=>Math.max(n,row.length),0);
+   for(let j=0;j<width;j++){
+    const h=header[j],clean=typeof h==='string'?h.trim():h;
+    if(fields.includes(clean))continue;
+    if(nonempty(h)||rows.slice(1).some(row=>nonempty(row[j]))){
+     let col='';for(let k=j+1;k>0;k=Math.floor((k-1)/26))col=String.fromCharCode(65+(k-1)%26)+col;
+     fail(name+': columna '+col+(nonempty(h)?' «'+h+'»':' sin encabezado')+' no admitida. Encabezados permitidos: '+fields.join(', ')+'. Usa la plantilla de presupuesto.');
+    }
+   }
+  }
  }
  return out;
 }
@@ -807,7 +823,7 @@ $('xlsx').onchange=async({target,demo=false})=>{
  const ticket=++opened;target.value='';status('Leyendo el Excel sin conexión…');
  try{
   if(!/\.xlsx$/i.test(file.name))fail('Elige un archivo .xlsx.');
-  const tables=await parseXlsx(file);
+  const tables=await parseXlsx(file,Object.keys(SCHEMA),{strictPlan:true});
   let baseHash=null;
   // SHA is needed only for R06. Previous offline behavior remains available if Web Crypto is unavailable.
   if(globalThis.crypto?.subtle){
@@ -2210,7 +2226,9 @@ async function r13Recover(plan,p,clos,legacy){
  r13Keys(p,['label','source','working','profiles','profileOrigin','compare','qids','cutoff','t1','rates','varianceMonth','r08',...(Object.hasOwn(p,'costReceipts')?['costReceipts']:[])],'Estado del maestro');
  r13Name(p.label,'Versión académica',64);r13Name(p.source,'Origen del trabajo',160);
  if(typeof p.t1!=='boolean'||typeof p.varianceMonth!=='string'||!Array.isArray(p.qids)||p.qids.length>4||new Set(p.qids).size!==p.qids.length)fail('El índice de cierres no es válido.');
- const originalTables=await parseXlsx(r13Source(plan.id,plan.name,plan.bytes));
+ let originalTables;
+ try{originalTables=await parseXlsx(r13Source(plan.id,plan.name,plan.bytes),Object.keys(SCHEMA),{strictPlan:true});}
+ catch(err){fail('El Excel original del plan no se puede validar. '+err.message+' El maestro no se modificó. Contrasta la fuente con la plantilla; conserva el maestro y todos los datos relevantes.');}
  const original=prepareWorking({tables:originalTables},true);
  const working=prepareWorking(p.working,true);
  r13Equal(working.data.tables,original.data.tables,'El Excel original del plan');

@@ -70,7 +70,7 @@ async function main(htmlArg, freezeArg) {
   const workbook=path.resolve('excel/05_Carga.xlsx'), proof=path.resolve(process.env.REYNA_QA_PROOF||'pilot-qa-output');
   const rootDir=path.resolve(__dirname,'../..');
   const sha = async file => createHash('sha256').update(await fs.readFile(file)).digest('hex');
-  assert.match(freeze.stage,/^r1[0123569]$/);
+  assert.match(freeze.stage,/^r21p$/);
   if(process.env.GITHUB_REF_NAME) assert.equal(process.env.GITHUB_REF_NAME,"qa/"+freeze.stage+"-windows-only");
   const hash=await sha(html), fixtureHash=await sha(workbook);
   assert.equal(hash,freeze.entry.sha256);

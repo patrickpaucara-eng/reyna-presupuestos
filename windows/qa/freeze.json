@@ -1,10 +1,10 @@
 {
-  "stage": "r19",
+  "stage": "r21p",
   "entry_mode": "example",
-  "suite": "windows/qa/r19.cjs",
+  "suite": "windows/qa/r21p.cjs",
   "entry": {
     "path": "dist/Presupuestos.html",
-    "sha256": "afe65b66fc98df454d938858054be589eaaa0ed7da14aefa95cb02c7791940c4"
+    "sha256": "1288443ca756da4648321707f153741d843bbe4d9af78a798b48cb9e8c9434b1"
   },
   "inputs": [
     {
@@ -21,11 +21,11 @@
     },
     {
       "path": "windows/qa/run-edge.cjs",
-      "sha256": "76a5b8354dbdc22a596ac91b4b52e02db9c500472a163a16a9a49ce5961fc06c"
+      "sha256": "02ae68c065a89202afa36ff679fdca6ebecd6b39142356c04ee3becb1bbcd0e7"
     },
     {
-      "path": "windows/qa/r19.cjs",
-      "sha256": "c947d9f241e7dedae5a7bd2af366ae642048cdcd217c0cef2b7bad9be4fa0205"
+      "path": "windows/qa/r21p.cjs",
+      "sha256": "aacd42e64a3bd1667e326381600859556026fcaf76e9dc4018d6b6c8899eb657"
     }
   ]
 }

@@ -134,6 +134,10 @@ async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA),limits={}){
  const sheets=direct(sheetList,NS_MAIN,'sheet'), out={};
  if(limits.exactSheets&&(sheets.length!==requiredSheets.length||sheets.some((s,i)=>s.getAttribute('name')!==requiredSheets[i])))
   fail('El Excel de Costos debe contener solo Control, Ordenes y Movimientos, en ese orden.');
+ if(limits.strictPlan){
+  const extra=sheets.find(s=>!requiredSheets.includes(s.getAttribute('name')));
+  if(extra)fail('Hoja no admitida: «'+(extra.getAttribute('name')||'sin nombre')+'». La plantilla de presupuesto admite solo '+requiredSheets.join(', ')+'. Retira la hoja de una copia e inténtalo de nuevo.');
+ }
  if(limits.visible&&sheets.some(s=>!['visible',null].includes(s.getAttribute('state'))))fail('La plantilla no admite hojas ocultas.');
  for(const name of requiredSheets){
   const matching=sheets.filter(s=>s.getAttribute('name')===name);
@@ -143,6 +147,18 @@ async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA),limits={}){
   const path=r.target.startsWith('/')?r.target.slice(1):'xl/'+r.target;
   if(!/^xl\/worksheets\/[A-Za-z0-9_-]+\.xml$/.test(path))fail(name+': ruta interna no permitida.');
   out[name]=sheetRows(await read(path),name,strings,limits.maxRows??241);
+  if(limits.strictPlan){
+   const rows=out[name],header=rows[0]??[],fields=SCHEMA[name],nonempty=x=>x!==null&&x!==undefined&&x!=='';
+   const width=rows.reduce((n,row)=>Math.max(n,row.length),0);
+   for(let j=0;j<width;j++){
+    const h=header[j],clean=typeof h==='string'?h.trim():h;
+    if(fields.includes(clean))continue;
+    if(nonempty(h)||rows.slice(1).some(row=>nonempty(row[j]))){
+     let col='';for(let k=j+1;k>0;k=Math.floor((k-1)/26))col=String.fromCharCode(65+(k-1)%26)+col;
+     fail(name+': columna '+col+(nonempty(h)?' «'+h+'»':' sin encabezado')+' no admitida. Encabezados permitidos: '+fields.join(', ')+'. Usa la plantilla de presupuesto.');
+    }
+   }
+  }
  }
  return out;
 }
