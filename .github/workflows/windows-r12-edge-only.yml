@@ -1,0 +1,70 @@
+name: R12 Edge cross-trial on the exact R11 artifact
+on:
+  push:
+    branches: [qa/r12-edge-only]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: reyna-windows-serial-r10-r12
+  cancel-in-progress: false
+jobs:
+  portable-cross-trial:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and check exact prior artifact (do not build)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REF_NAME -ne 'qa/r12-edge-only') { throw 'Wrong isolated ref' }
+          $source = 'https://api.github.com/repos/patrickpaucara-eng/reyna-presupuestos/actions/artifacts/16525169511/zip'
+          Invoke-WebRequest -Uri $source -Headers @{Authorization=("Bearer " + $env:GH_TOKEN); Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -OutFile r11-artifact.zip
+          if ((Get-FileHash r11-artifact.zip).Hash.ToLowerInvariant() -ne 'a544a056c34f516caaf3403d3d2f91a2d68ac09f0ad5198dfbb84779f441a487') { throw 'Wrong prior ZIP' }
+          Expand-Archive -LiteralPath r11-artifact.zip -DestinationPath exact-r11
+          $exe = (Get-ChildItem exact-r11 -Recurse -File -Filter ReynaPresupuestos.exe | Select-Object -First 1).FullName
+          $html = (Get-ChildItem exact-r11 -Recurse -File -Filter Presupuestos.html | Select-Object -First 1).FullName
+          if ((Get-FileHash $exe).Hash.ToLowerInvariant() -ne 'faf2dc59d87f448a90defc837be14f9b1d3bf69286d1ab87d8d728983a395381') { throw 'Wrong EXE' }
+          if ((Get-FileHash $html).Hash.ToLowerInvariant() -ne 'e5365ff2ba2f039adb2728b62d1bf43d85cf2067e672ca8a29e6739bb89eefff') { throw 'Wrong HTML' }
+          New-Item -ItemType Directory -Force pilot-qa-output | Out-Null
+          $hash='e5365ff2ba2f039adb2728b62d1bf43d85cf2067e672ca8a29e6739bb89eefff'
+          $report = (Join-Path (Resolve-Path pilot-qa-output).Path 'EXE_REUSED_SMOKE.txt')
+          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test',$hash,('"{0}"' -f $report)) -PassThru
+          if(-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $report)) {throw 'Exact reused EXE self-test failed'}
+          $html | Set-Content pilot-qa-output/HTML_PATH_TEMP.txt -Encoding UTF8
+          @('artifact=16525169511','artifact.source.commit=b0567346b894e9a977a4254f6bff3b5e38fbaa8b','exe.sha256=faf2dc59d87f448a90defc837be14f9b1d3bf69286d1ab87d8d728983a395381','html.sha256='+$hash,'compile=false') | Set-Content pilot-qa-output/EXE_REUSE_RECEIPT.txt -Encoding UTF8
+      - name: Exercise native XLSX imports and compare one-cell variants offline
+        shell: pwsh
+        run: |
+          & python -m venv .qa-venv
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot create Python QA environment.' }
+          $env:PATH = ((Resolve-Path .qa-venv/Scripts).Path + [IO.Path]::PathSeparator + $env:PATH)
+          & python -m pip --isolated install --disable-pip-version-check --index-url https://pypi.org/simple --no-deps --require-hashes --only-binary=:all: -r windows/requirements-qa.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned test wheels unavailable.' }
+          $env:REYNA_BROWSER = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+            (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
+          ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+          if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Edge unavailable.' }
+          $env:REYNA_QA_PROOF = (Resolve-Path pilot-qa-output).Path
+          $html = (Get-Content pilot-qa-output/HTML_PATH_TEMP.txt -Raw).Trim()
+          & node windows/qa/run-edge.cjs $html windows/qa/freeze.json 2>&1 | Tee-Object -FilePath pilot-qa-output/EDGE_R12.txt
+          if ($LASTEXITCODE -ne 0) { throw 'R12 exact Edge cross-trial did not pass.' }
+      - name: Upload R12 evidence only, not a new EXE
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: REYNA-R12-Evidence-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            pilot-qa-output/EXE_REUSED_SMOKE.txt
+            pilot-qa-output/EXE_REUSE_RECEIPT.txt
+            pilot-qa-output/EDGE_R12.txt
+            pilot-qa-output/OBSERVADO_r12.json
+            pilot-qa-output/R11_Cierres_y_Pronostico.xlsx

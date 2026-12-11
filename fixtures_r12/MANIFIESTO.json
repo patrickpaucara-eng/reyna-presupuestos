@@ -1,0 +1,80 @@
+{
+  "ORIGINAL": {
+    "plan": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+    "cambio": null,
+    "cierres": {
+      "T1": {
+        "sha256": "bea8190e4fd190a93d8327ad4d2645e3b93a86bb74ece1c96f67735d3eb2730f",
+        "corte": "2027-03",
+        "source_close_sha256": "1825c79241e22bfc74c055f5a33732fa286a595e29a40a9f5df7a11f1bea4745"
+      },
+      "T2": {
+        "sha256": "0d262e9f1cea42db113a4a5b4553e136630dbff69b388b8b15057bf2d68fd06b",
+        "corte": "2027-06",
+        "source_close_sha256": "efe0b521f524e2b3c7f1f6a66b2932ebf9038bd6deadfa8521dfe81b9ac7761b"
+      },
+      "T3": {
+        "sha256": "eb232ff674fff830392712fad19d43f07b690bfbe6082a92e9fc731d7b4b9632",
+        "corte": "2027-09",
+        "source_close_sha256": "de35ca40de7f7b16f891074d6ab172f37ea95f50b7013bfa11120cfd4e69b974"
+      },
+      "T4": {
+        "sha256": "447a662b15acae6ba8bd948e19aff529f9bf8b0af1b3ea33b8dcdeb7732c1696",
+        "corte": "2027-12",
+        "source_close_sha256": "242a996095b12b1d82e74c5dfd0b050162e8342aa34b8fcdbc888c04b2727d3b"
+      }
+    }
+  },
+  "A": {
+    "plan": "5297dfe442febf65c2a6f53e886dfd285eec0717e8e3cc49b75af1b510ace2d4",
+    "cambio": "Plan!G2 1000 → 1100",
+    "cierres": {
+      "T1": {
+        "sha256": "910296126c2343b618795d218e04cc651ee406fd0a58c05af9ad58153dd2fda7",
+        "corte": "2027-03",
+        "source_close_sha256": "1825c79241e22bfc74c055f5a33732fa286a595e29a40a9f5df7a11f1bea4745"
+      },
+      "T2": {
+        "sha256": "f28743cfdf42c2c6ebbfcd05da02b3661a0118fab8e932ca9540f3b5e2b1fb9d",
+        "corte": "2027-06",
+        "source_close_sha256": "efe0b521f524e2b3c7f1f6a66b2932ebf9038bd6deadfa8521dfe81b9ac7761b"
+      },
+      "T3": {
+        "sha256": "d717ea26ced339c1919861d4c32f060789908a7c134a1a075369db81a24aea0f",
+        "corte": "2027-09",
+        "source_close_sha256": "de35ca40de7f7b16f891074d6ab172f37ea95f50b7013bfa11120cfd4e69b974"
+      },
+      "T4": {
+        "sha256": "e0132fffed13c7046594f172f456288894f8a9a8e2d50898922deba427ab63b0",
+        "corte": "2027-12",
+        "source_close_sha256": "242a996095b12b1d82e74c5dfd0b050162e8342aa34b8fcdbc888c04b2727d3b"
+      }
+    }
+  },
+  "B": {
+    "plan": "af1b6f249b6b4036b7227712dab2a3548f705d6cf2a3d6c36e828cfefbdea0f9",
+    "cambio": "Plan!G5 1050 → 1150",
+    "cierres": {
+      "T1": {
+        "sha256": "b75f8ea1a6968bf11bfad7fa4c287aa41883dbd71ea474eb1ddb38980cff6d82",
+        "corte": "2027-03",
+        "source_close_sha256": "1825c79241e22bfc74c055f5a33732fa286a595e29a40a9f5df7a11f1bea4745"
+      },
+      "T2": {
+        "sha256": "cd9b83b46bbabdddc4a57e6b188a9196003e039a503c7e265a592744246afeec",
+        "corte": "2027-06",
+        "source_close_sha256": "efe0b521f524e2b3c7f1f6a66b2932ebf9038bd6deadfa8521dfe81b9ac7761b"
+      },
+      "T3": {
+        "sha256": "4fa346c89cdb8e7baf28852f7f9577b07445c2614c459dcedb6e53123afc0b94",
+        "corte": "2027-09",
+        "source_close_sha256": "de35ca40de7f7b16f891074d6ab172f37ea95f50b7013bfa11120cfd4e69b974"
+      },
+      "T4": {
+        "sha256": "cf9ea50ed8864046c9de5d981a7e3ae7833d8d86b79f7af4561e12183709e2d7",
+        "corte": "2027-12",
+        "source_close_sha256": "242a996095b12b1d82e74c5dfd0b050162e8342aa34b8fcdbc888c04b2727d3b"
+      }
+    }
+  }
+}

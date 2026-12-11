@@ -1,70 +1,70 @@
 {
-  "stage": "r11",
+  "stage": "r12",
   "entry": {
     "path": "dist/Presupuestos.html",
     "sha256": "e5365ff2ba2f039adb2728b62d1bf43d85cf2067e672ca8a29e6739bb89eefff"
   },
-  "suite": "windows/qa/r11.cjs",
+  "suite": "windows/qa/r12.cjs",
   "inputs": [
     {
-      "path": "windows/qa/r11.cjs",
-      "sha256": "75d6096deae793475ed1d2423a58146a0056ff472bf843d0cc1015064c20c9f1"
+      "path": "windows/qa/r12.cjs",
+      "sha256": "23ff6452b294bd4b65a86cdd1b0750df51c83c1779fce0528c9f04f55ddef993"
     },
     {
-      "path": "windows/qa/verify-r11.py",
-      "sha256": "8ba3374fb9c5ab5de66c604fea9ac63ea276497cfa118a3ab3b9cb434eea70f4"
+      "path": "windows/qa/verify-r12.py",
+      "sha256": "6dcbc3623ffbdf2be0df5b663217cbd3f41b4d262866f5bcfdd5d692aa090185"
     },
     {
       "path": "windows/qa/run-edge.cjs",
-      "sha256": "3c71690e5a37f89250399d80c7778308373c82417ef4016d3888eb60e0022c20"
+      "sha256": "a2d1e12b7a8903ffeafbd0d1e5ef4b661a2fca31f840eee50813ef8e7eaa0ff3"
     },
     {
       "path": "excel/05_Carga.xlsx",
       "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T1.json",
-      "sha256": "5dc192de129ed6a0073c413327d96df0611943b77f0070d462dce8901fe1079d"
+      "path": "fixtures_r12/PLAN_A.xlsx",
+      "sha256": "5297dfe442febf65c2a6f53e886dfd285eec0717e8e3cc49b75af1b510ace2d4"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T1.xlsx",
+      "path": "fixtures_r12/PLAN_B.xlsx",
+      "sha256": "af1b6f249b6b4036b7227712dab2a3548f705d6cf2a3d6c36e828cfefbdea0f9"
+    },
+    {
+      "path": "fixtures_r12/PLAN_ORIGINAL.xlsx",
+      "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a"
+    },
+    {
+      "path": "fixtures_r12/CIERRE_T1_A.xlsx",
+      "sha256": "910296126c2343b618795d218e04cc651ee406fd0a58c05af9ad58153dd2fda7"
+    },
+    {
+      "path": "fixtures_r12/CIERRE_T1_B.xlsx",
+      "sha256": "b75f8ea1a6968bf11bfad7fa4c287aa41883dbd71ea474eb1ddb38980cff6d82"
+    },
+    {
+      "path": "fixtures_r12/CIERRE_T1_ORIGINAL.xlsx",
       "sha256": "bea8190e4fd190a93d8327ad4d2645e3b93a86bb74ece1c96f67735d3eb2730f"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T2.json",
-      "sha256": "31d032ff07d1e564e2e3d440cd1395b105ca3ad0bc4a57b1f2474b2d9c5730cc"
+      "path": "fixtures_r12/CIERRE_T2_A.xlsx",
+      "sha256": "f28743cfdf42c2c6ebbfcd05da02b3661a0118fab8e932ca9540f3b5e2b1fb9d"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T2.xlsx",
+      "path": "fixtures_r12/CIERRE_T2_B.xlsx",
+      "sha256": "cd9b83b46bbabdddc4a57e6b188a9196003e039a503c7e265a592744246afeec"
+    },
+    {
+      "path": "fixtures_r12/CIERRE_T2_ORIGINAL.xlsx",
       "sha256": "0d262e9f1cea42db113a4a5b4553e136630dbff69b388b8b15057bf2d68fd06b"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T2_COBRO.json",
-      "sha256": "3004003adb4be98402b8795139ef2aa2d8f132422a07dba3ee4beb467defc8e6"
+      "path": "fixtures_r12/MANIFIESTO.json",
+      "sha256": "716ba73ff5bd87005c2a69b1e0ba13d9eb058d1917a0ff326d24dbcd1bcaa957"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T3.json",
-      "sha256": "14ba08426ae2c19086187516899d5931316aab3f506c8f4124b9114dfefe6ffc"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T3.xlsx",
-      "sha256": "eb232ff674fff830392712fad19d43f07b690bfbe6082a92e9fc731d7b4b9632"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T3_CIF.json",
-      "sha256": "d5135141e4d30883ceb9b76adc05e6078ddf13aa42d970bc8ee593cad7187021"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T4.json",
-      "sha256": "ce80bf92aab3d33e3e62632f10ff87f37836945e026dd7151e2651b1bdc8be85"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T4.xlsx",
-      "sha256": "447a662b15acae6ba8bd948e19aff529f9bf8b0af1b3ea33b8dcdeb7732c1696"
-    },
-    {
-      "path": "fixtures_r10q/ESPERADOS_R10Q.json",
-      "sha256": "4d9785ba49ca684db1c6b815df74bc076faa099a4c1c348f9f3a87d27ad9cc88"
+      "path": "fixtures_r12/ESPERADOS.json",
+      "sha256": "52d03899e348af4fa616d4b545118414ad146f05d0b05273c4d12b83948ec166"
     }
   ]
 }
