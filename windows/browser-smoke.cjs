@@ -133,11 +133,11 @@ async function main(htmlArg, workbookArg, pdfArg) {
     assert.equal(value(shown.rows[0][5]), 4193.64);
     assert.ok(shown.rows.every(row => value(row[6]) === 0));
     if (pdfArg) {
-      // The only publishable PDF is the exact public P06 HTML + synthetic fixture.
-      assert.equal(hash, 'c76585ef1c501b72872a2ee580d5a6a313cc0f2b07ea097f72ebaf515aa158c5', 'Not the public P06 HTML; refusing QA PDF');
+      // The only publishable PDF is the exact QA P07 HTML + synthetic fixture.
+      assert.equal(hash, '3a5a372cc2ee5d2c89f472ed5fcb1a8a2f4053610ee4e2d91e57a693c2aa3708', 'Not the QA P07 HTML; refusing QA PDF');
       assert.equal(fixtureHash, '7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a', 'Not the approved synthetic 05_Carga.xlsx; refusing QA PDF');
       const pdfPath = path.resolve(pdfArg);
-      assert.equal(path.basename(pdfPath), 'Presupuesto_ENVAPACK_P06.pdf');
+      assert.equal(path.basename(pdfPath), 'Presupuesto_ENVAPACK_P07.pdf');
       assert.equal(await client.evaluate(`!document.querySelector('#screen2').hidden &&
         document.querySelector('#screen1').hidden && document.querySelector('#screen3').hidden`), true);
       const printed = await client.call('Page.printToPDF', {

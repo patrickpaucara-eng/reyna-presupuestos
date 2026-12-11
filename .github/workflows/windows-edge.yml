@@ -59,7 +59,7 @@ jobs:
             (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
           ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
           if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Microsoft Edge was not found; no browser download attempted.' }
-          & node windows/browser-smoke.cjs windows-output/Presupuestos.html excel/05_Carga.xlsx pilot-qa-output/Presupuesto_ENVAPACK_P06.pdf 2>&1 |
+          & node windows/browser-smoke.cjs windows-output/Presupuestos.html excel/05_Carga.xlsx pilot-qa-output/Presupuesto_ENVAPACK_P07.pdf 2>&1 |
             Tee-Object -FilePath pilot-qa-output/EDGE_BROWSER.txt
           if ($LASTEXITCODE -ne 0) { throw 'Live Edge browser smoke failed.' }
       - name: Upload four tested public-pilot artifacts
@@ -82,4 +82,4 @@ jobs:
           path: |
             pilot-qa-output/NODE_HARNESS.txt
             pilot-qa-output/EDGE_BROWSER.txt
-            pilot-qa-output/Presupuesto_ENVAPACK_P06.pdf
+            pilot-qa-output/Presupuesto_ENVAPACK_P07.pdf
