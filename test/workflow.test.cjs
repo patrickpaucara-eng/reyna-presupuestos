@@ -25,7 +25,17 @@ class El{
  replaceChildren(...args){this.children=args;}
  setAttribute(k,v){this.attrs[k]=v;}
  removeAttribute(k){delete this.attrs[k];}
- querySelector(tag){return new El(tag);}
+ get lastElementChild(){return this.children.at(-1);}
+ querySelector(tag){
+  function visit(e){
+   for(const child of e.children||[]){
+    if(child?.tag===tag)return child;
+    const nested=visit(child);if(nested)return nested;
+   }
+   return null;
+  }
+  return visit(this)||(tag==='h1'?new El('h1'):null);
+ }
  focus(){}
  remove(){}
  click(){if(this.tag==='a')this.downloadAction(this);else return this.onclick?.();}
@@ -224,4 +234,206 @@ test('three fixed alternatives order financial results and all graphics reconcil
  ids.material.value='20';ids.price.value='-10';ids.scenario.onsubmit({preventDefault(){}});
  assert.equal(evalJS('JSON.stringify(state.base)'),original);
  nearly(base.profit,evalJS('presetComparison(state.data)[1].profit'));
+});
+
+function saveRevision(x,name,q,sales,cogs){
+ const {ids}=x;
+ ids['revision-name'].value=name;ids['quarter-no'].value=String(q);
+ ids['actual-sales'].value=String(sales);ids['actual-cogs'].value=String(cogs);
+ ids['revision-save'].onclick();
+}
+test('quarterly history saves T1/T2, creates stable same-quarter revision, keeps base and exports history',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ ids.demo.onclick();
+ const base=evalJS('JSON.stringify(state.base)');
+ evalJS('Date.now=()=>1730000000000');
+ saveRevision(x,'T1 inicial',1,42000,30000);
+ saveRevision(x,'T2 inicial',2,105000,73000);
+ saveRevision(x,'T1 rectificado',1,42500,30300);
+ const history=evalJS('JSON.stringify(state.revisions)');
+ assert.deepEqual(JSON.parse(history).map(r=>[r.id,r.name,r.q,r.sales]),[
+ ['R001','T1 inicial',1,42000],['R002','T2 inicial',2,105000],['R003','T1 rectificado',1,42500]
+ ]);
+ assert.ok(evalJS('state.revisions.every(r=>Object.isFrozen(r)&&Object.isFrozen(r.result))'));
+ const t=ids['revision-history'].querySelector('tbody');
+ t.children[2].lastElementChild.lastElementChild.onclick();
+ assert.equal(evalJS('state.selectedRevision'),'R001');
+ assert.equal(Number(ids['actual-sales'].value),42000);
+ ids['actual-sales'].value='42020';ids.quarter.onsubmit({preventDefault(){}});
+ assert.equal(evalJS('state.selectedRevision'),null);
+ assert.equal(evalJS('JSON.stringify(state.revisions)'),history);
+ assert.equal(evalJS('state.revision.sales'),42020);
+ assert.equal(evalJS('JSON.stringify(state.base)'),base);
+
+ ids.save.onclick();
+ const copy=setup();
+ const saved=await output.get('REYNA-respaldo.json').text();
+ assert.equal(JSON.parse(saved).version,2);
+ await copy.ids.reopen.onchange({target:{files:[file(saved,'copia.json')]}});
+ assert.equal(copy.evalJS('JSON.stringify(state.revisions)'),history);
+ assert.equal(copy.evalJS('JSON.stringify(state.base)'),base);
+ assert.equal(copy.evalJS('state.revision.sales'),42020);
+ saveRevision(copy,'T1 borrador convertido',1,42020,30000);
+ assert.equal(copy.evalJS('state.selectedRevision'),'R004');
+ copy.ids.save.onclick();
+ const inner=setup();
+ await inner.ids.reopen.onchange({target:{files:[file(await copy.output.get('REYNA-respaldo.json').text(),'copia-activa.json')]}});
+ assert.equal(inner.evalJS('state.selectedRevision'),'R004');
+
+ x.ids.export08.onclick();
+ const buffer=Buffer.from(await output.get('08_Proyecciones_REYNA.xlsx').arrayBuffer());
+ const p=spawnSync('python',['-c',"import io,json,sys,openpyxl\nb=openpyxl.load_workbook(io.BytesIO(sys.stdin.buffer.read()),read_only=True,data_only=True)\ns=b['Historial trimestral'];print(json.dumps([b.sheetnames,list(s.values),list(b['Ficha'].values)]))"],{input:buffer});
+ assert.equal(p.status,0,p.stderr.toString());
+ const [sheets,rows,meta]=JSON.parse(p.stdout.toString());
+ assert.deepEqual(sheets,['Ficha','Alternativas','Revision','Historial trimestral']);
+ assert.equal(rows.length,4);
+ assert.deepEqual(rows.slice(1).map(r=>[r[0],r[1],r[2],r[4],r[6]]),[
+ ['R001','T1 inicial',1,42000,30000],['R002','T2 inicial',2,105000,73000],['R003','T1 rectificado',1,42500,30300]
+ ]);
+ nearly(rows[2][17],rows[2][12]-rows[2][11]);
+ assert.ok(meta.some(r=>String(r[1]).includes('No estima caja, balance ni utilidad neta')));
+ assert.equal(rows[2][18]??null,null);
+ assert.equal(rows[3][18],'R001');
+ nearly(rows[3][19],rows[3][12]-rows[1][12]);
+ if(process.env.REYNA_TEST_EXPORT_DIR)fs.writeFileSync(path.join(process.env.REYNA_TEST_EXPORT_DIR,'08_Historial_Trimestral_R03.xlsx'),buffer);
+});
+test('historical quarters reject negative, invalid, decreasing and tampered states without alteration',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ ids.demo.onclick();
+ saveRevision(x,'T1 válidos',1,42000,30000);
+ saveRevision(x,'T2 válidos',2,105000,73000);
+ const history=evalJS('JSON.stringify(state.revisions)');
+ for(const [name,q,sales,cogs,pattern] of [
+  ['T3 mal ventas',3,104999,80000,/acumulados no son compatibles/],
+  ['T3 mal costo',3,120000,72999,/acumulados no son compatibles/],
+  ['T1 imposible',1,105001,30000,/acumulados no son compatibles/],
+  ['T3 negativo',3,-1,80000,/número no negativo/],
+  ['T3 infinito',3,Infinity,80000,/número no negativo/],
+  ['T5 inválido',5,150000,90000,/trimestre/],
+  ['',3,120000,90000,/Nombre/]
+ ]){
+  saveRevision(x,name,q,sales,cogs);
+  assert.match(ids.notice.textContent,pattern);
+  assert.equal(evalJS('JSON.stringify(state.revisions)'),history);
+ }
+ ids.save.onclick();
+ const saved=JSON.parse(await output.get('REYNA-respaldo.json').text());
+ saved.revisions[1].id='R001';
+ await ids.reopen.onchange({target:{files:[file(JSON.stringify(saved),'manipulado.json')]}});
+ assert.match(ids.notice.textContent,/incorrectos o repetidos/);
+ assert.equal(evalJS('JSON.stringify(state.revisions)'),history);
+});
+test('authentic unmodified REV2 file restores draft and exact baseline without inventing saved history',async()=>{
+ const x=setup();
+ const saved=fs.readFileSync(path.join(__dirname,'fixtures/RESPALDO_REV2_Q1_ORIGINAL.json'));
+ const expected=fs.readFileSync(path.join(__dirname,'fixtures/BASE_REV2_ESPERADA.json'));
+ assert.equal(require('node:crypto').createHash('sha256').update(saved).digest('hex'),'333ecec3c7b10ae2a98b879894e88262aa84df85b0b7971ad27a02328adde721');
+ await x.ids.reopen.onchange({target:{files:[file(saved,'REV2-original.json')]}});
+ assert.match(x.ids.notice.textContent,/correctamente/);
+ assert.deepEqual(JSON.parse(x.evalJS('JSON.stringify(state.base)')),JSON.parse(expected));
+ assert.equal(x.evalJS('state.revisions.length'),0);
+ assert.equal(x.evalJS('state.selectedRevision'),null);
+ assert.equal(x.evalJS('state.revision.q'),1);
+ assert.equal(x.evalJS('state.revision.sales'),42000);
+ assert.equal(x.evalJS('state.revision.cogs'),30000);
+ saveRevision(x,'T1 importado REV2',1,42000,30000);
+ assert.equal(x.evalJS('state.selectedRevision'),'R001');
+});
+test('independent Decimal oracle agrees and same-quarter comparison refuses a different quarter',()=>{
+ const x=setup(),{ids,evalJS}=x;ids.demo.onclick();
+ const oracle=require('./fixtures/oraculo_trimestral_2027.json'), expected=oracle.revisiones;
+ for(const r of expected)saveRevision(x,r.id_fixture,r.trimestre,Number(r.acumulado_real_simulado.ventas_s),Number(r.acumulado_real_simulado.costo_ventas_s));
+ assert.equal(evalJS('state.revisions.length'),3);
+ evalJS('openSavedRevision("R002")');
+ assert.ok(ids['quarter-output'].children.some(r=>r.querySelector('h2')?.textContent.includes('R002 frente a R001')));
+ assert.equal(evalJS('previousSameQuarter(state.revisions,state.revisions[2])'),null);
+ for(let n=0;n<expected.length;n++){
+  const actual=evalJS('state.revisions['+n+'].result'),target=expected[n].proyeccion_anual;
+  nearly(actual.expectedSales,Number(target.ventas_s));nearly(actual.expectedCogs,Number(target.costo_ventas_s));nearly(actual.expectedGross,Number(target.utilidad_bruta_s));
+ }
+});
+
+function actualInput(x,baseFile,buffer){
+ const f=file(buffer||fs.readFileSync(path.join(__dirname,'fixtures','actual_close',baseFile)),path.basename(baseFile));
+ return x.ids['actual-xlsx'].onchange({target:{files:[f]}});
+}
+test('R04 real Excel prefills T1/T2 using cutoff and saves only on explicit user action',async()=>{
+ const x=setup(),{ids,evalJS}=x;
+ ids.demo.onclick();
+ const base=evalJS('JSON.stringify(state.base)');
+ const f='Cierre_Real_ENVAPACK.xlsx';
+ ids['quarter-no'].value='1';
+ await actualInput(x,f);
+ assert.equal(ids['actual-sales'].value,42000);
+ assert.equal(ids['actual-cogs'].value,30000);
+ assert.match(ids['actual-xlsx-detail'].textContent,/T1 \(2027-01 a 2027-03\): 3 de 6 filas/);
+ assert.match(ids['actual-xlsx-detail'].textContent,/No se usaron las filas posteriores/);
+ assert.equal(evalJS('state.revision'),null);
+ assert.equal(evalJS('state.revisions.length'),0);
+ ids.quarter.onsubmit({preventDefault(){}});
+ assert.equal(evalJS('state.revision.sales'),42000);
+ assert.equal(evalJS('state.revisions.length'),0);
+
+ ids['revision-name'].value='T1 desde Excel';ids['revision-save'].onclick();
+ assert.equal(evalJS('state.selectedRevision'),'R001');
+ ids['quarter-no'].value='2';ids['quarter-no'].onchange();
+ await actualInput(x,f);
+ assert.equal(ids['actual-sales'].value,96000);
+ assert.equal(ids['actual-cogs'].value,60200);
+ assert.match(ids['actual-xlsx-detail'].textContent,/T2 \(2027-04 a 2027-06\): 6 de 6 filas acumuladas/);
+ assert.equal(evalJS('state.selectedRevision'),'R001');
+ assert.equal(evalJS('state.revisions.length'),1);
+ ids['revision-name'].value='T2 desde Excel';ids['revision-save'].onclick();
+ assert.equal(evalJS('state.selectedRevision'),'R002');
+ assert.equal(evalJS('state.revisions[1].cogs'),60200);
+ assert.equal(evalJS('JSON.stringify(state.base)'),base);
+});
+test('R04 workbook rejects invalid files, incompatible dates and unavailable cutoff without touching draft/history',async()=>{
+ const x=setup(),{ids,evalJS}=x;
+ ids.demo.onclick();
+ saveRevision(x,'T1 ya guardado',1,42000,30000);
+ ids['quarter-no'].value='2';ids['actual-sales'].value='12345';ids['actual-cogs'].value='9876';
+ const baseline=evalJS('JSON.stringify([state.base,state.revision,state.revisions])');
+ for(const [name,pattern] of [
+   ['corte_T2_incompleto.xlsx',/Faltan meses reales/],
+   ['mayo_no_disponible.xlsx',/falta el mes 2027-05|se esperaba 2027-05|Faltan meses reales/],
+   ['importe_con_formula.xlsx',/no se aceptan fórmulas/],
+   ['periodo_duplicado.xlsx',/duplicado/],
+   ['periodo_o_mes_invalido.xlsx',/formato aaaa-mm/],
+   ['periodo_otro_anio.xlsx',/no pertenece al año base/],
+   ['ventas_negativas.xlsx',/número no negativo/]
+ ]){
+  await actualInput(x,'rechazos/'+name);
+  assert.match(ids.notice.textContent,pattern,name);
+  assert.equal(ids['actual-sales'].value,'12345',name);
+  assert.equal(ids['actual-cogs'].value,'9876',name);
+  assert.equal(evalJS('JSON.stringify([state.base,state.revision,state.revisions])'),baseline,name);
+ }
+ await actualInput(x,'05_Carga.xlsx',fs.readFileSync(fixture));
+ assert.match(ids.notice.textContent,/hoja llamada CierreReal/);
+ await actualInput(x,'cierre.xlsx',Buffer.from('bad zip'));
+ assert.match(ids.notice.textContent,/No se pudo cargar el cierre real/);
+ const wrong=x.evalJS("excelBook([['CierreReal',[[' periodo','ventas_realizadas_s','costo_ventas_realizado_s'],['2027-01',5,2]]]])");
+ await actualInput(x,'encabezado.xlsx',Buffer.from(await wrong.arrayBuffer()));
+ assert.match(ids.notice.textContent,/encabezado debe ser/);
+ ids['quarter-no'].value='3';ids['quarter-no'].onchange();
+ await actualInput(x,'Cierre_Real_ENVAPACK.xlsx');
+ assert.match(ids.notice.textContent,/Faltan meses reales hasta 2027-09/);
+ assert.equal(evalJS('JSON.stringify([state.base,state.revision,state.revisions])'),baseline);
+});
+test('R04 cancellation guard and genuine R03 schema-2 compatibility preserve manual figures and history',async()=>{
+ const x=setup(),{ids,evalJS}=x;
+ const pathR03=path.join(__dirname,'fixtures','R03_RESPALDO_SINTETICO.json');
+ const blob=fs.readFileSync(pathR03);
+ const prior=JSON.parse(blob);assert.equal(prior.version,2);
+ await ids.reopen.onchange({target:{files:[file(blob,'R03-original.json')]}});
+ assert.match(ids.notice.textContent,/correctamente/);
+ assert.deepEqual(JSON.parse(evalJS('JSON.stringify(state.revisions)')).map(r=>r.id),prior.revisions.map(r=>r.id));
+ const old=evalJS('JSON.stringify([state.base,state.revision,state.revisions])');
+ const reading=actualInput(x,'Cierre_Real_ENVAPACK.xlsx');
+ ids['actual-sales'].value='123';ids['actual-sales'].oninput();
+ await reading;
+ assert.equal(ids['actual-sales'].value,'123');
+ assert.equal(ids['actual-xlsx-detail'].hidden,true);
+ assert.equal(evalJS('JSON.stringify([state.base,state.revision,state.revisions])'),old);
 });

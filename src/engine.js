@@ -242,3 +242,66 @@ function budgetGraphics(data,rows){
  const diff=total-grouped.reduce((a,r)=>a+r[1],0);
  return {cost:rows.map(r=>({label:r.period,value:r.productionCost})),margin:rows.filter(r=>r.margin!==null).map(r=>({label:r.period,value:r.margin})),variance,grouped,total,diff};
 }
+
+const MAX_REVISIONS=60;
+function revisionRecord(base,history,name,q,sales,cogs){
+ const clean=validText(name,'Nombre de la revisión');
+ if(clean.length>64)fail('Nombre de la revisión: usa hasta 64 caracteres.');
+ if(history.length>=MAX_REVISIONS)fail('El respaldo admite hasta 60 revisiones. Conserva una copia antes de empezar otro historial.');
+ const result=quarterRevision(base,q,sales,cogs);
+ const latest=new Map(history.map(r=>[r.q,r]));
+ for(const r of latest.values()){
+  if(r.q===q)continue;
+  if((r.q<q&&(sales<r.sales||cogs<r.cogs))||(r.q>q&&(sales>r.sales||cogs>r.cogs))){
+   fail('Los acumulados no son compatibles con la última revisión de T'+r.q+' ('+r.name+'). Ventas y costo acumulados no pueden bajar entre trimestres comparables.');
+  }
+ }
+ const id='R'+String(history.length+1).padStart(3,'0');
+ return Object.freeze({id,name:clean,q,sales,cogs,result:Object.freeze(result)});
+}
+function restoreRevisions(base,raw){
+ if(raw===undefined)return [];
+ if(!Array.isArray(raw)||raw.length>MAX_REVISIONS)fail('Historial de revisiones no compatible.');
+ const history=[];
+ for(const record of raw){
+  if(!record||typeof record!=='object')fail('Historial de revisiones no compatible.');
+  const restored=revisionRecord(base,history,record.name,record.q,record.sales,record.cogs);
+  if(record.id!==restored.id)fail('El historial contiene identificadores incorrectos o repetidos.');
+  history.push(restored);
+ }
+ return history;
+}
+function previousSameQuarter(history,r){
+ const position=history.findIndex(x=>x.id===r.id);
+ return position>0?history.slice(0,position).findLast(x=>x.q===r.q)??null:null;
+}
+
+const ACTUAL_SHEET='CierreReal';
+const ACTUAL_HEADERS=['periodo','ventas_realizadas_s','costo_ventas_realizado_s'];
+function actualQuarter(base,rows,q){
+ if(base.length!==12||!base[0].period.endsWith('-01'))fail('El cierre real requiere una base de enero a diciembre.');
+ if(!Number.isInteger(q)||q<1||q>4)fail('Selecciona primero el trimestre.');
+ if(!Array.isArray(rows)||!Array.isArray(rows[0])||rows.length<2||rows.length>13)fail('CierreReal debe contener de 1 a 12 meses más el encabezado.');
+ const header=rows[0];
+ if(ACTUAL_HEADERS.some((k,i)=>header[i]!==k)||header.slice(3).some(v=>v!==null&&v!==undefined&&v!==''))fail('CierreReal: el encabezado debe ser '+ACTUAL_HEADERS.join(', ')+'.');
+ const baseYear=base[0].period.slice(0,4),limit=q*3,seen=new Set();
+ const monthly=rows.slice(1).map((r,i)=>{
+  if(!Array.isArray(r)||r.slice(3).some(v=>v!==null&&v!==undefined&&v!==''))fail('CierreReal fila '+(i+2)+': usa solo las tres columnas del contrato.');
+  const label='CierreReal fila '+(i+2);
+  const want=baseYear+'-'+String(i+1).padStart(2,'0');
+  if(r.every(v=>v===null||v===undefined||v===''))fail(label+': falta el mes '+want+'.');
+  const period=month(r[0],label+' · periodo');
+  if(!period.startsWith(baseYear+'-'))fail(label+': el periodo '+period+' no pertenece al año base '+baseYear+'.');
+  if(seen.has(period))fail(label+': periodo '+period+' duplicado.');
+  seen.add(period);
+  if(period!==want)fail(label+': se esperaba '+want+'. Empieza en enero y ordena los meses sin saltos.');
+  const sales=numeric(r[1],label+' · ventas realizadas'),cogs=numeric(r[2],label+' · costo de ventas realizado');
+  return {period,sales,cogs};
+ });
+ const end=base[limit-1].period;
+ if(monthly.length<limit)fail('Faltan meses reales hasta '+end+' para T'+q+'. El archivo llega a '+monthly.at(-1).period+'.');
+ const sum=k=>monthly.slice(0,limit).reduce((total,r)=>total+r[k],0);
+ const sales=sum('sales'),cogs=sum('cogs');
+ numeric(sales,'Ventas realizadas acumuladas');numeric(cogs,'Costo de ventas realizado acumulado');
+ return {q,start:base[0].period,end,quarterStart:base[limit-3].period,available:monthly.length,used:limit,sales,cogs};
+}

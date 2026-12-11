@@ -91,7 +91,7 @@ function sheetRows(doc,name,strings){
  }
  return rows;
 }
-async function parseXlsx(file){
+async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA)){
  if(file.size>MAX_FILE)fail('Selecciona un Excel de hasta 8 MB.');
  const read=await unpack(new Uint8Array(await file.arrayBuffer()));
  const workbook=(await read('xl/workbook.xml')).documentElement;
@@ -109,7 +109,7 @@ async function parseXlsx(file){
  const sheetList=only(workbook,NS_MAIN,'sheets');
  if(!sheetList)fail('El Excel no tiene hojas.');
  const sheets=direct(sheetList,NS_MAIN,'sheet'), out={};
- for(const name of Object.keys(SCHEMA)){
+ for(const name of requiredSheets){
   const matching=sheets.filter(s=>s.getAttribute('name')===name);
   if(matching.length!==1)fail('Se necesita exactamente una hoja llamada '+name+'.');
   const r=rels.get(matching[0].getAttributeNS(NS_DOCREL,'id'));

@@ -5,6 +5,8 @@
 *{box-sizing:border-box}body{margin:0}.top{background:var(--dark);color:white;display:flex;justify-content:space-between;align-items:center;padding:22px max(5%,calc((100% - 1120px)/2));gap:18px}.brand{font-size:1.5rem;font-weight:800;letter-spacing:.08em}.brand span{font-size:1.25rem}.label{font-size:.67rem;letter-spacing:.12em;color:#badee1;margin-top:2px}.badge{font-size:.78rem;color:#c9f0e5;border:1px solid #508b86;border-radius:999px;padding:7px 11px;white-space:nowrap}main{margin:0 auto;padding:24px 18px;max-width:1156px;min-height:72vh}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:25px}button,select,input{font:inherit}button,select{border:1px solid var(--teal);border-radius:9px;background:white;color:var(--teal);padding:9px 13px}button{cursor:pointer;font-weight:700}button:hover:not(:disabled){filter:brightness(.92)}button:disabled{color:#465358;border-color:#93a5a6;background:#e5ebeb;cursor:default}.primary,[aria-current=step]{color:white;background:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:#c78420 solid 3px;outline-offset:3px}h1{font-size:clamp(1.9rem,5vw,3rem);margin:.2em 0}h2{font-size:1.16rem;margin:0 0 .5em}.eyebrow{color:var(--teal);margin:0;font-size:.78rem;font-weight:800;letter-spacing:.13em}p{line-height:1.55}.grid,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px;margin:22px 0}.card,.metric,details,.notice{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.metric b{display:block;font-size:1.4rem;margin-top:3px}.metric span{font-size:.83rem;color:#3e555a}.card p{margin:.5rem 0 1rem}.card label{display:block;font-weight:650;margin:.6em 0 .25em}.card input[type=file]{max-width:100%;color:#172932}.card input[type=number]{padding:6px 9px;border:1px solid var(--line);border-radius:6px;width:100%;margin:0 0 10px}.card details{margin-top:16px;padding:9px;overflow-wrap:anywhere}.toolbar,.buttons{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.tablebox{overflow-x:auto;margin:10px 0 22px;border:1px solid var(--line);border-radius:10px;background:#fff}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}th,td{padding:9px 12px;border-bottom:1px solid var(--line)}thead{background:#e2efed}th:first-child,td:first-child{text-align:left}tr:last-child td,tr:last-child th{border-bottom:none}.detailbox{margin-top:18px}.notice{border-left:5px solid var(--teal);margin-bottom:18px}.notice[data-error=true]{border-left-color:#a12827;color:#741615}.warn{color:#9b2322}.ok{color:var(--teal)}details summary{cursor:pointer;font-weight:700}footer{padding:14px 18px;text-align:center;background:#e2eded;color:#30484c;font-size:.85rem}[hidden]{display:none!important}@media print{.top{background:#fff;color:#000;padding:0}.label{color:#222}.badge,nav,button,input,select,label,footer,.notice,#screen3>.grid{display:none!important}main{padding:0}body{background:white}.tablebox{overflow:visible}table{font-size:10px;white-space:normal}.metric,.tablebox{break-inside:avoid}}
 #screen3>details{margin:14px 0}.compact{max-width:510px}.compact input[type=number]{display:block}details[open]{padding-bottom:8px}.evidence{font-size:.9rem;color:#354e55}.positive{color:#0b6258}.negative{color:#9b2322}.chart svg{width:100%;height:auto;max-height:175px;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}.chart figcaption{font-size:.83rem;color:#3e555a}
 #graphics-panel{margin:16px 0}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:12px}.charts .chart{margin:0;padding:12px;border:1px solid var(--line);border-radius:10px}.chart h3{font-size:1rem;margin:0 0 8px}.charts .chart svg{max-height:360px}.chart figcaption{margin:8px 0}.chart details{padding:9px}.chart .tablebox{margin-bottom:0}@media(max-width:520px){.charts .chart{padding:7px}}
+.compact input[type=text]{display:block;width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:6px;margin:0 0 10px}
+#revision-history{margin:18px 0}
 </style></head>
 <body><header class="top"><div><div class="brand">R <span>REYNA</span></div><div class="label">PRESUPUESTO MAESTRO • PILOTO ACADÉMICO</div></div><span class="badge">Sin conexión</span></header>
 <main><nav aria-label="Flujo principal"><button id="go1" aria-current="step">1 · Cargar Excel</button><button id="go2" disabled>2 · Ver presupuesto</button><button id="go3" disabled>3 · Simular y exportar</button></nav>
@@ -27,8 +29,8 @@
 <details id="analytics-panel"><summary>Analítica: rentabilidad, históricos y riesgo</summary><div id="analysis"></div><div id="history"></div></details>
 <details><summary>Proyección anual: tres años</summary><p>Parte de un presupuesto de enero a diciembre. Los supuestos son editables y no se deducen del histórico. Si los dejas en cero, se repite el patrón anual del plan.</p>
 <form id="forecast" class="card compact" novalidate><label for="year-units">Variación anual de unidades e inventario objetivo (%)</label><input id="year-units" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-price">Variación anual del precio (%)</label><input id="year-price" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-mp">Variación anual de materia prima unitaria (%)</label><input id="year-mp" type="number" min="-30" max="50" step="0.1" value="0" required><button class="primary" type="submit">Proyectar tres años</button></form><div id="forecast-output"></div></details>
-<details><summary>Actualizar pronóstico al cierre trimestral</summary><p>Ingresa los importes realmente observados desde enero hasta el cierre elegido. Esta revisión no cambia el presupuesto base ni recalcula caja o balance sin datos reales de esas partidas.</p>
-<form id="quarter" class="card compact" novalidate><label for="quarter-no">Trimestre cerrado</label><select id="quarter-no"><option value="1">T1 (enero a marzo)</option><option value="2">T2 (enero a junio)</option><option value="3">T3 (enero a septiembre)</option><option value="4">T4 (enero a diciembre)</option></select><label for="actual-sales">Ventas realizadas acumuladas (S/)</label><input id="actual-sales" type="number" min="0" step="0.01" required><label for="actual-cogs">Costo de ventas realizado acumulado (S/)</label><input id="actual-cogs" type="number" min="0" step="0.01" required><button class="primary" type="submit">Revisar el cierre anual</button></form><div id="quarter-output"></div></details></section>
+<details id="quarter-panel"><summary>Actualizar pronóstico al cierre trimestral</summary><p>Ingresa los importes realmente observados desde enero hasta el cierre elegido. Cada corte conserva el presupuesto base. Puedes guardar distintas versiones del mismo trimestre: se agrega una revisión sin borrar las previas. El pronóstico llega a utilidad bruta; no estima caja, balance ni utilidad neta.</p>
+<form id="quarter" class="card compact" novalidate><label for="quarter-no">Trimestre cerrado</label><select id="quarter-no"><option value="1">T1 (enero a marzo)</option><option value="2">T2 (enero a junio)</option><option value="3">T3 (enero a septiembre)</option><option value="4">T4 (enero a diciembre)</option></select><label for="actual-sales">Ventas realizadas acumuladas (S/)</label><input id="actual-sales" type="number" min="0" step="0.01" required><label for="actual-cogs">Costo de ventas realizado acumulado (S/)</label><input id="actual-cogs" type="number" min="0" step="0.01" required><label for="revision-name">Nombre de la revisión para el historial</label><input id="revision-name" type="text" maxlength="64" placeholder="Ejemplo: T1 contado al 31 de marzo"><label for="actual-xlsx">Cargar cierre real Excel</label><input id="actual-xlsx" type="file" accept=".xlsx" aria-describedby="actual-xlsx-help actual-xlsx-detail"><p id="actual-xlsx-help" class="evidence">Opcional. Selecciona primero el trimestre. Se rellenarán los acumulados con las filas de CierreReal hasta su mes de corte, sin guardar una revisión.</p><p id="actual-xlsx-detail" class="evidence" aria-live="polite" hidden></p><div class="buttons"><button type="submit">Revisar el cierre anual</button><button id="revision-save" class="primary" type="button">Guardar como nueva revisión</button></div></form><div id="quarter-output"></div><section id="revision-history" aria-label="Historial de revisiones"></section></details></section>
 </main><footer>Datos de ejemplo sintéticos · Este piloto no certifica estados financieros ni reemplaza una revisión contable.</footer><script>'use strict';
 const KEY_HEADERS=['clave','valor'];
 const PLAN=['periodo','unidades_venta','precio_venta_s','stock_final_pt','mp_s_unidad','mod_s_unidad','cif_corte_s','cif_armado_s','gasto_admin_s','gasto_ventas_s','gasto_fin_s','inversion_s','depreciacion_s','tasa_impuesto','cobro_contado_pct','pago_contado_pct'];
@@ -274,6 +276,69 @@ function budgetGraphics(data,rows){
  return {cost:rows.map(r=>({label:r.period,value:r.productionCost})),margin:rows.filter(r=>r.margin!==null).map(r=>({label:r.period,value:r.margin})),variance,grouped,total,diff};
 }
 
+const MAX_REVISIONS=60;
+function revisionRecord(base,history,name,q,sales,cogs){
+ const clean=validText(name,'Nombre de la revisión');
+ if(clean.length>64)fail('Nombre de la revisión: usa hasta 64 caracteres.');
+ if(history.length>=MAX_REVISIONS)fail('El respaldo admite hasta 60 revisiones. Conserva una copia antes de empezar otro historial.');
+ const result=quarterRevision(base,q,sales,cogs);
+ const latest=new Map(history.map(r=>[r.q,r]));
+ for(const r of latest.values()){
+  if(r.q===q)continue;
+  if((r.q<q&&(sales<r.sales||cogs<r.cogs))||(r.q>q&&(sales>r.sales||cogs>r.cogs))){
+   fail('Los acumulados no son compatibles con la última revisión de T'+r.q+' ('+r.name+'). Ventas y costo acumulados no pueden bajar entre trimestres comparables.');
+  }
+ }
+ const id='R'+String(history.length+1).padStart(3,'0');
+ return Object.freeze({id,name:clean,q,sales,cogs,result:Object.freeze(result)});
+}
+function restoreRevisions(base,raw){
+ if(raw===undefined)return [];
+ if(!Array.isArray(raw)||raw.length>MAX_REVISIONS)fail('Historial de revisiones no compatible.');
+ const history=[];
+ for(const record of raw){
+  if(!record||typeof record!=='object')fail('Historial de revisiones no compatible.');
+  const restored=revisionRecord(base,history,record.name,record.q,record.sales,record.cogs);
+  if(record.id!==restored.id)fail('El historial contiene identificadores incorrectos o repetidos.');
+  history.push(restored);
+ }
+ return history;
+}
+function previousSameQuarter(history,r){
+ const position=history.findIndex(x=>x.id===r.id);
+ return position>0?history.slice(0,position).findLast(x=>x.q===r.q)??null:null;
+}
+
+const ACTUAL_SHEET='CierreReal';
+const ACTUAL_HEADERS=['periodo','ventas_realizadas_s','costo_ventas_realizado_s'];
+function actualQuarter(base,rows,q){
+ if(base.length!==12||!base[0].period.endsWith('-01'))fail('El cierre real requiere una base de enero a diciembre.');
+ if(!Number.isInteger(q)||q<1||q>4)fail('Selecciona primero el trimestre.');
+ if(!Array.isArray(rows)||!Array.isArray(rows[0])||rows.length<2||rows.length>13)fail('CierreReal debe contener de 1 a 12 meses más el encabezado.');
+ const header=rows[0];
+ if(ACTUAL_HEADERS.some((k,i)=>header[i]!==k)||header.slice(3).some(v=>v!==null&&v!==undefined&&v!==''))fail('CierreReal: el encabezado debe ser '+ACTUAL_HEADERS.join(', ')+'.');
+ const baseYear=base[0].period.slice(0,4),limit=q*3,seen=new Set();
+ const monthly=rows.slice(1).map((r,i)=>{
+  if(!Array.isArray(r)||r.slice(3).some(v=>v!==null&&v!==undefined&&v!==''))fail('CierreReal fila '+(i+2)+': usa solo las tres columnas del contrato.');
+  const label='CierreReal fila '+(i+2);
+  const want=baseYear+'-'+String(i+1).padStart(2,'0');
+  if(r.every(v=>v===null||v===undefined||v===''))fail(label+': falta el mes '+want+'.');
+  const period=month(r[0],label+' · periodo');
+  if(!period.startsWith(baseYear+'-'))fail(label+': el periodo '+period+' no pertenece al año base '+baseYear+'.');
+  if(seen.has(period))fail(label+': periodo '+period+' duplicado.');
+  seen.add(period);
+  if(period!==want)fail(label+': se esperaba '+want+'. Empieza en enero y ordena los meses sin saltos.');
+  const sales=numeric(r[1],label+' · ventas realizadas'),cogs=numeric(r[2],label+' · costo de ventas realizado');
+  return {period,sales,cogs};
+ });
+ const end=base[limit-1].period;
+ if(monthly.length<limit)fail('Faltan meses reales hasta '+end+' para T'+q+'. El archivo llega a '+monthly.at(-1).period+'.');
+ const sum=k=>monthly.slice(0,limit).reduce((total,r)=>total+r[k],0);
+ const sales=sum('sales'),cogs=sum('cogs');
+ numeric(sales,'Ventas realizadas acumuladas');numeric(cogs,'Costo de ventas realizado acumulado');
+ return {q,start:base[0].period,end,quarterStart:base[limit-3].period,available:monthly.length,used:limit,sales,cogs};
+}
+
 // Bounded OOXML subset. Read worksheets/strings only; reject formulas and ignore external/macro relationships.
 const MAX_FILE=8*1024*1024,MAX_PART=2*1024*1024,MAX_ALL=14*1024*1024;
 const NS_MAIN='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -367,7 +432,7 @@ function sheetRows(doc,name,strings){
  }
  return rows;
 }
-async function parseXlsx(file){
+async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA)){
  if(file.size>MAX_FILE)fail('Selecciona un Excel de hasta 8 MB.');
  const read=await unpack(new Uint8Array(await file.arrayBuffer()));
  const workbook=(await read('xl/workbook.xml')).documentElement;
@@ -385,7 +450,7 @@ async function parseXlsx(file){
  const sheetList=only(workbook,NS_MAIN,'sheets');
  if(!sheetList)fail('El Excel no tiene hojas.');
  const sheets=direct(sheetList,NS_MAIN,'sheet'), out={};
- for(const name of Object.keys(SCHEMA)){
+ for(const name of requiredSheets){
   const matching=sheets.filter(s=>s.getAttribute('name')===name);
   if(matching.length!==1)fail('Se necesita exactamente una hoja llamada '+name+'.');
   const r=rels.get(matching[0].getAttributeNS(NS_DOCREL,'id'));
@@ -448,8 +513,8 @@ const intFmt=new Intl.NumberFormat('es-PE');
 const money=x=>'S/ '+moneyFmt.format(Math.abs(x)<.005?0:x);
 const pct=x=>x===null?'No aplica':moneyFmt.format(x*100)+' %';
 const int=x=>intFmt.format(x);
-const state={data:null,base:null,scenario:null,adjustment:{material:0,price:0},source:'',month:0,lotAllocation:null};
-let opened=0;
+const state={data:null,base:null,scenario:null,adjustment:{material:0,price:0},source:'',month:0,lotAllocation:null,revisions:[],selectedRevision:null};
+let opened=0,actualOpening=0;
 function make(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function show(n){
  if(n!==1&&!state.data)return;
@@ -520,17 +585,22 @@ function renderComparison(){
  if(!h.length){$('history').replaceChildren(make('h2','Histórico recibido'),intro,make('p','El archivo no tiene meses históricos.'));return;}
  $('history').replaceChildren(printable('Histórico recibido',['Mes','Producción (u)','Energía','Costo real','Ventas reales','Costo real por unidad'],h.map(r=>[r.periodo,int(r.unidades_producidas),money(r.energia_s),money(r.costo_real_s),money(r.ventas_reales_s),r.unidades_producidas?money(r.costo_real_s/r.unidades_producidas):'No aplica'])),intro);
 }
-function load(tables,source,adjustment={material:0,price:0},period,annualRates,quarter,lot){
+function load(tables,source,adjustment={material:0,price:0},period,annualRates,quarter,lot,portfolio,selected){
  const data=validate(tables),base=budget(data),scenario=budget(data,adjustment);
  const month=Math.max(0,base.findIndex(r=>r.period===period));
  const annual=annualRates?{rates:annualRates,rows:forecast(data,annualRates)}:null;
  const revision=quarter?{q:quarter.q,sales:quarter.sales,cogs:quarter.cogs,result:quarterRevision(base,quarter.q,quarter.sales,quarter.cogs)}:null;
+ const revisions=restoreRevisions(base,portfolio);
+ const selectedRevision=selected?revisions.find(r=>r.id===selected):null;
+ if(selected&&!selectedRevision)fail('No se encontró la revisión activa del respaldo.');
+ const active=selectedRevision||revision;
  const lotRow=lot&&base.find(r=>r.period===lot.period);
  const lotAllocation=lotRow?{inputs:lot.inputs,result:twoLotAllocation(lotRow,lot.inputs)}:null;
- Object.assign(state,{data,base,scenario,adjustment,source,month,annual,revision,lotAllocation});
+ clearActualInput();
+ Object.assign(state,{data,base,scenario,adjustment,source,month,annual,revision:active,lotAllocation,revisions,selectedRevision:selectedRevision?.id??null});
  $('material').value=adjustment.material;$('price').value=adjustment.price;
  $('year-units').value=annual?.rates.units??0;$('year-price').value=annual?.rates.price??0;$('year-mp').value=annual?.rates.material??0;
- $('quarter-no').value=revision?.q??1;$('actual-sales').value=revision?.sales??'';$('actual-cogs').value=revision?.cogs??'';
+ $('quarter-no').value=active?.q??1;$('actual-sales').value=active?.sales??'';$('actual-cogs').value=active?.cogs??'';$('revision-name').value=selectedRevision?.name??'';
  $('go2').disabled=false;$('go3').disabled=false;
  renderBase();renderComparison();renderForecast();renderQuarter();show(2);status(source+' cargado correctamente.');
 }
@@ -563,8 +633,8 @@ $('reopen').onchange=async({target})=>{
  try{
   if(file.size>300*1024)fail('El respaldo supera 300 KB.');
   const saved=JSON.parse(await file.text());
-  if(!saved||saved.format!=='reyna-presupuesto'||saved.version!==1)fail('No es un respaldo compatible con este piloto.');
-  if(ticket===opened)load(saved.tables,'Respaldo reabierto',saved.adjustment,saved.period,saved.annualRates,saved.quarter,saved.lot);
+  if(!saved||saved.format!=='reyna-presupuesto'||![1,2].includes(saved.version))fail('No es un respaldo compatible con este piloto.');
+  if(ticket===opened)load(saved.tables,'Respaldo reabierto',saved.adjustment,saved.period,saved.annualRates,saved.quarter,saved.lot,saved.version===2?saved.revisions:undefined,saved.version===2?saved.selectedRevision:undefined);
  }catch(e){if(ticket===opened)status('No se pudo reabrir. '+e.message,true);}
 };
 $('simGo').onclick=()=>{status('');show(3);};
@@ -577,7 +647,7 @@ $('scenario').onsubmit=e=>{
  }catch(e){status(e.message,true);}
 };
 $('save').onclick=()=>{
- download(JSON.stringify({format:'reyna-presupuesto',version:1,tables:state.data.tables,adjustment:state.adjustment,period:state.base[state.month].period,annualRates:state.annual?.rates,quarter:state.revision?{q:state.revision.q,sales:state.revision.sales,cogs:state.revision.cogs}:undefined,lot:state.lotAllocation?{period:state.lotAllocation.result.period,inputs:state.lotAllocation.inputs}:undefined},null,2),'application/json;charset=utf-8','REYNA-respaldo.json');
+ download(JSON.stringify({format:'reyna-presupuesto',version:2,tables:state.data.tables,adjustment:state.adjustment,period:state.base[state.month].period,annualRates:state.annual?.rates,revisions:state.revisions.map(({id,name,q,sales,cogs})=>({id,name,q,sales,cogs})),selectedRevision:state.selectedRevision??undefined,quarter:state.revision?{q:state.revision.q,sales:state.revision.sales,cogs:state.revision.cogs}:undefined,lot:state.lotAllocation?{period:state.lotAllocation.result.period,inputs:state.lotAllocation.inputs}:undefined},null,2),'application/json;charset=utf-8','REYNA-respaldo.json');
  status('Respaldo generado con el último escenario calculado.');
 };
 $('csv').onclick=()=>{exportCsv();status('CSV generado con el último escenario calculado.');};
@@ -644,13 +714,22 @@ function renderForecast(){
 }
 function renderQuarter(){
  const o=$('quarter-output');
+ renderRevisionHistory();
  if(!state.revision){o.replaceChildren();return;}
  const {q,result:r}=state.revision;
- o.replaceChildren(printable('Cierre T'+q+' · Acumulado observado',['Indicador','Base acumulada','Real acumulado','Desvío'],[
+ const earlier=state.selectedRevision?previousSameQuarter(state.revisions,state.revision):null;
+ const marker=state.selectedRevision?state.selectedRevision+' · '+state.revision.name:'Borrador (no agregado al historial)';
+ const selected=make('p',marker,'evidence');
+ o.replaceChildren(selected,printable('Cierre T'+q+' · Acumulado observado',['Indicador','Base acumulada','Real acumulado','Desvío'],[
  ['Ventas',money(r.plannedSales),money(r.actualSales),money(r.actualSales-r.plannedSales)],['Costo de ventas',money(r.plannedCogs),money(r.actualCogs),money(r.actualCogs-r.plannedCogs)]]),
  printable('Estimación de cierre anual',['Indicador','Base aprobada','Estimación','Desvío'],[
  ['Ventas',money(r.fullSales),money(r.expectedSales),money(r.expectedSales-r.fullSales)],['Costo de ventas',money(r.fullCogs),money(r.expectedCogs),money(r.expectedCogs-r.fullCogs)],['Utilidad bruta',money(r.fullGross),money(r.expectedGross),money(r.expectedGross-r.fullGross)]]),
  make('p','Para los meses restantes se ajustan por separado ventas y costo con su factor real/base acumulado: '+ratio(r.salesRatio)+' y '+ratio(r.cogsRatio)+'. En T4 no quedan meses por proyectar.','evidence'));
+ if(earlier)o.append(lines('Dos versiones de T'+q+' · '+state.revision.id+' frente a '+earlier.id,[
+  [earlier.id+' · Utilidad bruta estimada',money(earlier.result.expectedGross)],
+  [state.revision.id+' · Utilidad bruta estimada',money(r.expectedGross)],
+  ['Cambio de utilidad bruta estimada',money(r.expectedGross-earlier.result.expectedGross)]
+ ]));
 }
 $('forecast').onsubmit=e=>{
  e.preventDefault();
@@ -663,7 +742,7 @@ $('quarter').onsubmit=e=>{
  e.preventDefault();
  try{
   const q=Number($('quarter-no').value),sales=$('actual-sales').valueAsNumber,cogs=$('actual-cogs').valueAsNumber;
-  state.revision={q,sales,cogs,result:quarterRevision(state.base,q,sales,cogs)};renderQuarter();status('Pronóstico trimestral revisado sin sobrescribir el presupuesto base.');
+  state.revision={q,sales,cogs,result:quarterRevision(state.base,q,sales,cogs)};state.selectedRevision=null;renderQuarter();status('Pronóstico revisado como borrador. Guárdalo como nueva revisión para agregarlo al historial.');
  }catch(e){status(e.message,true);}
 };
 function downloadBook(sheets,name){
@@ -708,7 +787,7 @@ $('export07').onclick=()=>{
  downloadBook([['Ficha',bookMetadata('DuPont, políticas, energía estimada por volumen y estrés de sus residuos')],['DuPont',dup],['Politicas',alerts],['Historico',hist],['Riesgo',risk],['Energia',energy]],'07_Analitica_REYNA.xlsx');
 };
 $('export08').onclick=()=>{
- const q=state.revision,a=state.annual;
+ const q=state.revision,a=state.annual,hist=state.revisions;
  const meta=bookMetadata('Alternativas, proyección anual y actualización de cierre');
  const alternatives=[['Caso','Cambio MP (fracción)','Cambio precio (fracción)','Ventas S/','Utilidad neta S/','Margen neto','Caja final S/'],
  ...presetComparison(state.data).map(r=>[r.name,r.material/100,r.price/100,r.sales,r.profit,r.margin,r.cash])];
@@ -718,8 +797,18 @@ $('export08').onclick=()=>{
   sheets.push(['Proyeccion',[['Año','Ventas S/','Utilidad neta S/','Caja final S/','Activos S/','Patrimonio S/','Diferencia S/'],...a.rows.map(r=>[r.year,r.sales,r.profit,r.cash,r.assets,r.equity,r.diff])]]);
  }
  if(q){
-  const r=q.result;meta.push(['Trimestre cerrado',q.q],['Modelo trimestral','Extrapola el factor real/base de ventas y costo a los meses pendientes. Solo resultados brutos.']);
+  const r=q.result;meta.push(['Trimestre cerrado',q.q],['Revisión abierta',q.id?q.id+' · '+q.name:'Borrador sin guardar'],['Modelo trimestral','Extrapola el factor real/base de ventas y costo a los meses pendientes. Solo resultados brutos.']);
   sheets.push(['Revision',[['Concepto','Base','Actualizado'],['Ventas acumuladas',r.plannedSales,r.actualSales],['Costo ventas acumulado',r.plannedCogs,r.actualCogs],['Ventas cierre',r.fullSales,r.expectedSales],['Costo ventas cierre',r.fullCogs,r.expectedCogs],['Utilidad bruta cierre',r.fullGross,r.expectedGross]]]);
+ }
+ if(hist.length){
+  const cols=[['ID','id'],['Nombre','name'],['Trimestre','q'],['Ventas base acum. S/','plannedSales'],['Ventas reales acum. S/','actualSales'],['Costo base acum. S/','plannedCogs'],['Costo real acum. S/','actualCogs'],['Ventas base año S/','fullSales'],['Ventas estimadas año S/','expectedSales'],['Costo base año S/','fullCogs'],['Costo estimado año S/','expectedCogs'],['Utilidad bruta base año S/','fullGross'],['Utilidad bruta estimada S/','expectedGross']];
+  const changes=hist.map(r=>{
+   const older=previousSameQuarter(hist,r);
+   return cols.map(([,k])=>r[k]??r.result[k]).concat(r.sales-r.result.plannedSales,r.cogs-r.result.plannedCogs,r.result.expectedSales-r.result.fullSales,r.result.expectedCogs-r.result.fullCogs,r.result.expectedGross-r.result.fullGross,older?.id??null,older?r.result.expectedGross-older.result.expectedGross:null);
+  });
+  const labels=cols.map(c=>c[0]).concat('Desvío ventas acum. S/','Desvío costo acum. S/','Desvío ventas estimadas año S/','Desvío costo estimado año S/','Desvío utilidad bruta S/','Versión anterior del mismo trimestre','Cambio de utilidad bruta frente a versión anterior S/');
+  sheets.push(['Historial trimestral',[labels,...changes]]);
+  meta.push(['Alcance historial','Ventas, costo de ventas y utilidad bruta. No estima caja, balance ni utilidad neta.'],['Cortes comparables','Los importes son acumulados del mismo ejercicio; se contrastan con la última revisión de los otros trimestres.']);
  }
  downloadBook(sheets,'08_Proyecciones_REYNA.xlsx');
 };
@@ -803,4 +892,69 @@ function renderGraphics(){
  'Partidas que explican el total',['Partida','Importe'],[...d.grouped.map(([label,value])=>[label,money(value)]),['Total producción',money(d.total)],['Diferencia',money(d.diff)]]);
  $('graphics').replaceChildren(cost,margin,variance,drivers);
 }
+
+function renderRevisionHistory(){
+ const region=$('revision-history');
+ region.replaceChildren(make('h2','Historial de revisiones guardadas'));
+ if(!state.revisions.length){region.append(make('p','No hay revisiones guardadas. Puedes conservar un borrador en tu respaldo o guardarlo con un nombre para empezar el historial.'));return;}
+ const items=state.revisions.slice().reverse();
+ const base=state.revisions[0].result;
+ region.append(make('p','Base anual común de utilidad bruta: '+money(base.fullGross)+'. Reabre un corte para ver su cálculo junto al presupuesto base y, si existe, contra su versión anterior del mismo trimestre. Los acumulados de trimestres diferentes cubren periodos distintos. El respaldo JSON conserva todas las revisiones.','evidence'));
+ const grid=printable('Comparación de cierres guardados',['Revisión','Trimestre','Ventas reales acum.','Costo real acum.','Utilidad bruta estimada','Desvío frente a base','Abrir'],
+  items.map(x=>[x.id+' · '+x.name,'T'+x.q,money(x.sales),money(x.cogs),money(x.result.expectedGross),money(x.result.expectedGross-x.result.fullGross),'']));
+ const rows=grid.querySelector('tbody');
+ if(rows?.children.length)items.forEach((r,i)=>{
+  const b=make('button',r.id===state.selectedRevision?'Revisión abierta':'Abrir '+r.id);
+  b.type='button';b.disabled=r.id===state.selectedRevision;
+  b.setAttribute('aria-label','Abrir revisión '+r.id+' de T'+r.q+': '+r.name);
+  b.onclick=()=>openSavedRevision(r.id);
+  rows.children[i].lastElementChild.append(b);
+ });
+ region.append(grid);
+}
+function openSavedRevision(id){
+ const r=state.revisions.find(x=>x.id===id);
+ if(!r)return;
+ clearActualInput();
+ state.revision=r;state.selectedRevision=r.id;
+ $('quarter-no').value=r.q;$('actual-sales').value=r.sales;$('actual-cogs').value=r.cogs;$('revision-name').value=r.name;
+ renderQuarter();const heading=$('quarter-output').querySelector('h2');if(heading){heading.setAttribute('tabindex','-1');heading.focus();}
+ status(r.id+' abierta. Para guardar cambios, crea una nueva revisión.');
+}
+$('revision-save').onclick=()=>{
+ try{
+  const q=Number($('quarter-no').value),sales=$('actual-sales').valueAsNumber,cogs=$('actual-cogs').valueAsNumber;
+  const snapshot=revisionRecord(state.base,state.revisions,$('revision-name').value,q,sales,cogs);
+  state.revisions=[...state.revisions,snapshot];openSavedRevision(snapshot.id);
+  status(snapshot.id+' guardada en el historial de esta sesión. Guarda el respaldo JSON para conservarla.');
+ }catch(e){status(e.message,true);}
+};
+
+function clearActualInput(){
+ actualOpening++;
+ const info=$('actual-xlsx-detail');info.hidden=true;info.textContent='';
+ if($('notice').textContent.startsWith('Leyendo cierre real'))status('');
+}
+for(const key of ['actual-sales','actual-cogs'])$(key).oninput=clearActualInput;
+$('quarter-no').onchange=clearActualInput;
+$('actual-xlsx').onchange=async({target})=>{
+ const file=target.files[0];if(!file||!state.base)return;
+ target.value='';
+ const q=Number($('quarter-no').value),base=state.base,ticket=++actualOpening;
+ const before=[$('actual-sales').value,$('actual-cogs').value];
+ try{
+  if(!/\.xlsx$/i.test(file.name))fail('Elige un archivo .xlsx.');
+  status('Leyendo cierre real sin cambiar el pronóstico guardado…');
+  const tables=await parseXlsx(file,[ACTUAL_SHEET]);
+  if(ticket!==actualOpening||base!==state.base||q!==Number($('quarter-no').value)||before[0]!==$('actual-sales').value||before[1]!==$('actual-cogs').value)return;
+  const r=actualQuarter(base,tables[ACTUAL_SHEET],q);
+  $('actual-sales').value=r.sales;$('actual-cogs').value=r.cogs;
+  const info=$('actual-xlsx-detail');
+  info.textContent='T'+r.q+' ('+r.quarterStart+' a '+r.end+'): '+r.used+' de '+r.available+' filas acumuladas, de '+r.start+' a '+r.end+'.'+(r.available>r.used?' No se usaron las filas posteriores al corte.':'');
+  info.hidden=false;
+  status('Acumulados reales rellenados. Revisa el cierre o ponle un nombre y guárdalo como nueva revisión.');
+ }catch(e){
+  if(ticket===actualOpening&&base===state.base)status('No se pudo cargar el cierre real. '+e.message,true);
+ }
+};
 </script></body></html>

@@ -1,0 +1,195 @@
+{
+  "source": {
+    "file": "05_Carga.xlsx",
+    "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+    "release": "v0.1.0-piloto.2",
+    "synthetic": true
+  },
+  "periodos_base": [
+    "2027-01",
+    "2027-02",
+    "2027-03",
+    "2027-04",
+    "2027-05",
+    "2027-06",
+    "2027-07",
+    "2027-08",
+    "2027-09",
+    "2027-10",
+    "2027-11",
+    "2027-12"
+  ],
+  "tolerancia_absoluta_importe_s": "0.000001",
+  "base_anual": {
+    "ventas_s": "220970.00",
+    "costo_ventas_s": "133216.097529633328288596669565449289560594379",
+    "utilidad_bruta_s": "87753.9024703666717114033304345507104394056211"
+  },
+  "base_acumulada_Q1": {
+    "ventas_s": "45600",
+    "costo_ventas_s": "27771.7629459148446490218642117376294591484465",
+    "utilidad_bruta_s": "17828.2370540851553509781357882623705408515535"
+  },
+  "base_acumulada_Q2": {
+    "ventas_s": "97782.50",
+    "costo_ventas_s": "59400.8117894169021591630192179159992215056888",
+    "utilidad_bruta_s": "38381.6882105830978408369807820840007784943112"
+  },
+  "revisiones": [
+    {
+      "id_fixture": "2027-Q1-v1",
+      "anio": 2027,
+      "trimestre": 1,
+      "version_relativa": 1,
+      "acumulado_base": {
+        "ventas_s": "45600",
+        "costo_ventas_s": "27771.7629459148446490218642117376294591484465",
+        "utilidad_bruta_s": "17828.2370540851553509781357882623705408515535"
+      },
+      "acumulado_real_simulado": {
+        "ventas_s": "41040",
+        "costo_ventas_s": "30548.93924050633"
+      },
+      "factores": {
+        "ventas": "0.9",
+        "costo_ventas": "1.10000000000000003190564283199126597530039163"
+      },
+      "proyeccion_anual": {
+        "ventas_s": "198873.000",
+        "costo_ventas_s": "146537.707282596665367801563774189214129811719",
+        "utilidad_bruta_s": "52335.292717403334632198436225810785870188281",
+        "margen_bruto": "0.263159366617908588054680304645732632736411081"
+      }
+    },
+    {
+      "id_fixture": "2027-Q1-v2",
+      "anio": 2027,
+      "trimestre": 1,
+      "version_relativa": 2,
+      "acumulado_base": {
+        "ventas_s": "45600",
+        "costo_ventas_s": "27771.7629459148446490218642117376294591484465",
+        "utilidad_bruta_s": "17828.2370540851553509781357882623705408515535"
+      },
+      "acumulado_real_simulado": {
+        "ventas_s": "43000",
+        "costo_ventas_s": "29000"
+      },
+      "factores": {
+        "ventas": "0.942982456140350877192982456140350877192982456",
+        "costo_ventas": "1.04422611040131414784875996025799980127342465"
+      },
+      "proyeccion_anual": {
+        "ventas_s": "208370.833333333333333333333333333333333333333",
+        "costo_ventas_s": "139107.727366211124784996353629171053535784952",
+        "utilidad_bruta_s": "69263.105967122208548336979704162279797548381",
+        "margen_bruto": "0.332403076088490672710929535263631489360147403"
+      }
+    },
+    {
+      "id_fixture": "2027-Q2-v1",
+      "anio": 2027,
+      "trimestre": 2,
+      "version_relativa": 1,
+      "acumulado_base": {
+        "ventas_s": "97782.50",
+        "costo_ventas_s": "59400.8117894169021591630192179159992215056888",
+        "utilidad_bruta_s": "38381.6882105830978408369807820840007784943112"
+      },
+      "acumulado_real_simulado": {
+        "ventas_s": "96000",
+        "costo_ventas_s": "60200"
+      },
+      "factores": {
+        "ventas": "0.981770766752742055071203947536624651650346432",
+        "costo_ventas": "1.01345416310834803381221142537737124542584598"
+      },
+      "proyeccion_anual": {
+        "ventas_s": "216941.886329353411909083936287167949275177051",
+        "costo_ventas_s": "135008.408634454614657095526988107078880646815",
+        "utilidad_bruta_s": "81933.477694898797251988409299060870394530236",
+        "margen_bruto": "0.377674773098037518398639928133410811768997338"
+      }
+    }
+  ],
+  "migracion_respaldo_estable": {
+    "archivo": "exact-rev2/RESPALDO_REV2_Q1_ORIGINAL.json",
+    "trimestre": 1,
+    "versiones_esperadas": 1,
+    "distinto_del_ejemplo_08": true,
+    "acumulado_base": {
+      "ventas_s": "45600",
+      "costo_ventas_s": "27771.7629459148446490218642117376294591484465",
+      "utilidad_bruta_s": "17828.2370540851553509781357882623705408515535"
+    },
+    "acumulado_real_simulado": {
+      "ventas_s": "42000",
+      "costo_ventas_s": "30000"
+    },
+    "factores": {
+      "ventas": "0.921052631578947368421052631578947368421052632",
+      "costo_ventas": "1.08023390731170429087802754509448255304147377"
+    },
+    "proyeccion_anual": {
+      "ventas_s": "203525.000000000000000000000000000000000000000",
+      "costo_ventas_s": "143904.545551252887708616917547418331243915467",
+      "utilidad_bruta_s": "59620.454448747112291383082452581668756084533",
+      "margen_bruto": "0.292939218517366968634728325525521035529220160"
+    }
+  },
+  "comparaciones": [
+    {
+      "origen": "2027-Q1-v1",
+      "destino": "2027-Q1-v2",
+      "comparable": true,
+      "delta_destino_menos_origen": {
+        "ventas_s": "9497.833333333333333333333333333333333333333",
+        "costo_ventas_s": "-7429.979916385540582805210145018160594026767",
+        "utilidad_bruta_s": "16927.813249718873916138543478351493927360100",
+        "margen_bruto": "0.069243709470582084656249230617898856623736322"
+      }
+    },
+    {
+      "origen": "2027-Q1-v2",
+      "destino": "2027-Q2-v1",
+      "comparable": false,
+      "motivo": "distinto trimestre/corte acumulado"
+    },
+    {
+      "origen": "2027-Q1-v2",
+      "destino": "2027-Q1-v2",
+      "comparable": false,
+      "motivo": "misma revisión"
+    }
+  ],
+  "rechazos": [
+    {
+      "id": "NEGATIVO",
+      "trimestre": 2,
+      "ventas_s": "-1",
+      "costo_ventas_s": "60200",
+      "motivo": "ventas acumuladas negativas"
+    },
+    {
+      "id": "CXC_VENTAS_RETROCEDE",
+      "trimestre": 2,
+      "ventas_s": "42000",
+      "costo_ventas_s": "60200",
+      "motivo": "ventas Q2 menores que último Q1 vigente (43000)"
+    },
+    {
+      "id": "COSTO_RETROCEDE",
+      "trimestre": 2,
+      "ventas_s": "96000",
+      "costo_ventas_s": "28999",
+      "motivo": "costo Q2 menor que último Q1 vigente (29000)"
+    },
+    {
+      "id": "Q1_ROMPE_Q2_POSTERIOR",
+      "trimestre": 1,
+      "ventas_s": "97000",
+      "costo_ventas_s": "29000",
+      "motivo": "si se valida retrospectivamente, rebasa ventas del Q2 vigente (96000); requiere remediar o rechazar sin alterar versiones ya guardadas"
+    }
+  ]
+}
