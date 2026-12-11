@@ -37,7 +37,9 @@ jobs:
           node -e "if (typeof WebSocket !== 'function') process.exit(1)"
           if ($LASTEXITCODE -ne 0) { throw 'Node 22+ with built-in WebSocket is required.' }
           python build.py
-          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $f.entry.path).Hash.ToLowerInvariant() -cne $f.entry.sha256) { throw 'Exact generated HTML does not match the audited source.' }
+          if ($LASTEXITCODE -ne 0) { throw 'Audited source rebuild failed.' }
+          python -c "from pathlib import Path; p=Path('dist/Presupuestos.html'); p.write_bytes(p.read_bytes().replace(bytes((13,10)),bytes((10,))))"
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $f.entry.path).Hash.ToLowerInvariant() -cne $f.entry.sha256) { throw 'Exact LF-normalized HTML does not match the audited source.' }
       - name: Build and start the Windows executable
         shell: pwsh
         run: ./windows/build.ps1
