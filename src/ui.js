@@ -88,7 +88,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
  const lotRow=lot&&base.find(r=>r.period===lot.period);
  if(strict&&lot&&!lotRow)fail('El lote guardado no pertenece al presupuesto.');
  if(strict&&period!==undefined&&!base.some(r=>r.period===period))fail('El mes seleccionado no pertenece al presupuesto.');
- const lotAllocation=lotRow?{inputs:lot.inputs,result:twoLotAllocation(lotRow,lot.inputs)}:null;
+ const lotAllocation=lotRow?prepareLotView(lotRow,lot.inputs):null;
  return {data,base,scenario,adjustment,month,annual,revision:active,lotAllocation,revisions,selectedRevision:selectedRevision?.id??null};
 }
 function applyWorking(working,source,profileOrigin=null){
@@ -330,7 +330,11 @@ const lotFields={unitsA:'abc-units',cutA:'abc-cut-a',cutB:'abc-cut-b',armA:'abc-
 function renderLots(reset){
  const period=state.base[state.month].period, stored=state.lotAllocation;
  const active=stored&&stored.result.period===period?stored:null;
- if(reset)for(const [k,id] of Object.entries(lotFields))$(id).value=active?.inputs[k]??'';
+ if(reset){
+  for(const [k,id] of Object.entries(lotFields))$(id).value=active?.inputs[k]??'';
+  r07Fill(active?.inputs.r07);
+ }
+ r07Render(active?.trace);
  const o=$('abc-output');
  if(!active){
   o.replaceChildren(make('p','Mes activo: '+period+' · '+int(state.base[state.month].made)+' unidades que repartir.'));
@@ -350,16 +354,19 @@ $('abc-demo').onclick=()=>{
  if(r.made<2){status('Se requieren al menos dos unidades producidas.',true);return;}
  const sample={unitsA:Math.floor(r.made*.55),cutA:120,cutB:80,armA:70,armB:130};
  for(const [k,id] of Object.entries(lotFields))$(id).value=sample[k];
- status('Minutos sintéticos cargados. Pulsa Asignar por minutos para calcular.');
+ r07Fill(R07_DEMO);
+ status('Inductores sintéticos cargados. Pulsa Calcular el reparto.');
 };
 $('abc').onsubmit=e=>{
  e.preventDefault();
  try{
   const inputs=Object.fromEntries(Object.entries(lotFields).map(([k,id])=>[k,$(id).valueAsNumber]));
-  const result=twoLotAllocation(state.base[state.month],inputs);
-  state.lotAllocation={inputs,result};
-  renderLots(false);status('Costos asignados y reconciliados con la producción del mes. El plan no cambió.');
- }catch(e){status(e.message,true);}
+  const extended=r07ReadFields();
+  if(extended)inputs.r07=extended;
+  const view=prepareLotView(state.base[state.month],inputs);
+  state.lotAllocation=view;
+  renderLots(false);status(view.trace?'Costos reconciliados. Los gastos del período no entraron al inventario ni cambiaron el presupuesto.':'Costos asignados y reconciliados con la producción del mes. El plan no cambió.');
+ }catch(e){status(e.message+(state.lotAllocation?.result.period===state.base?.[state.month]?.period?' No se aplicaron los cambios. Se conserva el último reparto válido.':''),true);}
 };
 
 let chartId=0;

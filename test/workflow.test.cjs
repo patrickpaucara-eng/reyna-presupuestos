@@ -658,3 +658,71 @@ test('R06 JSON partial, tampered origins, incomplete and unbalanced periods are 
  assert.match(ids.notice.textContent,/presupuesto|Carga primero/);
  assert.equal(evalJS('state.rolling'),null);
 });
+
+test('R07 actual plan XLSX: six pools, independent figures, split changes only lot allocation, persisted across reopen',async()=>{
+ const x=await r06Prepare(),{ids,evalJS,output}=x;
+ await ids['r06-close'].onchange({target:{files:[file(fs.readFileSync(exactCloseXlsx),'CIERRE_T1_R06.xlsx')]}});
+ const baseline=evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.rolling])');
+ ids['abc-demo'].onclick();ids.abc.onsubmit({preventDefault(){}});
+ assert.match(ids.notice.textContent,/gastos del período no entraron/);
+ const result=evalJS('state.lotAllocation.trace');
+ assert.equal(result.activities.length,6);
+ nearly(result.production,9550);nearly(result.periodCost,1100);nearly(result.analytic,10650);
+ nearly(result.budget.inventory,904.54545454545);nearly(result.budget.cogs,9045.45454545454);nearly(result.budget.profit,3398.181818181818);
+ nearly(result.lots[0].production,5098.904761904762);nearly(result.lots[1].production,4451.095238095238);
+ nearly(result.lots[0].admin,490);nearly(result.lots[0].selling,90);nearly(result.lots[0].finance,58.333333333333);nearly(result.lots[1].finance,41.666666666667);
+ assert.equal(evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.rolling])'),baseline);
+ ids['r07-export'].onclick();
+ const filename='R07_Costeo_Actividades_2027-01.xlsx';
+ const bytes=Buffer.from(await output.get(filename).arrayBuffer());
+ const external=spawnSync('python',[path.join(__dirname,'verify-r07-export.py')],{input:bytes,encoding:'utf8'});
+ assert.equal(external.status,0,external.stderr);
+ if(process.env.REYNA_R07_EXPORT==='1')fs.writeFileSync(path.join(here,filename),bytes);
+ ids['abc-cut-a'].value='80';ids.abc.onsubmit({preventDefault(){}});
+ nearly(evalJS('state.lotAllocation.trace.lots[0].production'),4998.904761904762);
+ nearly(evalJS('state.lotAllocation.trace.production'),9550);
+ ids['r07-admin-a'].value='0';ids.abc.onsubmit({preventDefault(){}});
+ nearly(evalJS('state.lotAllocation.trace.lots[0].admin'),0);
+ nearly(evalJS('state.lotAllocation.trace.lots[1].admin'),700);
+ const last=evalJS('JSON.stringify(state.lotAllocation)');
+ for(const [id,value,pattern] of [
+  ['r07-admin-b','0',/no hay consumo/],
+  ['r07-admin-b','',/Documentos administrativos B/],
+  ['r07-admin-b','-1',/Documentos administrativos B/],
+  ['r07-sales-a','0.5',/entero/],
+  ['r07-admin-b','10000000001',/Documentos administrativos B/],
+  ['abc-units','1050',/Cada lote/],
+ ]){
+  const v=ids[id].value;ids[id].value=value;
+  ids.abc.onsubmit({preventDefault(){}});
+  assert.match(ids.notice.textContent,pattern);
+  assert.equal(evalJS('JSON.stringify(state.lotAllocation)'),last);
+  assert.equal(evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.rolling])'),baseline);
+  ids[id].value=v;
+ }
+ ids.period.selectedIndex=1;ids.period.onchange();assert.equal(ids['r07-export'].disabled,true);
+ ids.period.selectedIndex=0;ids.period.onchange();assert.equal(ids['r07-export'].disabled,false);
+ assert.equal(ids['r07-admin-a'].value,0);
+ ids.save.onclick();
+ const copy=setup(), saved=await output.get('REYNA-respaldo.json').text();
+ await copy.ids.reopen.onchange({target:{files:[file(saved,'respaldo.json')]}});
+ assert.equal(copy.evalJS('JSON.stringify(state.lotAllocation)'),last);
+ const broken=JSON.parse(saved);broken.lot.inputs.r07.adminB=0;
+ const before=copy.evalJS('JSON.stringify([state.base,state.lotAllocation,state.profiles])');
+ await copy.ids.reopen.onchange({target:{files:[file(JSON.stringify(broken),'respaldo-danado.json')]}});
+ assert.match(copy.ids.notice.textContent,/no hay consumo/);
+ assert.equal(copy.evalJS('JSON.stringify([state.base,state.lotAllocation,state.profiles])'),before);
+});
+test('R07 standalone backup cannot add duplicate cost; missing optional analytical drivers preserves legacy use and compatibility',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ ids.demo.onclick();
+ ids['abc-demo'].onclick();
+ for(const id of ['r07-admin-a','r07-admin-b','r07-sales-a','r07-sales-b','r07-capital-a','r07-capital-b'])ids[id].value='';
+ ids.abc.onsubmit({preventDefault(){}});
+ assert.equal(evalJS('state.lotAllocation.trace'),null);
+ assert.equal(ids['r07-export'].disabled,true);
+ ids.save.onclick();
+ const saved=JSON.parse(await output.get('REYNA-respaldo.json').text());
+ assert.ok(!('r07'in saved.lot.inputs));
+ assert.throws(()=>evalJS('prepareLotView(state.base[0],{...state.lotAllocation.inputs,r07:{...R07_DEMO,injected:99}})'),/seis inductores/);
+});

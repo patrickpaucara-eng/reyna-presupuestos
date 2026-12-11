@@ -4,3 +4,8 @@
 #graphics-panel{margin:16px 0}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:12px}.charts .chart{margin:0;padding:12px;border:1px solid var(--line);border-radius:10px}.chart h3{font-size:1rem;margin:0 0 8px}.charts .chart svg{max-height:360px}.chart figcaption{margin:8px 0}.chart details{padding:9px}.chart .tablebox{margin-bottom:0}@media(max-width:520px){.charts .chart{padding:7px}}
 .compact input[type=text]{display:block;width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:6px;margin:0 0 10px}
 #revision-history{margin:18px 0}
+
+.r07-drivers{min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:16px 0}
+.r07-drivers legend{padding:0 5px;font-weight:700}
+.r07-drivers p{margin-top:0}
+#r07-output .detailbox{margin-bottom:12px}

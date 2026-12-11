@@ -7,6 +7,11 @@
 #graphics-panel{margin:16px 0}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:12px}.charts .chart{margin:0;padding:12px;border:1px solid var(--line);border-radius:10px}.chart h3{font-size:1rem;margin:0 0 8px}.charts .chart svg{max-height:360px}.chart figcaption{margin:8px 0}.chart details{padding:9px}.chart .tablebox{margin-bottom:0}@media(max-width:520px){.charts .chart{padding:7px}}
 .compact input[type=text]{display:block;width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:6px;margin:0 0 10px}
 #revision-history{margin:18px 0}
+
+.r07-drivers{min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:16px 0}
+.r07-drivers legend{padding:0 5px;font-weight:700}
+.r07-drivers p{margin-top:0}
+#r07-output .detailbox{margin-bottom:12px}
 </style></head>
 <body><header class="top"><div><div class="brand">R <span>REYNA</span></div><div class="label">PRESUPUESTO MAESTRO • PILOTO ACADÉMICO</div></div><span class="badge">Sin conexión</span></header>
 <main><nav aria-label="Flujo principal"><button id="go1" aria-current="step">1 · Cargar Excel</button><button id="go2" disabled>2 · Ver presupuesto</button><button id="go3" disabled>3 · Simular y exportar</button></nav>
@@ -14,16 +19,24 @@
 <section id="screen1"><p class="eyebrow">PASO 1 / 3</p><h1>Empieza con tu información</h1><p>Carga una plantilla Excel o prueba con una empresa de cartón completamente ficticia. Tus archivos no salen de este equipo.</p>
 <div class="grid"><article class="card"><h2>Cargar Excel</h2><p>Usa un archivo .xlsx con las hojas Empresa, Plan, Histórico (pestaña Historico), Apertura y Políticas (pestaña Politicas).</p><label for="xlsx">Seleccionar archivo .xlsx</label><input id="xlsx" type="file" accept=".xlsx"><details><summary>Ver campos requeridos</summary><div id="schema"></div></details></article><article class="card"><h2>Probar con un ejemplo</h2><p>ENVAPACK DEMO fabrica cajas de cartón. El ejemplo incluye ventas, dos actividades de producción y un saldo de apertura.</p><button id="demo" class="primary">Cargar caso de demostración</button></article><article class="card"><h2>Reabrir un trabajo</h2><p>Continúa a partir de un respaldo guardado en el equipo.</p><label for="reopen">Seleccionar respaldo .json</label><input id="reopen" type="file" accept=".json"></article></div></section>
 <section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" class="primary">Simular un cambio</button></div><div id="monthly"></div><details id="graphics-panel"><summary>Cuatro gráficos del presupuesto base</summary><div id="graphics" class="charts"></div></details><div id="detail"></div>
-<details id="abc-panel"><summary>Ejercicio de asignación por actividades: dos lotes del mismo producto</summary>
-<p>Divide la producción del mes seleccionado en dos lotes del mismo SKU. Asigna corte y armado según los minutos de cada lote; los totales deben cuadrar con el costo de producción. Es un ejercicio separado, no modifica el inventario ni el presupuesto.</p>
+<details id="abc-panel"><summary>Costeo por actividades: dos lotes del mismo producto</summary>
+<p>Divide la producción del mes seleccionado en dos lotes. El Excel del plan fija las bolsas de costos. Reparte corte y armado por sus minutos, y la depreciación por unidades. Este ejercicio no modifica el inventario ni el presupuesto.</p>
 <form id="abc" class="card compact" novalidate>
 <label for="abc-units">Unidades en lote A (el saldo queda en B)</label><input id="abc-units" type="number" min="1" step="1" required>
 <label for="abc-cut-a">Minutos de corte del lote A</label><input id="abc-cut-a" type="number" min="0" step="0.01" required>
 <label for="abc-cut-b">Minutos de corte del lote B</label><input id="abc-cut-b" type="number" min="0" step="0.01" required>
 <label for="abc-arm-a">Minutos de armado del lote A</label><input id="abc-arm-a" type="number" min="0" step="0.01" required>
 <label for="abc-arm-b">Minutos de armado del lote B</label><input id="abc-arm-b" type="number" min="0" step="0.01" required>
-<div class="buttons"><button id="abc-demo" type="button">Usar minutos sintéticos</button><button class="primary" type="submit">Asignar por minutos</button></div></form>
-<div id="abc-output"></div></details><details><summary>Supuestos y alcance del presupuesto</summary><div id="assumptions"></div></details></section>
+<fieldset class="r07-drivers"><legend>Gastos del período por lote (opcional)</legend>
+<p>Completa los seis consumos para ver la trazabilidad. Deja todo este bloque vacío si solo quieres repartir la fabricación. Usa 0 cuando un lote no consuma una actividad.</p>
+<label for="r07-admin-a">Documentos administrativos del lote A</label><input id="r07-admin-a" type="number" min="0" max="10000000000" step="1">
+<label for="r07-admin-b">Documentos administrativos del lote B</label><input id="r07-admin-b" type="number" min="0" max="10000000000" step="1">
+<label for="r07-sales-a">Pedidos gestionados del lote A</label><input id="r07-sales-a" type="number" min="0" max="10000000000" step="1">
+<label for="r07-sales-b">Pedidos gestionados del lote B</label><input id="r07-sales-b" type="number" min="0" max="10000000000" step="1">
+<label for="r07-capital-a">Capital financiado del lote A (PEN-día)</label><input id="r07-capital-a" type="number" min="0" max="10000000000" step="0.01">
+<label for="r07-capital-b">Capital financiado del lote B (PEN-día)</label><input id="r07-capital-b" type="number" min="0" max="10000000000" step="0.01">
+</fieldset><div class="buttons"><button id="abc-demo" type="button">Cargar inductores de ejemplo</button><button class="primary" type="submit">Calcular el reparto</button></div></form>
+<div id="abc-output"></div><div id="r07-output"></div><button id="r07-export" type="button" disabled>Exportar trazabilidad ABC a Excel</button></details><details><summary>Supuestos y alcance del presupuesto</summary><div id="assumptions"></div></details></section>
 <section id="screen3" hidden><p class="eyebrow">PASO 3 / 3</p><h1>Compara antes de decidir</h1><p>El escenario no cambia el plan base. Los porcentajes se aplican a todos los meses.</p>
 <div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><details id="profiles-panel"><summary>Versiones completas del presupuesto</summary><p>Una versión completa conserva los doce meses, los supuestos calculados, el escenario y el historial trimestral propio. Abrirla crea una copia de trabajo; los cambios no se escriben sobre la versión guardada.</p><div class="card compact"><label for="profile-name">Nombre de la versión completa</label><input id="profile-name" type="text" maxlength="64" placeholder="Ejemplo: Plan ajustado de ventas"><button type="button" class="primary" id="profile-save">Guardar como nueva versión del presupuesto</button></div><p id="profile-origin" class="evidence"></p><div id="profiles-list"></div><div id="profile-compare-controls" class="toolbar" hidden><label for="profile-a">Primera versión</label><select id="profile-a"></select><label for="profile-b">Segunda versión</label><select id="profile-b"></select><button type="button" id="profile-compare">Comparar versiones del mismo caso y año</button></div><div id="profile-comparison" aria-live="polite"></div></details><div id="comparison"></div><div id="preset-comparison"></div>
 <details id="analytics-panel"><summary>Analítica: rentabilidad, históricos y riesgo</summary><div id="analysis"></div><div id="history"></div></details>
@@ -614,7 +627,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
  const lotRow=lot&&base.find(r=>r.period===lot.period);
  if(strict&&lot&&!lotRow)fail('El lote guardado no pertenece al presupuesto.');
  if(strict&&period!==undefined&&!base.some(r=>r.period===period))fail('El mes seleccionado no pertenece al presupuesto.');
- const lotAllocation=lotRow?{inputs:lot.inputs,result:twoLotAllocation(lotRow,lot.inputs)}:null;
+ const lotAllocation=lotRow?prepareLotView(lotRow,lot.inputs):null;
  return {data,base,scenario,adjustment,month,annual,revision:active,lotAllocation,revisions,selectedRevision:selectedRevision?.id??null};
 }
 function applyWorking(working,source,profileOrigin=null){
@@ -856,7 +869,11 @@ const lotFields={unitsA:'abc-units',cutA:'abc-cut-a',cutB:'abc-cut-b',armA:'abc-
 function renderLots(reset){
  const period=state.base[state.month].period, stored=state.lotAllocation;
  const active=stored&&stored.result.period===period?stored:null;
- if(reset)for(const [k,id] of Object.entries(lotFields))$(id).value=active?.inputs[k]??'';
+ if(reset){
+  for(const [k,id] of Object.entries(lotFields))$(id).value=active?.inputs[k]??'';
+  r07Fill(active?.inputs.r07);
+ }
+ r07Render(active?.trace);
  const o=$('abc-output');
  if(!active){
   o.replaceChildren(make('p','Mes activo: '+period+' · '+int(state.base[state.month].made)+' unidades que repartir.'));
@@ -876,16 +893,19 @@ $('abc-demo').onclick=()=>{
  if(r.made<2){status('Se requieren al menos dos unidades producidas.',true);return;}
  const sample={unitsA:Math.floor(r.made*.55),cutA:120,cutB:80,armA:70,armB:130};
  for(const [k,id] of Object.entries(lotFields))$(id).value=sample[k];
- status('Minutos sintéticos cargados. Pulsa Asignar por minutos para calcular.');
+ r07Fill(R07_DEMO);
+ status('Inductores sintéticos cargados. Pulsa Calcular el reparto.');
 };
 $('abc').onsubmit=e=>{
  e.preventDefault();
  try{
   const inputs=Object.fromEntries(Object.entries(lotFields).map(([k,id])=>[k,$(id).valueAsNumber]));
-  const result=twoLotAllocation(state.base[state.month],inputs);
-  state.lotAllocation={inputs,result};
-  renderLots(false);status('Costos asignados y reconciliados con la producción del mes. El plan no cambió.');
- }catch(e){status(e.message,true);}
+  const extended=r07ReadFields();
+  if(extended)inputs.r07=extended;
+  const view=prepareLotView(state.base[state.month],inputs);
+  state.lotAllocation=view;
+  renderLots(false);status(view.trace?'Costos reconciliados. Los gastos del período no entraron al inventario ni cambiaron el presupuesto.':'Costos asignados y reconciliados con la producción del mes. El plan no cambió.');
+ }catch(e){status(e.message+(state.lotAllocation?.result.period===state.base?.[state.month]?.period?' No se aplicaron los cambios. Se conserva el último reparto válido.':''),true);}
 };
 
 let chartId=0;
@@ -1250,5 +1270,107 @@ $('r06-export-json').onclick=()=>{
  const r=state.rolling;if(!r)return;
  const exportRows=rows=>rows.map(row=>({period:row.period,origin:row.origin,...Object.fromEntries(R06_FIELDS.map(([k])=>[k,Number(r06Format(row[k]))]))}));
  download(JSON.stringify({format:'reyna-resultado-r06',cutoff:r.cutoff,base_sha256:r.baseHash,base:exportRows(r.base),revised:exportRows(r.revised)},null,2),'application/json;charset=utf-8','R06_Comparativo_Auditoria.json');
+};
+
+'use strict';
+const R07_FIELDS=Object.freeze({
+ adminA:['r07-admin-a','Documentos administrativos A',true],adminB:['r07-admin-b','Documentos administrativos B',true],
+ salesA:['r07-sales-a','Pedidos gestionados A',true],salesB:['r07-sales-b','Pedidos gestionados B',true],
+ capitalA:['r07-capital-a','Capital financiado A (PEN-día)',false],capitalB:['r07-capital-b','Capital financiado B (PEN-día)',false]
+});
+const R07_DEMO=Object.freeze({adminA:7,adminB:3,salesA:3,salesB:7,capitalA:3500,capitalB:2500});
+const R07_TOL=.005;
+function r07Input(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==Object.keys(R07_FIELDS).length)fail('Completa los seis inductores de administración, ventas y finanzas, o deja el bloque completo en blanco.');
+ return Object.fromEntries(Object.entries(R07_FIELDS).map(([key,[,label,int]])=>[key,numeric(raw[key],label,{int})]));
+}
+function r07Activity(id,center,source,activity,category,driver,amount,a,b,rate=null,split=null){
+ const denom=a+b;
+ if(amount>0&&denom<=0)fail(activity+': hay costo, pero no hay consumo para repartirlo.');
+ const rateApplied=rate??(denom>0?amount/denom:0);
+ const [lotA,lotB]=split??[rateApplied*a,rateApplied*b];
+ const gap=amount-lotA-lotB;
+ if(Math.abs(gap)>=R07_TOL)fail(activity+': el reparto no concilia con la bolsa del Excel.');
+ return {id,center,source,activity,category,driver,amount,a,b,denom,rate:rateApplied,lotA,lotB,gap};
+}
+function r07Trace(r,factory,x){
+ const [a,b]=factory.lots;
+ const g=r07Activity;
+ const trace=[
+  g('CIF-COR','Transformación','Plan.cif_corte_s','Corte','CIF de fabricación','minuto',r.cutting,a.cutMinutes,b.cutMinutes,factory.cutRate,[a.cut,b.cut]),
+  g('CIF-ARM','Ensamble','Plan.cif_armado_s','Armado','CIF de fabricación','minuto',r.assembly,a.armMinutes,b.armMinutes,factory.armRate,[a.arm,b.arm]),
+  g('CIF-DEP','Activos de planta','Plan.depreciacion_s','Uso de activos de planta','CIF de fabricación','unidad',r.dep,a.units,b.units,factory.depRate,[a.dep,b.dep]),
+  g('G-ADM','Administración','Plan.gasto_admin_s','Gestión administrativa','Gasto del período','documento',r.admin,x.adminA,x.adminB),
+  g('G-VTA','Comercial','Plan.gasto_ventas_s','Atención comercial','Gasto del período','pedido',r.selling,x.salesA,x.salesB),
+  g('G-FIN','Tesorería','Plan.gasto_fin_s','Financiamiento','Gasto del período','PEN-día',r.finance,x.capitalA,x.capitalB)
+ ];
+ const lots=factory.lots.map((lot,i)=>{
+  const [admin,selling,finance]=trace.slice(3).map(pool=>i?pool.lotB:pool.lotA);
+  const fungible=lot.cut+lot.arm+lot.dep,periodCost=admin+selling+finance;
+  return {lot:lot.lot,units:lot.units,mp:lot.mp,labor:lot.mod,cif:fungible,production:lot.total,unit:lot.unitCost,admin,selling,finance,periodCost,analytic:lot.total+periodCost};
+ });
+ const periodCost=lots[0].periodCost+lots[1].periodCost;
+ const cif=trace.slice(0,3).reduce((n,p)=>n+p.amount,0);
+ const differences={cif,production:factory.sum-r.productionCost,periodCost:periodCost-(r.admin+r.selling+r.finance),allocation:trace.reduce((n,p)=>n+p.gap,0)};
+ if(Math.abs(differences.production)>=R07_TOL||Math.abs(differences.periodCost)>=R07_TOL||Math.abs(differences.allocation)>=R07_TOL)fail('El ejercicio no concilia con el presupuesto activo.');
+ return {period:r.period,lots,activities:trace,production:factory.sum,periodCost,analytic:factory.sum+periodCost,differences,budget:{cogs:r.cogs,inventory:r.inventory,gross:r.gross,profit:r.profit}};
+}
+function prepareLotView(row,raw){
+ const inputs={...raw};
+ const result=twoLotAllocation(row,inputs);
+ if(Object.prototype.hasOwnProperty.call(inputs,'r07'))inputs.r07=r07Input(inputs.r07);
+ return {inputs,result,trace:inputs.r07?r07Trace(row,result,inputs.r07):null};
+}
+function r07ReadFields(){
+ if(Object.values(R07_FIELDS).every(([id])=>$(id).value===''))return null;
+ return r07Input(Object.fromEntries(Object.entries(R07_FIELDS).map(([key,[id]])=>[key,$(id).valueAsNumber])));
+}
+function r07Fill(x={}){
+ for(const [k,[id]] of Object.entries(R07_FIELDS))$(id).value=x[k]??'';
+}
+function r07ActivityRow(p){
+ return [p.id,p.center,p.source,p.activity,p.category,p.driver,p.amount,p.a,p.b,p.denom,p.rate,p.lotA,p.lotB,p.gap];
+}
+function r07Summary(t){
+ return [
+  ['CIF de fabricación',t.differences.cif],['Producción reconciliada',t.production],
+  ['Gastos del período asignados (solo análisis)',t.periodCost],['Costo analítico ampliado (no inventariable)',t.analytic],
+  ['Descuadre de producción',t.differences.production],['Descuadre de gastos del período',t.differences.periodCost],['Descuadre de bolsas',t.differences.allocation],
+  ['Inventario final del presupuesto (sin cambio)',t.budget.inventory],['Costo de ventas del presupuesto (sin cambio)',t.budget.cogs],
+  ['Utilidad neta del presupuesto (sin cambio)',t.budget.profit]
+ ];
+}
+function r07ExportSheets(t){
+ return [['Ficha',[
+  ['Campo','Valor'],['Contenido','Reparto por actividades de dos lotes de un SKU'],['Periodo',t.period],
+  ['Empresa',state.data.company.nombre],['Producto',state.data.company.producto],['Moneda',state.data.company.moneda],
+  ['Fuente de bolsas',state.source],['Alcance','Costos del plan y consumos ingresados en un ejercicio. No modifica el presupuesto ni el inventario.'],
+  ['Convención','Gastos de administración, ventas y finanzas no inventariables. El costo analítico ampliado no es el costo de ventas.'],
+  ['Tolerancia S/',R07_TOL]
+ ]],['Trazabilidad',[
+  ['Bolsa','Centro','Campo fuente','Actividad','Clase','Unidad de inductor','Costo fuente S/','Consumo A','Consumo B','Consumo total','Tasa S/ por inductor','Reparto A S/','Reparto B S/','Descuadre S/'],...t.activities.map(r07ActivityRow)
+ ]],['Lotes',[
+  ['Lote','Unidades','MP directa S/','MOD directa S/','CIF fábrica S/','Costo producción S/','Costo producción S/ por unidad','Administración S/','Gastos de ventas S/','Finanzas S/','Gastos del período S/','Costo analítico ampliado S/'],
+  ...t.lots.map(p=>[p.lot,p.units,p.mp,p.labor,p.cif,p.production,p.unit,p.admin,p.selling,p.finance,p.periodCost,p.analytic])
+ ]],['Conciliacion',[['Concepto','Importe S/'],...r07Summary(t)]]];
+}
+function r07Render(t){
+ const o=$('r07-output');
+ $('r07-export').disabled=!t;
+ if(!t){o.replaceChildren();return;}
+ const precise=n=>'S/ '+new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:4}).format(n);
+ o.replaceChildren(
+  printable(t.period+' | Trazabilidad de bolsa a lote',['Bolsa, fuente y centro','Actividad y clase','Inductor','Costo fuente','Consumo A','Consumo B','Tasa por inductor','Asignado A','Asignado B'],
+   t.activities.map(p=>[p.id+' / '+p.source+' / '+p.center,p.activity+' / '+p.category,p.driver,money(p.amount),int(p.a),int(p.b),precise(p.rate),money(p.lotA),money(p.lotB)])),
+  printable('Gastos del período por lote, solo análisis',['Lote','Administración','Ventas','Finanzas','Total gastos','Producción más gastos'],
+   t.lots.map(p=>[p.lot,money(p.admin),money(p.selling),money(p.finance),money(p.periodCost),money(p.analytic)])),
+  lines('Conciliación con el presupuesto',r07Summary(t).map(([label,v])=>[label,money(v)])),
+  make('p','La producción entra al presupuesto tal como fue calculada antes del reparto. Administración, ventas y finanzas se mantienen fuera del inventario. El reparto sirve para analizar dos lotes de un SKU; no acredita NIIF 18 ni ABC integral.','evidence')
+ );
+}
+$('r07-export').onclick=()=>{
+ const trace=state.lotAllocation?.trace;
+ if(!trace||trace.period!==state.base?.[state.month]?.period){status('Calcula la trazabilidad para el mes activo antes de exportar.',true);return;}
+ downloadBook(r07ExportSheets(trace),'R07_Costeo_Actividades_'+trace.period+'.xlsx');
 };
 </script></body></html>
