@@ -1,0 +1,41 @@
+{
+  "caso": "ENVAPACK_DEMO/CJ-COR-01/PEN/2027-01, SIMULACION",
+  "archivo_valido": "R16_01_VALIDO.xlsx",
+  "raw_sha256": "97f38b72c6f04a2c0bf07f839e119b290cecf9b12406f0d5f6034e482934b46a",
+  "semantic_sha256": "bc10bf52173eed8fad573b17f843355c774b9041a1dc5fa41fd93aa7982fde0a",
+  "resultados_decimal": {
+    "costo_fabricado": "9550.00",
+    "gastos_del_periodo": "1100.00",
+    "costo_de_ventas": "9045.45",
+    "inventario_pt_final": "904.55",
+    "utilidad_neta": "3398.18",
+    "caja_final": "4193.64"
+  },
+  "lotes_centimos": {
+    "OP-ENV-001": 509890,
+    "OP-ENV-002": 445110
+  },
+  "rechazos": {
+    "R16_02_EMPRESA_AJENA.xlsx": {
+      "raw_sha256": "8c6c4514bcbc04745fb095c25e972dd53126970f5532a2f154ab66257b125874",
+      "rechazo": "E_EMPRESA",
+      "celdas_alteradas": 1
+    },
+    "R16_03_PERIODO_AJENO.xlsx": {
+      "raw_sha256": "6fa0e52c24585ac9495448e8780760155ae09143ccaf5325658fe27f8e7071ad",
+      "rechazo": "E_PERIODO",
+      "celdas_alteradas": 1
+    },
+    "R16_04_UNIDAD_NO_COMPATIBLE.xlsx": {
+      "raw_sha256": "c827004b090f4ccd3f31d61685f553baa8ca67ae559c9587f2fea33b8406b6dc",
+      "rechazo": "E_UNIDAD",
+      "celdas_alteradas": 1
+    },
+    "R16_05_MOVIMIENTO_REPETIDO.xlsx": {
+      "raw_sha256": "85702c649bf3437df31aa720a3f05a31727c17140ab19c11414596d326a2ebe7",
+      "rechazo": "E_ID_REPETIDO",
+      "celdas_alteradas": 1
+    }
+  },
+  "estado_producto": "NO IMPLEMENTADO"
+}

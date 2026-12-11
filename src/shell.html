@@ -44,7 +44,17 @@
 <label for="r07-capital-a">Capital financiado del lote A (PEN-día)</label><input id="r07-capital-a" type="number" min="0" max="10000000000" step="0.01">
 <label for="r07-capital-b">Capital financiado del lote B (PEN-día)</label><input id="r07-capital-b" type="number" min="0" max="10000000000" step="0.01">
 </fieldset><div class="buttons"><button id="abc-demo" type="button">Cargar inductores de ejemplo</button><button class="primary" type="submit">Calcular el reparto</button></div></form>
-<div id="abc-output"></div><div id="r07-output"></div><button id="r07-export" type="button" disabled>Exportar trazabilidad ABC a Excel</button></details><details><summary>Supuestos y alcance del presupuesto</summary><div id="assumptions"></div></details></section>
+<div id="abc-output"></div><div id="r07-output"></div><button id="r07-export" type="button" disabled>Exportar trazabilidad ABC a Excel</button></details><!-- R16 PREVIEW BEGIN -->
+<details id="r16-panel"><summary>Revisar un Excel de Costos</summary>
+<p>Solo vista previa: se admite un costeo simulado de ENVAPACK DEMO para el mes abierto. No aplica importes, no crea cierres ni modifica el presupuesto.</p>
+<p id="r16-active" class="evidence"></p>
+<label for="r16-input">Archivo de Costos (.xlsx)</label>
+<input type="file" id="r16-input" accept=".xlsx">
+<p id="r16-status" aria-live="polite" class="notice" hidden></p>
+<div id="r16-output"></div>
+</details>
+<!-- R16 PREVIEW END -->
+<details><summary>Supuestos y alcance del presupuesto</summary><div id="assumptions"></div></details></section>
 <section id="screen3" hidden><p class="eyebrow">PASO 3 / 3</p><h1>Compara antes de decidir</h1><p>El escenario no cambia el plan base. Los porcentajes se aplican a todos los meses.</p>
 <div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><!-- R13-MASTER SAVE -->
 <details id="r13-panel"><summary>Guardar maestro académico Excel</summary>

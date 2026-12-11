@@ -1,31 +1,47 @@
 {
-  "stage": "r15",
+  "stage": "r16",
   "entry_mode": "example",
   "entry": {
     "path": "dist/Presupuestos.html",
-    "sha256": "cefb1c3bdcd47c1582c539bde71b0834ee4773615c00f0a2e7ab9e0c394f24b2"
+    "sha256": "be7fd96d327f4beb39fccdb11bfa0afc8929ae4db7f3753cff4587be63309076"
   },
-  "suite": "windows/qa/r15.cjs",
+  "suite": "windows/qa/r16.cjs",
   "inputs": [
     {
-      "path": "windows/qa/r15.cjs",
-      "sha256": "102d94ad396736ea9179076275ffab69288cd5639ccd33ec887c4409550005c0"
-    },
-    {
-      "path": "windows/qa/verify-r15.py",
-      "sha256": "2c2d02e56ced2b5175c4620443da53209a0618a94e520bf11eea6d43c33d05f2"
+      "path": "windows/qa/r16.cjs",
+      "sha256": "657ec165b8db852a1f90b34b12ab70f5d0b8dc8b9ba10a763eaf2420f68ae9d7"
     },
     {
       "path": "windows/qa/run-edge.cjs",
-      "sha256": "55508bfbe88af6ee36c5eaa998f5b5944ae124ceab1dafdda981ffa2a0f2b4f6"
+      "sha256": "7e4524aca167d34c97bf2ff7b3e9ead20e793e2748d9334ac9ebbcdfcbf0e878"
     },
     {
       "path": "excel/05_Carga.xlsx",
       "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a"
     },
     {
-      "path": "test/fixtures/r15/invalido.xlsx",
-      "sha256": "d63a5c65cdc8d396acfc4ff9c85d373378e8efce18178797fa501dba4c6914ef"
+      "path": "contrato_r16/ORACULO_R16.json",
+      "sha256": "9718e0d32ca3dc5e942d6d89b1c5d013d6eb8527f4e8c0f57f43a23e6e07fa8d"
+    },
+    {
+      "path": "contrato_r16/R16_01_VALIDO.xlsx",
+      "sha256": "97f38b72c6f04a2c0bf07f839e119b290cecf9b12406f0d5f6034e482934b46a"
+    },
+    {
+      "path": "contrato_r16/R16_02_EMPRESA_AJENA.xlsx",
+      "sha256": "8c6c4514bcbc04745fb095c25e972dd53126970f5532a2f154ab66257b125874"
+    },
+    {
+      "path": "contrato_r16/R16_03_PERIODO_AJENO.xlsx",
+      "sha256": "6fa0e52c24585ac9495448e8780760155ae09143ccaf5325658fe27f8e7071ad"
+    },
+    {
+      "path": "contrato_r16/R16_04_UNIDAD_NO_COMPATIBLE.xlsx",
+      "sha256": "c827004b090f4ccd3f31d61685f553baa8ca67ae559c9587f2fea33b8406b6dc"
+    },
+    {
+      "path": "contrato_r16/R16_05_MOVIMIENTO_REPETIDO.xlsx",
+      "sha256": "85702c649bf3437df31aa720a3f05a31727c17140ab19c11414596d326a2ebe7"
     }
   ]
 }

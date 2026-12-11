@@ -95,7 +95,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
 function applyWorking(working,source,profileOrigin=null){
  clearActualInput();
  Object.assign(state,working,{source,profileOrigin});
- r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();r15ResetGuide();
+ r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();r15ResetGuide();r16Reset();
  const {adjustment,annual,revision:active}=working;
  const selectedRevision=working.revisions.find(r=>r.id===working.selectedRevision);
  $('material').value=adjustment.material;$('price').value=adjustment.price;
@@ -151,7 +151,7 @@ $('reopen').onchange=async({target})=>{
  }catch(e){if(ticket===opened)status('No se pudo reabrir. '+e.message,true);}
 };
 $('simGo').onclick=()=>{status('');show(3);};
-$('period').onchange=()=>{state.month=$('period').selectedIndex;renderDetails();};
+$('period').onchange=()=>{state.month=$('period').selectedIndex;renderDetails();r16Reset();};
 $('scenario').onsubmit=e=>{
  e.preventDefault();
  try{

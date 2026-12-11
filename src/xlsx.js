@@ -15,29 +15,31 @@ const direct=(p,ns,name)=>Array.from(p.children).filter(n=>n.namespaceURI===ns&&
 const only=(p,ns,name)=>direct(p,ns,name)[0];
 const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let b=0;b<8;b++)i=(i>>>1)^((i&1)?0xedb88320:0);return i;});
 function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=(c>>>8)^crcTable[(c^b)&255];return (c^0xffffffff)>>>0;}
-async function unpack(bytes){
- if(bytes.length<22||bytes.length>MAX_FILE)fail('Se necesita un Excel .xlsx de hasta 8 MB.');
+async function unpack(bytes,limits={}){
+ if(bytes.length<22||bytes.length>(limits.maxFile??MAX_FILE))fail('Se necesita un Excel .xlsx de hasta 8 MB.');
  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  const u16=p=>dv.getUint16(p,true),u32=p=>dv.getUint32(p,true);
  let end=-1;
  for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65557);p--)if(u32(p)===0x06054b50&&p+22+u16(p+20)===bytes.length){end=p;break;}
  if(end<0||u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10))fail('El archivo no es un Excel .xlsx normal.');
  const count=u16(end+10),start=u32(end+16),cdEnd=start+u32(end+12);
- if(count<1||count>128||start<1||cdEnd!==end)fail('Excel: contenedor no compatible.');
+ if(count<1||count>(limits.maxParts??128)||start<1||cdEnd!==end)fail('Excel: contenedor no compatible.');
  const files=new Map();let p=start,total=0;
  for(let i=0;i<count;i++){
   if(p+46>end||u32(p)!==0x02014b50)fail('Excel: índice ZIP inválido.');
   const flag=u16(p+8),method=u16(p+10),crc=u32(p+16),comp=u32(p+20),size=u32(p+24),n=u16(p+28),extra=u16(p+30),comment=u16(p+32),at=u32(p+42);
   total+=size;
-  if(p+46+n+extra+comment>end||n>240||!n||(flag&1)||u16(p+34)||size>MAX_PART||total>MAX_ALL||!(method===0||method===8))fail('Excel: contenedor protegido, demasiado grande o con compresión no compatible.');
+  if(p+46+n+extra+comment>end||n>240||!n||(flag&1)||u16(p+34)||size>(limits.maxPart??MAX_PART)||total>(limits.maxAll??MAX_ALL)||!(method===0||method===8))fail('Excel: contenedor protegido, demasiado grande o con compresión no compatible.');
   const name=utf.decode(bytes.subarray(p+46,p+46+n));
+  if(limits.safePackage&&/(?:externalLink|vbaProject|oleObject|connection|queryTable|embeddings|model\/|activeX)/i.test(name))
+   fail('El libro contiene enlaces, macros, conexiones u objetos no admitidos.');
   if(files.has(name)||/(?:^|\/)\.\.(?:\/|$)|\\|^\//.test(name)||at+30>start||u32(at)!==0x04034b50||u16(at+6)!==flag||u16(at+8)!==method)fail('Excel: entrada ZIP inválida.');
   const len=u16(at+26),data=at+30+len+u16(at+28);
   if(data+comp>start||utf.decode(bytes.subarray(at+30,at+30+len))!==name||(method===0&&comp!==size))fail('Excel: tamaños ZIP inválidos.');
   files.set(name,{method,crc,comp,size,data});p+=46+n+extra+comment;
  }
  if(p!==end)fail('Excel: índice ZIP incompleto.');
- return async function read(path,optional=false){
+ async function readBytes(path,optional=false){
   const f=files.get(path);
   if(!f){if(optional)return null;fail('No se encontró '+path+' en el Excel.');}
   const blob=bytes.subarray(f.data,f.data+f.comp);
@@ -51,20 +53,41 @@ async function unpack(bytes){
    if(consumed!==f.size)fail('Excel: tamaño ZIP inválido.');
   }
   if(crc32(result)!==f.crc)fail('Excel: datos dañados en '+path+'.');
-  return xmlDecode(result,path);
+  return result;
+ }
+ const read=async(path,optional=false)=>{
+  const bytesPart=await readBytes(path,optional);return bytesPart===null?null:xmlDecode(bytesPart,path);
  };
+ if(limits.safePackage){
+  for(const path of files.keys()){
+   const part=await readBytes(path);
+   if(/\.rels$/i.test(path)){
+    const doc=xmlDecode(part,path);
+    if(doc.documentElement.namespaceURI!==NS_PACKAGE||doc.documentElement.localName!=='Relationships')fail('Relaciones de Excel no válidas.');
+    if(direct(doc.documentElement,NS_PACKAGE,'Relationship').some(r=>/^external$/i.test(r.getAttribute('TargetMode')??'')))
+     fail('El libro contiene un enlace externo. Exporta solo valores locales.');
+   }else if(/\.xml$/i.test(path)){
+    const text=utf.decode(part);
+    if(/<!\s*(DOCTYPE|ENTITY)/i.test(text)||/(?:macroEnabled|vbaProject|connections\+xml|oleObject|embeddedPackage)/i.test(text)&&path==='[Content_Types].xml')
+     fail('El libro contiene XML o componentes no admitidos.');
+    if(/<(?:[\w.-]+:)?(?:f|formula|calculatedColumnFormula|totalsRowFormula)(?:\s|>|\/)/i.test(text))
+     fail('El libro contiene fórmulas. Pega los datos como valores.');
+   }
+  }
+ }
+ return read;
 }
 function textRuns(node){
  return direct(node,NS_MAIN,'t').map(t=>t.textContent).join('')+direct(node,NS_MAIN,'r').map(r=>only(r,NS_MAIN,'t')?.textContent||'').join('');
 }
-function sheetRows(doc,name,strings){
+function sheetRows(doc,name,strings,maxRows=241){
  if(doc.documentElement.namespaceURI!==NS_MAIN||doc.documentElement.localName!=='worksheet')fail(name+': hoja no compatible.');
  const sheetData=only(doc.documentElement,NS_MAIN,'sheetData');
  if(!sheetData)fail(name+': hoja sin datos.');
  const rows=[];let next=1;
  for(const row of direct(sheetData,NS_MAIN,'row')){
   const r=Number(row.getAttribute('r')||next);
-  if(!Number.isInteger(r)||r<next||r>241)fail(name+': máximo 240 filas más el encabezado y sin filas duplicadas.');
+  if(!Number.isInteger(r)||r<next||r>maxRows)fail(name+': máximo '+(maxRows-1)+' filas más el encabezado y sin filas duplicadas.');
   next=r+1;
   while(rows.length<r)rows.push([]);
   let col=0;
@@ -91,9 +114,9 @@ function sheetRows(doc,name,strings){
  }
  return rows;
 }
-async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA)){
- if(file.size>MAX_FILE)fail('Selecciona un Excel de hasta 8 MB.');
- const read=await unpack(new Uint8Array(await file.arrayBuffer()));
+async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA),limits={}){
+ if(file.size>(limits.maxFile??MAX_FILE))fail('Selecciona un Excel de hasta 8 MB.');
+ const read=await unpack(new Uint8Array(await file.arrayBuffer()),limits);
  const workbook=(await read('xl/workbook.xml')).documentElement;
  const rel=(await read('xl/_rels/workbook.xml.rels')).documentElement;
  if(workbook.namespaceURI!==NS_MAIN||workbook.localName!=='workbook'||rel.namespaceURI!==NS_PACKAGE||rel.localName!=='Relationships')fail('No se puede leer la estructura del Excel.');
@@ -109,6 +132,9 @@ async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA)){
  const sheetList=only(workbook,NS_MAIN,'sheets');
  if(!sheetList)fail('El Excel no tiene hojas.');
  const sheets=direct(sheetList,NS_MAIN,'sheet'), out={};
+ if(limits.exactSheets&&(sheets.length!==requiredSheets.length||sheets.some((s,i)=>s.getAttribute('name')!==requiredSheets[i])))
+  fail('El Excel de Costos debe contener solo Control, Ordenes y Movimientos, en ese orden.');
+ if(limits.visible&&sheets.some(s=>!['visible',null].includes(s.getAttribute('state'))))fail('La plantilla no admite hojas ocultas.');
  for(const name of requiredSheets){
   const matching=sheets.filter(s=>s.getAttribute('name')===name);
   if(matching.length!==1)fail('Se necesita exactamente una hoja llamada '+name+'.');
@@ -116,7 +142,7 @@ async function parseXlsx(file,requiredSheets=Object.keys(SCHEMA)){
   if(!r||r.type!==NS_DOCREL+'/worksheet'||typeof r.target!=='string')fail(name+': hoja no compatible.');
   const path=r.target.startsWith('/')?r.target.slice(1):'xl/'+r.target;
   if(!/^xl\/worksheets\/[A-Za-z0-9_-]+\.xml$/.test(path))fail(name+': ruta interna no permitida.');
-  out[name]=sheetRows(await read(path),name,strings);
+  out[name]=sheetRows(await read(path),name,strings,limits.maxRows??241);
  }
  return out;
 }
