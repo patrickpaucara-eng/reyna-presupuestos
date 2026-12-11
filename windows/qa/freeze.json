@@ -1,0 +1,30 @@
+{
+  "stage": "r10",
+  "entry": {
+    "path": "dist/Presupuestos.html",
+    "sha256": "2292d942d550cebcaea5dcb9cae2ccc965660f315c2897f3f04d21b25aa7ca22"
+  },
+  "suite": "windows/qa/r10.cjs",
+  "inputs": [
+    {
+      "path": "windows/qa/r10.cjs",
+      "sha256": "9c00f3529c12bc52569f212c19d99c32d279e33e485dbd85704de333b7c648a5"
+    },
+    {
+      "path": "windows/qa/run-edge.cjs",
+      "sha256": "3c71690e5a37f89250399d80c7778308373c82417ef4016d3888eb60e0022c20"
+    },
+    {
+      "path": "test/verify-r10-abc.py",
+      "sha256": "1faad966b593213bc81f7cf8d5a4b3051af8ebaa889bd02d5651fe6bc60cfbf6"
+    },
+    {
+      "path": "excel/05_Carga.xlsx",
+      "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a"
+    },
+    {
+      "path": "test/fixtures/r10/05_CIF_CORTE_MAS_100.xlsx",
+      "sha256": "ab258f27488941d079b80745cd22165da088c3111b8bcc8f5fb8d8eb77e5cdab"
+    }
+  ]
+}

@@ -38,6 +38,25 @@
 <div class="buttons"><button id="r08-export" type="button" disabled>Exportar informe R08 a Excel</button><button id="r08-print" type="button" disabled>Imprimir solo el informe R08 / Guardar PDF</button></div>
 <div id="r08-report" aria-live="polite"></div>
 </details>
+<!-- R10-ABC BEGIN -->
+<details id="r10-ab-panel"><summary>Costeo por actividades y riesgo del presupuesto</summary>
+<p>Reparte los importes del plan entre actividades y dos lotes de un SKU. Simula cómo cambiarían margen y caja si variara la parte energética del CIF de corte, sin tocar tu presupuesto original.</p>
+<form id="r10-ab-form" class="card" novalidate>
+<div class="toolbar"><label for="r10-ab-period">Mes para el reparto</label><select id="r10-ab-period"></select></div>
+<div class="grid">
+<div><label for="r10-ab-seed">Semilla de simulación</label><input id="r10-ab-seed" type="number" min="0" max="4294967295" step="1" value="271828"></div>
+<div><label for="r10-ab-cases">Corridas</label><input id="r10-ab-cases" type="number" min="100" max="1500" step="1" value="500"></div>
+<div><label for="r10-ab-exposure">CIF de corte expuesto (%)</label><input id="r10-ab-exposure" type="number" min="0" max="100" step="0.1" value="40"></div>
+<div><label for="r10-ab-floor">Piso de caja mensual (S/)</label><input id="r10-ab-floor" type="number" min="0" max="10000000000" step="0.01" value="0"></div>
+</div>
+<details><summary>Editar actividades, porcentajes e inductores</summary>
+<p>Descarga la plantilla JSON, edita y pega aquí el contenido. En cada bolsa, los porcentajes deben sumar 100%. Una bolsa no puede cambiar de clase y los gastos de período no entran al inventario. En blanco se usa el reparto de ejemplo.</p>
+<label for="r10-ab-config">Configuración JSON</label><textarea id="r10-ab-config" rows="7" cols="52" maxlength="24000" style="max-width:100%;width:100%;font:inherit" placeholder="Deja vacío para usar la plantilla."></textarea>
+<button type="button" id="r10-ab-template">Descargar plantilla JSON editable</button></details>
+<div class="buttons"><button type="submit" class="primary">Calcular reparto y riesgo</button><button type="button" id="r10-ab-export" disabled>Exportar sustentación a Excel</button></div></form>
+<div id="r10-ab-out"></div>
+</details>
+<!-- R10-ABC END -->
 <details id="analytics-panel"><summary>Analítica: rentabilidad, históricos y riesgo</summary><div id="analysis"></div><div id="history"></div></details>
 <details><summary>Proyección anual: tres años</summary><p>Parte de un presupuesto de enero a diciembre. Los supuestos son editables y no se deducen del histórico. Si los dejas en cero, se repite el patrón anual del plan.</p>
 <form id="forecast" class="card compact" novalidate><label for="year-units">Variación anual de unidades e inventario objetivo (%)</label><input id="year-units" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-price">Variación anual del precio (%)</label><input id="year-price" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-mp">Variación anual de materia prima unitaria (%)</label><input id="year-mp" type="number" min="-30" max="50" step="0.1" value="0" required><button class="primary" type="submit">Proyectar tres años</button></form><div id="forecast-output"></div></details>

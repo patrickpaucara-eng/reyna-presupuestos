@@ -1,20 +1,11 @@
-name: Windows Edge R08 Acceptance
+name: Windows Edge serial acceptance
 on:
   push:
-    paths:
-      - 'dist/Presupuestos.html'
-      - 'excel/05_Carga.xlsx'
-      - 'windows/**'
-      - 'test/**'
-      - '.github/workflows/windows-edge.yml'
-  pull_request:
-    paths:
-      - 'dist/Presupuestos.html'
-      - 'excel/05_Carga.xlsx'
-      - 'windows/**'
-      - 'test/**'
-      - '.github/workflows/windows-edge.yml'
-  workflow_dispatch:
+    branches: [qa/r10-windows-only, qa/r11-windows-only, qa/r12-windows-only]
+
+concurrency:
+  group: reyna-windows-serial-r10-r12
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -27,6 +18,19 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify branch and exact frozen candidate
+        shell: pwsh
+        run: |
+          $f = Get-Content windows/qa/freeze.json -Raw | ConvertFrom-Json
+          if ($f.stage -notmatch '^r1[012]$' -or $env:GITHUB_REF_NAME -ne ("qa/" + $f.stage + "-windows-only")) { throw 'Wrong QA branch.' }
+          if ($f.entry.path -cne 'dist/Presupuestos.html' -or $f.entry.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing exact HTML freeze.' }
+          foreach ($p in @($f.entry) + @($f.inputs)) {
+            if ($p.path -notmatch '^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\.(html|json|xlsx|py|cjs)$' -or $p.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Invalid fixture in freeze.' }
+            if ((Get-FileHash -LiteralPath $p.path).Hash.ToLowerInvariant() -cne $p.sha256) { throw "Exact fixture hash failed: $($p.path)" }
+          }
+          New-Item -ItemType Directory -Force pilot-qa-output | Out-Null
+          [ordered]@{ stage = $f.stage; commit=$env:GITHUB_SHA; html_sha256=$f.entry.sha256; inputs=$f.inputs } | ConvertTo-Json -Depth 8 | Set-Content pilot-qa-output/FREEZE_RECEIPT.json -Encoding UTF8
+
       - name: Verify app business flow in Node harness before Windows packaging
         shell: pwsh
         env:
@@ -60,29 +64,23 @@ jobs:
           ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
           if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Microsoft Edge was not found; no browser download attempted.' }
           $env:PATH = ((Resolve-Path pilot-qa-output/venv/Scripts).Path + [IO.Path]::PathSeparator + $env:PATH)
-          $env:REYNA_R08_PROOF = (Resolve-Path pilot-qa-output).Path
-          & node windows/browser-smoke.cjs windows-output/Presupuestos.html excel/05_Carga.xlsx 2>&1 |
+          $env:REYNA_QA_PROOF = (Resolve-Path pilot-qa-output).Path
+          & node windows/qa/run-edge.cjs windows-output/Presupuestos.html windows/qa/freeze.json 2>&1 |
             Tee-Object -FilePath pilot-qa-output/EDGE_BROWSER.txt
           if ($LASTEXITCODE -ne 0) { throw 'Live Edge browser smoke failed.' }
-      - name: Upload four tested public-pilot artifacts
-        if: success() && github.event_name != 'pull_request'
+      - name: Upload exact EXE, HTML and observed business evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: REYNA-Presupuestos-Windows-${{ github.sha }}
+          name: REYNA-Windows-QA-${{ github.sha }}
           if-no-files-found: error
           path: |
             windows-output/ReynaPresupuestos.exe
             windows-output/Presupuestos.html
             windows-output/SHA256SUMS.txt
             windows-output/WINDOWS_SMOKE.txt
-      - name: Upload reproducible, passing harness and browser logs separately
-        if: success() && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: REYNA-Presupuestos-QA-${{ github.sha }}
-          if-no-files-found: error
-          path: |
+            pilot-qa-output/FREEZE_RECEIPT.json
             pilot-qa-output/NODE_HARNESS.txt
             pilot-qa-output/EDGE_BROWSER.txt
-            pilot-qa-output/R08_Informe_Decision_2027.xlsx
-            pilot-qa-output/R08_Informe_Decision_2027_Edge.pdf
+            pilot-qa-output/OBSERVADO_*.json
+            pilot-qa-output/*.xlsx
+            pilot-qa-output/*.pdf

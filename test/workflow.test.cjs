@@ -800,3 +800,75 @@ test('R08 applies volume then price including interaction; rejects invalid contr
  assert.equal(hypothetical.cases.find(x=>x.name==='Pesimista').eligible,false);
  ids['r08-export'].onclick();assert.equal(output.size,0);
 });
+
+test('R10 ABC: template traces resources through activities, separates expense classes and reconciles exact January ledger',async()=>{
+ const x=await r06Prepare(),{ids,evalJS,output}=x;
+ const before=evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.lotAllocation,state.rolling])');
+ ids['r10-ab-period'].value='0';ids['r10-ab-seed'].value='271828';ids['r10-ab-cases'].value='500';
+ ids['r10-ab-exposure'].value='40';ids['r10-ab-floor'].value='4193.64';
+ ids['r10-ab-form'].onsubmit({preventDefault(){}});
+ assert.match(ids.notice.textContent,/Reparto conciliado/);
+ const r=evalJS('r10AbCurrent.records'),risk=evalJS('r10AbCurrent.risk');
+ assert.equal(r.lots[0].units,577);assert.equal(r.lots[1].units,473);
+ nearly(r.lots[0].made,5098.9047619047615);nearly(r.lots[1].made,4451.0952380952385);
+ nearly(r.lots[0].periodCost,638.3333333333333);nearly(r.lots[1].periodCost,461.6666666666667);
+ assert.equal(r.crossChecks.length,9);
+ for(const [_,v,ref] of r.crossChecks)nearly(v,ref);
+ nearly(r.pnl.at(-1)[2],3398.181818181818);
+ assert.ok(risk.holdoutMAE>=0);assert.ok(risk.belowCash>0&&risk.belowCash<500);assert.ok(risk.maxGap<.005);
+ assert.ok(risk.intervals.every(p=>p.p10<=p.p50&&p.p50<=p.p90));
+ ids['r10-ab-export'].onclick();
+ const name='REYNA_ABC_Riesgo_2027-01.xlsx';
+ const bytes=Buffer.from(await output.get(name).arrayBuffer());
+ const p=spawnSync('python',[path.join(__dirname,'verify-r10-abc.py'),fixture],{input:bytes,encoding:'utf8'});
+ assert.equal(p.status,0,p.stderr);
+ if(process.env.REYNA_R10_ABC_EXPORT==='1')fs.writeFileSync(path.join(here,name),bytes);
+ const template=JSON.parse(evalJS('JSON.stringify(R10_AB_DEFAULT)'));
+ template.recursos[0].reparto=[{actividad:'CORTE',pct:60},{actividad:'ARMADO',pct:40}];
+ ids['r10-ab-config'].value=JSON.stringify(template);
+ ids['r10-ab-config'].oninput();assert.equal(ids['r10-ab-export'].disabled,true);
+ ids['r10-ab-form'].onsubmit({preventDefault(){}});
+ const changed=evalJS('r10AbCurrent.records');
+ nearly(changed.resources[0].value,600);nearly(changed.resources[1].value,400);
+ nearly(changed.activities.find(a=>a.id==='ARMADO').value,1400);
+ assert.notEqual(changed.lots[0].made,r.lots[0].made);
+ nearly(changed.lots[0].made+changed.lots[1].made,9550);
+ nearly(changed.pnl.at(-1)[2],r.pnl.at(-1)[2]);
+ assert.equal(evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.lotAllocation,state.rolling])'),before);
+});
+test('R10 stochastic output is seed-reproducible, zero-dispersion conserves baseline; genuine CIF movement reaches statements and balances',async()=>{
+ const x=await r06Prepare(),{evalJS}=x;
+ const run='r10AbRisk(state.data,state.base,{seed:271828,count:100,exposure:40,cashFloor:4193.6})';
+ assert.equal(evalJS('JSON.stringify('+run+'.samples)'),evalJS('JSON.stringify('+run+'.samples)'));
+ assert.notEqual(evalJS('JSON.stringify('+run+'.samples)'),evalJS('JSON.stringify('+run.replace('271828','271829')+'.samples)'));
+ const zero=evalJS('r10AbRisk(state.data,state.base,{seed:0,count:100,exposure:0,cashFloor:0})');
+ for(const p of zero.intervals)for(const u of ['p10','p50','p90'])nearly(p[u],p.original);
+ const changed=evalJS('(()=>{const p={...state.data,plan:state.data.plan.map((row,i)=>i?row:{...row,cif_corte_s:row.cif_corte_s+100})};return budget(p)[0]})()');
+ const base=evalJS('state.base[0]');
+ nearly(changed.productionCost-base.productionCost,100);nearly(changed.cogs-base.cogs,1000/11);
+ nearly(changed.inventory-base.inventory,100/11);nearly(changed.profit-base.profit,-700/11);
+ nearly(changed.cash-base.cash,-800/11);nearly(changed.assets-base.assets,-700/11);nearly(changed.equity-base.equity,-700/11);
+ nearly(changed.diff,0);nearly(base.productionCost,9550);nearly(base.cash,4193.636363636363);
+ assert.throws(()=>evalJS('r10AbRisk({...state.data,history:[]},state.base,{seed:0,count:100,exposure:40,cashFloor:0})'),/seis observaciones/);
+});
+test('R10 rejects invalid percentages, duplicated or crossed pools, missing consumption and uncalibrated history without mutation',async()=>{
+ const x=await r06Prepare(),{ids,evalJS}=x;
+ for(const [id,k] of [['r10-ab-period','0'],['r10-ab-seed','0'],['r10-ab-cases','100'],['r10-ab-exposure','40'],['r10-ab-floor','0']])ids[id].value=k;
+ const d=evalJS('JSON.stringify(state.base)');
+ const defaultT=evalJS('JSON.stringify(R10_AB_DEFAULT)');
+ for(const [change,pattern] of [
+  [x=>x.recursos[0].reparto[0].pct=99,/sumar 100%/],
+  [x=>x.recursos[1].id=x.recursos[0].id,/repetida/],
+  [x=>x.recursos[0].reparto[0].actividad='CONTROL',/no se permite cruzar/],
+  [x=>{x.actividades[0].a=0;x.actividades[0].b=0;},/sin consumo/],
+  [x=>x.loteA_pct=100,/Participación/]
+ ]){
+  const cfg=JSON.parse(defaultT);change(cfg);
+  ids['r10-ab-config'].value=JSON.stringify(cfg);ids['r10-ab-form'].onsubmit({preventDefault(){}});
+  assert.match(ids.notice.textContent,pattern);
+  assert.equal(ids['r10-ab-export'].disabled,true);
+  assert.equal(evalJS('JSON.stringify(state.base)'),d);
+ }
+ ids['r10-ab-config'].value='{';ids['r10-ab-form'].onsubmit({preventDefault(){}});
+ assert.match(ids.notice.textContent,/no es un JSON válido/);
+});

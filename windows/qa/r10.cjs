@@ -1,0 +1,54 @@
+'use strict';
+const fs=require('node:fs/promises'),path=require('node:path');
+module.exports=async function ({client,click,q,set,emit,disabled,rows,transfer,download,verify,sameBase,poll,rootDir,value,fixture,assert}){
+  const submit=()=>click('#r10-ab-form button[type=submit]');
+  const open=async()=>{
+    await click('#simGo');
+    if(!await client.evaluate("document.querySelector('#r10-ab-panel').open"))await click('#r10-ab-panel > summary');
+  };
+  const tab=i=>rows('#r10-ab-out section.detailbox:nth-of-type('+i+') tbody tr');
+  const metrics=()=>client.evaluate("(() => {const r=state.base[0];return {made:r.productionCost,cogs:r.cogs,inventory:r.inventory,profit:r.profit,cash:r.cash,assets:r.assets,equity:r.equity,gap:r.diff};})()");
+  const before=await metrics();
+  assert.equal(before.made,9550);assert.ok(Math.abs(before.cash-4193.63636363636)<.000001);
+  await open(); await set('#r10-ab-period','0'); await set('#r10-ab-seed',271828); await set('#r10-ab-cases',500); await set('#r10-ab-floor',4193.64); await set('#r10-ab-exposure',40);
+  await submit();
+  assert.match(await q('#notice'),/Reparto conciliado/);assert.equal(await disabled('#r10-ab-export'),false);
+  const resources=await tab(1), lots=await tab(3), rec=await tab(5), positive=await tab(6);
+  assert.equal(resources.length,6);assert.ok(resources.slice(0,3).every(x=>x[3]==='CIF inventariable'));
+  assert.deepEqual(resources.slice(3).map(x=>x[3]),['Gasto de administración, no inventariable','Gasto de ventas, no inventariable','Gasto financiero, no inventariable']);
+  assert.deepEqual(lots.map(x=>[x[0],value(x[1]),value(x[4])]),[['A',577,5098.90],['B',473,4451.10]]);
+  assert.equal(rec.length,9);assert.ok(rec.every(x=>value(x[3])===0));
+  assert.ok(positive.every(x=>x.length===5 && value(x[2])<=value(x[3]) && value(x[3])<=value(x[4])));
+  assert.ok(positive.some(x=>value(x[2])<value(x[4])));
+  assert.match(await q('#r10-ab-out'),/Margen anual menor que .* 0\/500 corridas.*249\/500 corridas/);
+  await submit(); assert.deepEqual(await tab(6),positive);
+  const report=await download('#r10-ab-export','REYNA_ABC_Riesgo_2027-01.xlsx');
+  assert.equal(report.digest,'d0c12436d0b13c4b2e7e37a8d4fc7ddd742e5284329e009413d48d2c6bbbde15');
+  console.log(verify('test/verify-r10-abc.py',[fixture,report.file]));
+  await set('#r10-ab-exposure',0);await emit('#r10-ab-exposure','input');assert.equal(await disabled('#r10-ab-export'),true);
+  await submit();const zero=await tab(6);
+  assert.equal(zero.length,positive.length);
+  assert.ok(zero.every(x=>x.length===5 && x.slice(2).every(y=>value(y)===value(x[1]))));
+  await set('#r10-ab-exposure',40);await emit('#r10-ab-exposure','input');
+  const config=await client.evaluate("(() => {const c=JSON.parse(JSON.stringify(R10_AB_DEFAULT));c.actividades[0].a=80;return JSON.stringify(c);})()");
+  await set('#r10-ab-config',config);await emit('#r10-ab-config','input');await submit();
+  assert.match(await q('#notice'),/Reparto conciliado/);
+  assert.deepEqual((await tab(2))[0].slice(5).map(value),[500,500]);
+  const adjusted=await tab(3);
+  assert.ok(adjusted[0][4]!==lots[0][4]);
+  assert.equal(Math.round(adjusted.reduce((s,r)=>s+value(r[4]),0)*100)/100,9550);
+  await sameBase();
+  // Native XLSX import through the standard entry point, using a one-cell synthetic copy.
+  await click('#go1');
+  await transfer('#xlsx',path.join(rootDir,'test','fixtures','r10','05_CIF_CORTE_MAS_100.xlsx'));
+  await poll(async()=>/Excel importado cargado correctamente/.test(await q('#notice')),'Positive CIF alternative imported');
+  const after=await metrics();
+  for(const [k,d] of Object.entries({made:100,cogs:1000/11,inventory:100/11,profit:-700/11,cash:-800/11,assets:-700/11,equity:-700/11}))
+    assert.ok(Math.abs(after[k]-before[k]-d)<1e-7,k+' did not propagate');
+  assert.ok(Math.abs(after.gap)<.005);
+  await click('#go1'); await transfer('#xlsx',fixture);
+  await poll(async()=>/Excel importado cargado correctamente/.test(await q('#notice')),'Original XLSX restored');
+  await sameBase();assert.deepEqual(await metrics(),before);
+  console.log('PASS: 6 resources, 2 lots, trace separation, seed 271828 repeated, 500 runs, 249 cash breaches, positive ordered quantiles, zero dispersion, +100 CIF propagation and preserved original base.');
+  return {resources:resources.length,lots:lots.length,production:9550,scenarios:500,seed:271828,cash_breaches:249,margin_breaches:0,zero_dispersion:true,ordered_quantiles:true,cif_delta:100,cogs_delta:after.cogs-before.cogs,inventory_delta:after.inventory-before.inventory,profit_delta:after.profit-before.profit,cash_delta:after.cash-before.cash,all_balanced:true,excel_sha256:report.digest};
+};
