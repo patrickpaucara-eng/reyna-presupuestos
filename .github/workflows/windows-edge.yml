@@ -51,7 +51,7 @@ jobs:
       - name: Build and start the Windows executable
         shell: pwsh
         run: ./windows/build.ps1
-      - name: Open the exact packaged HTML and import XLSX in headless Edge
+      - name: Open packaged HTML, import XLSX, print PDF and test scenario in headless Edge
         shell: pwsh
         run: |
           $env:REYNA_BROWSER = @(
@@ -59,7 +59,7 @@ jobs:
             (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
           ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
           if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Microsoft Edge was not found; no browser download attempted.' }
-          & node windows/browser-smoke.cjs windows-output/Presupuestos.html excel/05_Carga.xlsx 2>&1 |
+          & node windows/browser-smoke.cjs windows-output/Presupuestos.html excel/05_Carga.xlsx pilot-qa-output/Presupuesto_ENVAPACK_P06.pdf 2>&1 |
             Tee-Object -FilePath pilot-qa-output/EDGE_BROWSER.txt
           if ($LASTEXITCODE -ne 0) { throw 'Live Edge browser smoke failed.' }
       - name: Upload four tested public-pilot artifacts
@@ -73,7 +73,7 @@ jobs:
             windows-output/Presupuestos.html
             windows-output/SHA256SUMS.txt
             windows-output/WINDOWS_SMOKE.txt
-      - name: Upload reproducible, passing harness and browser logs separately
+      - name: Upload passing QA logs and synthetic budget PDF separately
         if: success() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -82,3 +82,4 @@ jobs:
           path: |
             pilot-qa-output/NODE_HARNESS.txt
             pilot-qa-output/EDGE_BROWSER.txt
+            pilot-qa-output/Presupuesto_ENVAPACK_P06.pdf

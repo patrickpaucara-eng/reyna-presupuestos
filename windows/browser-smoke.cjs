@@ -46,13 +46,13 @@ class Cdp {
       this.ws.addEventListener('error', () => reject(new Error('DevTools WebSocket failed')), {once: true});
     });
   }
-  call(method, params = {}) {
+  call(method, params = {}, timeout = 4000) {
     return new Promise((resolve, reject) => {
       const id = ++this.next;
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error('DevTools command timed out: ' + method));
-      }, 4000);
+      }, timeout);
       this.pending.set(id, {resolve, reject, timer});
       this.ws.send(JSON.stringify({id, method, params}));
     });
@@ -65,9 +65,9 @@ class Cdp {
   close() { this.ws.close(); }
 }
 
-async function main(htmlArg, workbookArg) {
+async function main(htmlArg, workbookArg, pdfArg) {
   if (!htmlArg || !workbookArg || !process.env.REYNA_BROWSER)
-    throw new Error('Usage: REYNA_BROWSER=<Edge path> node windows/browser-smoke.cjs <packaged html> <xlsx>');
+    throw new Error('Usage: REYNA_BROWSER=<Edge path> node windows/browser-smoke.cjs <packaged html> <xlsx> [pdf]');
   const html = path.resolve(htmlArg), workbook = path.resolve(workbookArg);
   const hash = createHash('sha256').update(await fs.readFile(html)).digest('hex');
   const fixtureHash = createHash('sha256').update(await fs.readFile(workbook)).digest('hex');
@@ -132,6 +132,53 @@ async function main(htmlArg, workbookArg) {
     assert.equal(value(shown.rows[0][4]), 3398.18);
     assert.equal(value(shown.rows[0][5]), 4193.64);
     assert.ok(shown.rows.every(row => value(row[6]) === 0));
+    if (pdfArg) {
+      // The only publishable PDF is the exact public P06 HTML + synthetic fixture.
+      assert.equal(hash, 'c76585ef1c501b72872a2ee580d5a6a313cc0f2b07ea097f72ebaf515aa158c5', 'Not the public P06 HTML; refusing QA PDF');
+      assert.equal(fixtureHash, '7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a', 'Not the approved synthetic 05_Carga.xlsx; refusing QA PDF');
+      const pdfPath = path.resolve(pdfArg);
+      assert.equal(path.basename(pdfPath), 'Presupuesto_ENVAPACK_P06.pdf');
+      assert.equal(await client.evaluate(`!document.querySelector('#screen2').hidden &&
+        document.querySelector('#screen1').hidden && document.querySelector('#screen3').hidden`), true);
+      const printed = await client.call('Page.printToPDF', {
+        landscape: true, displayHeaderFooter: false, printBackground: true,
+        paperWidth: 8.27, paperHeight: 11.69,
+        marginTop: 0.35, marginBottom: 0.35, marginLeft: 0.35, marginRight: 0.35,
+        preferCSSPageSize: false
+      }, 12000);
+      const pdf = Buffer.from(printed.data, 'base64');
+      assert.ok(pdf.length > 1024, 'Browser PDF is unexpectedly small');
+      assert.equal(pdf.subarray(0, 5).toString('ascii'), '%PDF-', 'Invalid PDF signature');
+      assert.match(pdf.subarray(-2048).toString('latin1'), /%%EOF\s*$/, 'Incomplete PDF');
+      await fs.writeFile(pdfPath, pdf);
+      console.log('PASS: Edge CDP rendered budget screen 2 to landscape PDF without browser headers/footers: ' + path.basename(pdfPath));
+      console.log('pdf.bytes=' + pdf.length);
+      console.log('pdf.sha256=' + createHash('sha256').update(pdf).digest('hex'));
+    }
+
+    // Use the page controls, not direct calls to the budget function or the event handlers.
+    const scenario = await client.evaluate(`(() => {
+      const q = selector => document.querySelector(selector);
+      const base = q('#monthly').textContent;
+      q('#simGo').click();
+      const visible = !q('#screen3').hidden;
+      q('#material').value = '10';
+      q('#price').value = '-5';
+      q('#scenario button[type="submit"]').click();
+      const row = [...q('#comparison tbody').rows].find(r => r.cells[0].textContent === 'Utilidad neta');
+      const profit = row ? [...row.cells].slice(1, 3).map(c => c.textContent) : [];
+      const notice = q('#notice').textContent;
+      q('#go2').click();
+      return {visible, budgetVisible: !q('#screen2').hidden, unchanged: base === q('#monthly').textContent, profit, notice};
+    })()`);
+    assert.equal(scenario.visible, true);
+    assert.match(scenario.notice, /Escenario recalculado/);
+    assert.equal(scenario.profit.length, 2);
+    assert.ok(value(scenario.profit[1]) < value(scenario.profit[0]), 'Custom scenario net profit should fall');
+    assert.equal(scenario.budgetVisible, true);
+    assert.equal(scenario.unchanged, true);
+    console.log('PASS: live browser scenario controls +10% material and -5% price lower net profit; returning to budget preserves base rows.');
+
     assert.deepEqual(client.errors, [], 'Uncaught page exceptions');
     assert.deepEqual(client.network, [], 'Packaged app attempted an HTTP(S) request');
     console.log('PASS: live browser loaded packaged file:// HTML and native XLSX input; 12 rows, all display S/0 imbalance; Jan profit S/3398.18, cash S/4193.64.');
@@ -140,7 +187,7 @@ async function main(htmlArg, workbookArg) {
     console.log('html.sha256=' + hash);
     console.log('fixture.sha256=' + fixtureHash);
     console.log('source.commit=' + (process.env.GITHUB_SHA || 'local'));
-    console.log('Scope: packaged HTML in a live browser with an XLSX; not Windows file association, EXE desktop launch, save/reopen, export, or visual QA.');
+    console.log('Scope: live browser import and scenario; optional PDF via browser printing API, not a manual print/save dialog, visual QA, Windows file association, EXE desktop launch, XLSX export or JSON save/reopen.');
   } finally {
     if (client) {
       try { await client.call('Browser.close'); } catch {}
@@ -153,7 +200,7 @@ async function main(htmlArg, workbookArg) {
   }
 }
 
-main(process.argv[2], process.argv[3]).catch(error => {
+main(process.argv[2], process.argv[3], process.argv[4]).catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
