@@ -59,6 +59,7 @@ jobs:
             (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
           ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
           if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Microsoft Edge was not found; no browser download attempted.' }
+          $env:PATH = ((Resolve-Path pilot-qa-output/venv/Scripts).Path + [IO.Path]::PathSeparator + $env:PATH)
           $env:REYNA_R06_PROOF = (Resolve-Path pilot-qa-output).Path
           & node windows/browser-smoke.cjs windows-output/Presupuestos.html excel/05_Carga.xlsx 2>&1 |
             Tee-Object -FilePath pilot-qa-output/EDGE_BROWSER.txt
