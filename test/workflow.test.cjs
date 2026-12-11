@@ -47,7 +47,7 @@ function setup(){
  const document={getElementById:id=>ids[id],body:new El('body'),createTextNode:s=>s,createElement:tag=>{
   const el=new El(tag);el.downloadAction=a=>output.set(a.download,downloads.get(a.href));return el;}};
  document.createElementNS=(_ns,tag)=>new El(tag);
- const ctx=vm.createContext({document,DOMParser,Blob,TextDecoder,TextEncoder,DecompressionStream,URL:{createObjectURL:b=>{const id='blob:'+ ++uuid;downloads.set(id,b);return id;},revokeObjectURL:id=>downloads.delete(id)},setTimeout:fn=>fn(),window:{print(){}}});
+ const ctx=vm.createContext({document,DOMParser,Blob,crypto:require("node:crypto").webcrypto,TextDecoder,TextEncoder,DecompressionStream,URL:{createObjectURL:b=>{const id='blob:'+ ++uuid;downloads.set(id,b);return id;},revokeObjectURL:id=>downloads.delete(id)},setTimeout:fn=>fn(),window:{print(){}}});
  vm.runInContext(script,ctx);
  return {ids,output,evalJS:s=>vm.runInContext(s,ctx)};
 }
@@ -548,4 +548,113 @@ test('R05 rejects duplicates, dissimilar versions, tampered loads and replacemen
  assert.equal(evalJS('state.profiles.length'),3);
  assert.equal(evalJS('state.profileOrigin'),null);
  assert.equal(evalJS('state.revision.sales'),42000);
+});
+
+const {webcrypto}=require('node:crypto');
+const oracle=JSON.parse(fs.readFileSync(path.join(here,'ESPERADO_R06.json'),'utf8'));
+const closed=JSON.parse(fs.readFileSync(path.join(here,'CIERRE_T1_R06.json'),'utf8'));
+const exactCloseXlsx=path.join(here,'CIERRE_T1_R06.xlsx');
+async function r06SampleXlsx(x,body){
+ const workbook=x.evalJS(`(()=>{
+ const raw=${JSON.stringify(body)}, meta=[['clave','valor'],...Object.entries(raw.identity),['corte',raw.cutoff],['base_sha256',raw.base_sha256],['source_close_sha256',raw.source_close_sha256]];
+ const keys=['period',...R06_INPUT]; const rows=[keys,...raw.actuals.map(r=>keys.map(k=>k==='period'?r[k]:Number(r[k])))];
+ return excelBook([['ControlR06',meta],['CierreCompleto',rows]]);
+ })()`);
+ return Buffer.from(await workbook.arrayBuffer());
+}
+async function r06Prepare(){
+ const x=setup();const {ids}=x;
+ await ids.xlsx.onchange({target:{files:[file(fs.readFileSync(fixture),'05_Carga.xlsx')]}});
+ assert.equal(x.evalJS('state.r06BaseFileSha'),closed.base_sha256);
+ ids['simGo'].onclick();
+ return x;
+}
+test('R06 Excel closes T1; 648 cells match independent Decimal oracle, 12 balances and both exports',async()=>{
+ const x=await r06Prepare(),{ids,evalJS,output}=x;
+ const before=evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles])');
+ const transferable=await r06SampleXlsx(x,closed);
+ if(process.env.REYNA_STAGE_R06==='1')fs.writeFileSync(exactCloseXlsx,transferable);
+ await ids['r06-close'].onchange({target:{files:[file(transferable,'CIERRE_T1_R06.xlsx')]}});
+ assert.match(ids.notice.textContent,/Pronóstico integral calculado/);
+ assert.equal(ids['r06-actions'].hidden,false);
+ const work=evalJS('state.rolling');
+ assert.ok(Object.isFrozen(work));assert.equal(work.revised[3].openingCash,7886);
+ assert.equal(evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles])'),before);
+ ids['r06-export-json'].onclick();
+ const tape=await output.get('R06_Comparativo_Auditoria.json').text();
+ const exported=JSON.parse(tape);
+ let count=0;
+ for(const section of ['base','revised']){
+  assert.equal(exported[section].length,12);
+  for(let i=0;i<12;i++)for(const [k,v] of Object.entries(oracle[section][i])){
+   if(k==='period'||k==='origin')assert.equal(exported[section][i][k],v);
+   else{assert.equal(exported[section][i][k],Number(v),[section,i+1,k].join('/'));count++;}
+  }
+ }
+ assert.equal(count,648);
+ const content=await (output.delete('R06_Base_vs_Revisado.xlsx'),ids['r06-export'].onclick(),output.get('R06_Base_vs_Revisado.xlsx')).arrayBuffer();
+ const book=Buffer.from(content);
+ if(process.env.REYNA_STAGE_R06==='1'){
+  fs.writeFileSync(path.join(here,'R06_Base_vs_Revisado.xlsx'),book);
+  fs.writeFileSync(path.join(here,'R06_Comparativo_Auditoria.json'),tape);
+ }
+ const check=spawnSync('python',['-c',`
+import sys,io,json
+from openpyxl import load_workbook
+book=load_workbook(io.BytesIO(sys.stdin.buffer.read()),data_only=True)
+assert book.sheetnames==['Ficha','Resultados','Caja','Balance']
+b=json.load(open(sys.argv[1]))
+for name,fields in [('Resultados', ['sales','cogs','gross','admin','selling','finance','pretax','tax','profit']),('Caja',['openingCash','collections','supplier','labor','cifCash','operations','capex','cash']),('Balance',['fixed','ar','ap','debt','equity','units','inventory','assets','liabEquity','gap'])]:
+ rows=list(book[name].values)[1:]
+ assert len(rows)==len(fields)*12
+ for i in range(12):
+  for j,key in enumerate(fields):
+   r=rows[i*len(fields)+j]
+   assert r[0]==b['base'][i]['period'] and r[1]==('Cierre sintético T1' if i<3 else 'Pronóstico desde cierre')
+   assert float(r[4])==float(b['base'][i][key]) and float(r[5])==float(b['revised'][i][key])
+   assert abs(r[6]-(r[5]-r[4]))<0.000001
+print('324 filas XLSX verificadas')
+ `,path.join(here,'ESPERADO_R06.json')],{input:book,encoding:'utf8'});
+ assert.equal(check.status,0,check.stderr);
+});
+test('R06 JSON partial, tampered origins, incomplete and unbalanced periods are rejected atomically',async()=>{
+ const x=await r06Prepare(),{ids,evalJS}=x;
+ await ids['r06-close'].onchange({target:{files:[file(JSON.stringify(closed),'cierre.json')]}});
+ assert.match(ids.notice.textContent,/calculado/);
+ const get=()=>evalJS('JSON.stringify([state.data,state.base,state.scenario,state.rolling,state.revisions,state.profiles])');
+ const before=get();
+ const cases=[
+   [c=>{c.identity.nombre='OTRA DEMO';},/distintos/],
+   [c=>{c.base_sha256='0'.repeat(64);},/huella del Excel/],
+   [c=>{c.source_close_sha256=';;';},/huella de origen/],
+   [c=>{c.cutoff='2027-06';},/corte/],
+   [c=>{c.actuals.pop();},/enero, febrero y marzo/],
+   [c=>{c.actuals[1].period='2027-01';},/duplicados/],
+   [c=>{delete c.actuals[0].cash;},/falta.*Caja final/],
+   [c=>{c.actuals[1].equity='0';},/no concilia activo/],
+   [c=>{c.actuals[1].collections='1';},/no concilia flujo/],
+   [c=>{c.actuals[1].mp='1';},/no concilia cuentas por pagar/],
+   [c=>{c.actuals[1].depreciation='1';},/no concilia activo fijo/],
+   [c=>{c.actuals[1].units='111';},/no concilian las unidades/]
+ ];
+ for(const [change,error] of cases){
+  const c=structuredClone(closed);change(c);
+  await ids['r06-close'].onchange({target:{files:[file(JSON.stringify(c),'invalido.json')]}});
+  assert.match(ids.notice.textContent,error);
+  assert.equal(get(),before);
+ }
+ const prior=fs.readFileSync(path.join(__dirname,'fixtures','actual_close','Cierre_Real_ENVAPACK.xlsx'));
+ await ids['r06-close'].onchange({target:{files:[file(prior,'Cierre_Real_ENVAPACK.xlsx')]}});
+ assert.match(ids.notice.textContent,/no contiene cierre completo/i);assert.equal(get(),before);
+ await ids['actual-xlsx'].onchange({target:{files:[file(prior,'Cierre_Real_ENVAPACK.xlsx')]}});
+ assert.match(ids.notice.textContent,/Acumulados reales rellenados/);
+ assert.equal(Number(ids['actual-sales'].value),42000);
+ assert.equal(Number(ids['actual-cogs'].value),30000);
+ assert.equal(get(),before);
+ // A successful new case invalidates a stale close for the former source.
+ ids.demo.onclick();
+ assert.equal(evalJS('state.rolling'),null);
+ await ids['r06-close'].onchange({target:{files:[file(JSON.stringify(closed),'cierre.json')]}});
+ assert.match(ids.notice.textContent,/presupuesto|Carga primero/);
+ assert.equal(evalJS('state.rolling'),null);
 });

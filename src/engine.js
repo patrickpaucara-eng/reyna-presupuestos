@@ -70,10 +70,10 @@ function validate(tables){
  const toRows=(keys,v)=>[keys,...v.map(r=>keys.map(k=>r[k]))];
  return {company,opening,policy,plan,history,tables:{Empresa:toKV(EMP,company),Plan:toRows(PLAN,plan),Historico:toRows(HIST,history),Apertura:toKV(OPEN,opening),Politicas:toKV(POL,policy)}};
 }
-function budget(data,s={material:0,price:0}){
+function budget(data,s={material:0,price:0},openingOverride=null){
  if(!s||typeof s!=='object'||['material','price'].some(k=>typeof s[k]!=='number'||!Number.isFinite(s[k])||s[k]<-100||s[k]>100))fail('El escenario debe contener porcentajes de −100 a +100.');
  const o=data.opening;
- let last={cash:o.caja_s,fixed:o.activo_fijo_neto_s,ar:o.cxc_s,ap:o.cxp_s,debt:o.deuda_s,equity:o.patrimonio_s,ending:o.stock_pt_unidades,inventory:o.stock_pt_s};
+ let last=openingOverride??{cash:o.caja_s,fixed:o.activo_fijo_neto_s,ar:o.cxc_s,ap:o.cxp_s,debt:o.deuda_s,equity:o.patrimonio_s,ending:o.stock_pt_unidades,inventory:o.stock_pt_s};
  return data.plan.map(p=>{
   const period=p.periodo,sold=p.unidades_venta,ending=p.stock_final_pt,begin=last.ending;
   const made=sold+ending-begin;

@@ -94,6 +94,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
 function applyWorking(working,source,profileOrigin=null){
  clearActualInput();
  Object.assign(state,working,{source,profileOrigin});
+ r06Reset();
  const {adjustment,annual,revision:active}=working;
  const selectedRevision=working.revisions.find(r=>r.id===working.selectedRevision);
  $('material').value=adjustment.material;$('price').value=adjustment.price;
@@ -125,7 +126,14 @@ $('xlsx').onchange=async({target})=>{
  const ticket=++opened;target.value='';status('Leyendo el Excel sin conexión…');
  try{
   if(!/\.xlsx$/i.test(file.name))fail('Elige un archivo .xlsx.');
-  const tables=await parseXlsx(file);if(ticket===opened)load(tables,'Excel importado');
+  const tables=await parseXlsx(file);
+  let baseHash=null;
+  // SHA is needed only for R06. Previous offline behavior remains available if Web Crypto is unavailable.
+  if(globalThis.crypto?.subtle){
+   try{baseHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');}
+   catch(_e){}
+  }
+  if(ticket===opened){load(tables,'Excel importado');state.r06BaseFileSha=baseHash;}
  }catch(e){if(ticket===opened)status('No se pudo cargar. '+e.message,true);}
 };
 $('reopen').onchange=async({target})=>{
