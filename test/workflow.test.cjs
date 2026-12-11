@@ -1034,3 +1034,106 @@ test('Serial R10→R11: reconcile manufacturing vs expenses once, and preserve A
  assert.equal(evalJS('r10qActive.annual[0].openingCash'),46954.76);
  console.log('Serial R10→R11: export ABC idéntico antes/después de T1–T4; redistribución del recurso no altera cierre ni motor.');
 });
+
+const r13FixtureBase=process.env.REYNA_R13_FIXTURE_DIR||path.join(here,'fixtures_r10q');
+const r13Prevent={preventDefault(){}};
+async function r13Load(x,p,name,to){
+ const bin=fs.readFileSync(p);await x.ids[to].onchange({target:{files:[file(bin,name)]}});
+}
+test('R13 master saves original XLSX + cumulative closes + portafolio and reopens every output exactly in clean session',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ await r13Load(x,fixture,'05_Carga.xlsx','xlsx');
+ const idBefore=evalJS('JSON.stringify(state.base)');
+ ids['profile-name'].value='Base';ids['profile-save'].onclick();
+ ids.material.value='10';ids.price.value='-5';ids.scenario.onsubmit(r13Prevent);
+ ids['profile-name'].value='Ajuste';ids['profile-save'].onclick();
+ ids['profile-a'].value='V001';ids['profile-b'].value='V002';
+ ids['r08-volume'].value='10';ids['r08-form'].onsubmit(r13Prevent);
+ const pathA=path.join(r13FixtureBase,'CIERRE_T1.xlsx'),pathB=path.join(r13FixtureBase,'CIERRE_T2.xlsx');
+ await r13Load(x,pathA,'CIERRE_T1.xlsx','r10q-file');await r13Load(x,pathB,'CIERRE_T2.xlsx','r10q-file');
+ assert.equal(evalJS('r13Closes.length'),2);
+ await r13Load(x,pathA,'CIERRE_T1_R06.xlsx','r06-close');
+ assert.equal(evalJS('!!r13T1'),true);
+ ids['r10q-rates-units'].value='4';ids['r10q-rates-price'].value='2';ids['r10q-rates-mp'].value='3';ids['r10q-rate-form'].onsubmit(r13Prevent);
+ ids['r10q-variance-month'].value='5';ids['r10q-variance-month'].onchange();
+ ids['r13-name'].value='ENVAPACK_T2_Academico';await ids['r13-save'].onclick();
+ assert.match(ids.notice.textContent,/Maestro Excel guardado/);
+ const name='REYNA_Maestro_ENVAPACK_T2_Academico.xlsx',saved=Buffer.from(await output.get(name).arrayBuffer());
+ const c=setup();await c.ids['r13-input'].onchange({target:{files:[file(saved,name)]}});
+ assert.match(c.ids.notice.textContent,/Maestro recuperado/);
+ assert.equal(c.ids['r13-name'].value,'ENVAPACK_T2_Academico');
+ for(const key of ['state.base','state.scenario','r10qActive','state.rolling','state.profiles','r08Current']){
+  assert.equal(c.evalJS('JSON.stringify('+key+')'),evalJS('JSON.stringify('+key+')'),key);
+ }
+ assert.equal(c.evalJS('JSON.stringify(state.base)'),idBefore);
+ assert.equal(c.ids['r10q-variance-month'].value,'5');assert.equal(c.ids['profile-a'].value,'V001');assert.equal(c.ids['profile-b'].value,'V002');
+ const pp=spawnSync('python',[path.join(__dirname,'verify-r13.py'),fixture,pathA,pathB],{input:saved,encoding:'utf8'});
+ assert.equal(pp.status,0,pp.stderr);
+ if(process.env.REYNA_R13_EXPORT==='1')fs.writeFileSync(path.join(here,name),saved);
+ await c.ids['r13-save'].onclick();
+ const again=Buffer.from(await c.output.get(name).arrayBuffer());assert.equal(again.equals(saved),true);
+ for(const kind of ['snapshot','hash','identity','byte','forged_source']){
+  const bad=spawnSync('python',[path.join(__dirname,'corrupt-r13.py'),kind],{input:saved,maxBuffer:3*1024*1024});
+  assert.equal(bad.status,0,bad.stderr.toString());
+  const initial=setup();await initial.ids['r13-input'].onchange({target:{files:[file(bad.stdout,'Invalido.xlsx')]}});
+  assert.match(initial.ids.notice.textContent,/Maestro no recuperado/);
+  assert.equal(initial.evalJS('state.data'),null);
+  const old=c.evalJS('JSON.stringify([state.data,state.base,state.profiles,r10qActive,state.rolling])');
+  await c.ids['r13-input'].onchange({target:{files:[file(bad.stdout,'Invalido.xlsx')]}});
+  assert.match(c.ids.notice.textContent,/Maestro no recuperado/);
+  assert.equal(c.evalJS('JSON.stringify([state.data,state.base,state.profiles,r10qActive,state.rolling])'),old);
+ }
+ await c.ids['r13-input'].onchange({target:{files:[file(saved,name)]}});
+ assert.match(c.ids.notice.textContent,/pestaña nueva/);
+});
+test('R13 roundtrip accepts distinct synthetic case, SKU and year using same executable and XLSX schema',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ await r13Load(x,fixture,'05_Carga.xlsx','xlsx');
+ const blob=evalJS('(()=>{const t=JSON.parse(JSON.stringify(state.data.tables));t.Empresa[1][1]="EMPAQUES LIMA DEMO";t.Empresa[2][1]="CX-MINI-02 | Caja pequeña";for(const row of t.Plan.slice(1))row[0]="2028"+row[0].slice(4);t.Plan[1][1]+=200;return excelBook(Object.entries(t));})()');
+ const bytes=Buffer.from(await blob.arrayBuffer());
+ await ids.xlsx.onchange({target:{files:[file(bytes,'Caso2_Excel.xlsx')]}});
+ assert.equal(evalJS('state.data.company.nombre'),'EMPAQUES LIMA DEMO');
+ assert.equal(evalJS('state.base[0].productionCost'),10950);
+ ids['r13-name'].value='SEGUNDO_CASO_2028';await ids['r13-save'].onclick();
+ const saved=Buffer.from(await output.get('REYNA_Maestro_SEGUNDO_CASO_2028.xlsx').arrayBuffer());
+ const c=setup();await c.ids['r13-input'].onchange({target:{files:[file(saved,'Segundo.xlsx')]}});
+ assert.match(c.ids.notice.textContent,/Maestro recuperado/);
+ assert.equal(c.evalJS('state.base[0].period'),'2028-01');assert.equal(c.evalJS('state.data.company.producto'),'CX-MINI-02 | Caja pequeña');
+ assert.equal(c.evalJS('state.base[0].productionCost'),10950);
+ assert.equal(c.evalJS('r13Closes.length'),0);assert.equal(c.evalJS('r10qActive'),null);
+ assert.equal(c.evalJS('r13Plan.sha'),evalJS('r13Plan.sha'));
+ if(process.env.REYNA_R13_EXPORT==='1'){
+  fs.writeFileSync(path.join(here,'REYNA_Maestro_SEGUNDO_CASO_2028.xlsx'),saved);
+  fs.writeFileSync(path.join(here,'Caso2_Excel.xlsx'),bytes);
+ }
+});
+
+test('R13 serial T1→T4 reopens exact closed December, forbids overwriting while second case remains isolated',async()=>{
+ const first=setup(),{ids,evalJS,output}=first;
+ await r13Load(first,fixture,'05_Carga.xlsx','xlsx');
+ for(let q=1;q<=4;q++){
+  const n='CIERRE_T'+q+'.xlsx';
+  await r13Load(first,path.join(r13FixtureBase,n),n,'r10q-file');
+ }
+ assert.equal(evalJS('r10qActive.close.cut'),12);
+ assert.equal(evalJS('r13Closes.length'),4);
+ nearly(evalJS('r10qActive.close.december.cash'),46954.76);
+ ids['r13-name'].value='ENVAPACK_T4_Completo';await ids['r13-save'].onclick();
+ const name='REYNA_Maestro_ENVAPACK_T4_Completo.xlsx';
+ const buffer=Buffer.from(await output.get(name).arrayBuffer());
+ const next=setup();await next.ids['r13-input'].onchange({target:{files:[file(buffer,name)]}});
+ assert.equal(next.evalJS('JSON.stringify(r10qActive)'),evalJS('JSON.stringify(r10qActive)'));
+ assert.equal(next.evalJS('r13Closes.length'),4);
+ for(let q=1;q<=4;q++){
+  const actual=fs.readFileSync(path.join(r13FixtureBase,'CIERRE_T'+q+'.xlsx'));
+  assert.equal(next.evalJS('r13Closes['+(q-1)+'].sha'),require('node:crypto').createHash('sha256').update(actual).digest('hex'));
+ }
+ const old=next.evalJS('JSON.stringify([state.data,state.base,r10qActive])');
+ const openAlternate=setup();
+ await openAlternate.ids['r13-input'].onchange({target:{files:[file(buffer,name)]}});
+ assert.equal(openAlternate.evalJS('r10qActive.close.cutoff'),'2027-12');
+ await next.ids['r13-input'].onchange({target:{files:[file(buffer,name)]}});
+ assert.match(next.ids.notice.textContent,/pestaña nueva/);
+ assert.equal(next.evalJS('JSON.stringify([state.data,state.base,r10qActive])'),old);
+ if(process.env.REYNA_R13_EXPORT==='1')fs.writeFileSync(path.join(here,name),buffer);
+});

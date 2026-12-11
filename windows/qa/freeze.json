@@ -1,70 +1,66 @@
 {
-  "stage": "r11",
+  "stage": "r13",
   "entry": {
     "path": "dist/Presupuestos.html",
-    "sha256": "e5365ff2ba2f039adb2728b62d1bf43d85cf2067e672ca8a29e6739bb89eefff"
+    "sha256": "c1fb3cfe1c2d8cbd5318b3e79c22de4ad367d2b674da2f3e0ac102415ca00964"
   },
-  "suite": "windows/qa/r11.cjs",
+  "suite": "windows/qa/r13.cjs",
   "inputs": [
     {
-      "path": "windows/qa/r11.cjs",
-      "sha256": "75d6096deae793475ed1d2423a58146a0056ff472bf843d0cc1015064c20c9f1"
+      "path": "windows/qa/r13.cjs",
+      "sha256": "457da18af9b0c0ececdc1926c6c60abdb8d64eec926b9ee391016cc571593aca"
     },
     {
-      "path": "windows/qa/verify-r11.py",
-      "sha256": "8ba3374fb9c5ab5de66c604fea9ac63ea276497cfa118a3ab3b9cb434eea70f4"
+      "path": "windows/qa/verify-master-t4.py",
+      "sha256": "d5c93131487c91a92338db8bbd8b630872451b18e2c157da3e408288bcb76a3c"
     },
     {
       "path": "windows/qa/run-edge.cjs",
-      "sha256": "3c71690e5a37f89250399d80c7778308373c82417ef4016d3888eb60e0022c20"
+      "sha256": "5bdc81d424fc49958e2b757a81640b970eff8a77e81155429e211c553813e6e1"
+    },
+    {
+      "path": "test/verify-r13.py",
+      "sha256": "68d3e155df152ed2177720a91c570bb2171ee81d85a50764d2029ace8725fbbf"
+    },
+    {
+      "path": "test/verify-r10-abc.py",
+      "sha256": "1faad966b593213bc81f7cf8d5a4b3051af8ebaa889bd02d5651fe6bc60cfbf6"
+    },
+    {
+      "path": "test/verify-r08-export.py",
+      "sha256": "e3429279dba5483309240d6c49a9984cbe009895f263e3721cd3538e701d7876"
     },
     {
       "path": "excel/05_Carga.xlsx",
       "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T1.json",
-      "sha256": "5dc192de129ed6a0073c413327d96df0611943b77f0070d462dce8901fe1079d"
+      "path": "CIERRE_T1_R06.xlsx",
+      "sha256": "bea8190e4fd190a93d8327ad4d2645e3b93a86bb74ece1c96f67735d3eb2730f"
+    },
+    {
+      "path": "R08_ESPERADOS.json",
+      "sha256": "88e59a3a24906cfea9869bf11410cf3cce6d69ce3cc6007da1f2655c9ca830e7"
+    },
+    {
+      "path": "REYNA_Maestro_SEGUNDO_CASO_2028.xlsx",
+      "sha256": "2b179227bb7194faa3783a853c90f9d82fb5a317e433ba54d67489677b9a5521"
     },
     {
       "path": "fixtures_r10q/CIERRE_T1.xlsx",
       "sha256": "bea8190e4fd190a93d8327ad4d2645e3b93a86bb74ece1c96f67735d3eb2730f"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T2.json",
-      "sha256": "31d032ff07d1e564e2e3d440cd1395b105ca3ad0bc4a57b1f2474b2d9c5730cc"
-    },
-    {
       "path": "fixtures_r10q/CIERRE_T2.xlsx",
       "sha256": "0d262e9f1cea42db113a4a5b4553e136630dbff69b388b8b15057bf2d68fd06b"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T2_COBRO.json",
-      "sha256": "3004003adb4be98402b8795139ef2aa2d8f132422a07dba3ee4beb467defc8e6"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T3.json",
-      "sha256": "14ba08426ae2c19086187516899d5931316aab3f506c8f4124b9114dfefe6ffc"
     },
     {
       "path": "fixtures_r10q/CIERRE_T3.xlsx",
       "sha256": "eb232ff674fff830392712fad19d43f07b690bfbe6082a92e9fc731d7b4b9632"
     },
     {
-      "path": "fixtures_r10q/CIERRE_T3_CIF.json",
-      "sha256": "d5135141e4d30883ceb9b76adc05e6078ddf13aa42d970bc8ee593cad7187021"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T4.json",
-      "sha256": "ce80bf92aab3d33e3e62632f10ff87f37836945e026dd7151e2651b1bdc8be85"
-    },
-    {
       "path": "fixtures_r10q/CIERRE_T4.xlsx",
       "sha256": "447a662b15acae6ba8bd948e19aff529f9bf8b0af1b3ea33b8dcdeb7732c1696"
-    },
-    {
-      "path": "fixtures_r10q/ESPERADOS_R10Q.json",
-      "sha256": "4d9785ba49ca684db1c6b815df74bc076faa099a4c1c348f9f3a87d27ad9cc88"
     }
   ]
 }
