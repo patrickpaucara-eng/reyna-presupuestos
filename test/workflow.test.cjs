@@ -36,6 +36,7 @@ function setup(){
  const downloads=new Map(),output=new Map();let uuid=0;
  const document={getElementById:id=>ids[id],body:new El('body'),createTextNode:s=>s,createElement:tag=>{
   const el=new El(tag);el.downloadAction=a=>output.set(a.download,downloads.get(a.href));return el;}};
+ document.createElementNS=(_ns,tag)=>new El(tag);
  const ctx=vm.createContext({document,DOMParser,Blob,TextDecoder,TextEncoder,DecompressionStream,URL:{createObjectURL:b=>{const id='blob:'+ ++uuid;downloads.set(id,b);return id;},revokeObjectURL:id=>downloads.delete(id)},setTimeout:fn=>fn(),window:{print(){}}});
  vm.runInContext(script,ctx);
  return {ids,output,evalJS:s=>vm.runInContext(s,ctx)};
@@ -142,7 +143,7 @@ test('embedded demo is the workbook; annual/quarter/DuPont/risk do not mutate th
 test('native XLSX exports can be read with openpyxl and preserve numeric evidence',async()=>{
  const x=setup(),{ids,output}=x;
  ids.demo.onclick();
- ids['export08'].onclick();assert.equal(output.size,0);
+ ids['export08'].onclick();assert.ok(output.has('08_Proyecciones_REYNA.xlsx'));
  ids['year-units'].value='3';ids['year-price'].value='2';ids['year-mp'].value='5';ids.forecast.onsubmit({preventDefault(){}});
  ids['abc-demo'].onclick();ids.abc.onsubmit({preventDefault(){}});
  ids.material.value='10';ids.price.value='-5';ids.scenario.onsubmit({preventDefault(){}});
@@ -153,7 +154,7 @@ test('native XLSX exports can be read with openpyxl and preserve numeric evidenc
  for(const [id,filename,sheets,cell,value] of [
   ['export06','06_Resultados_REYNA.xlsx',['Ficha','Base','Escenario','CosteoLotes'],['CosteoLotes','B5'],9550],
   ['export07','07_Analitica_REYNA.xlsx',['Ficha','DuPont','Politicas','Historico','Riesgo','Energia'],['Riesgo','B10'],314159265],
-  ['export08','08_Proyecciones_REYNA.xlsx',['Ficha','Proyeccion','Revision'],['Proyeccion','A2'],2028]
+  ['export08','08_Proyecciones_REYNA.xlsx',['Ficha','Alternativas','Proyeccion','Revision'],['Proyeccion','A2'],2028]
  ]){
   ids[id].onclick();
   const b=output.get(filename);assert.ok(b,filename);
@@ -204,4 +205,23 @@ test('two-lot driver costing reconciles every cost pool and persists without cha
  await copy.ids.reopen.onchange({target:{files:[file(saved,'respaldo.json')]}});
  assert.equal(copy.evalJS('JSON.stringify(state.lotAllocation)'),evalJS('JSON.stringify(state.lotAllocation)'));
  assert.equal(copy.evalJS('JSON.stringify(state.base)'),baseline);
+});
+test('three fixed alternatives order financial results and all graphics reconcile without changing approved base',()=>{
+ const x=setup(),{ids,evalJS}=x;
+ ids.demo.onclick();
+ const original=evalJS('JSON.stringify(state.base)');
+ const [down,base,up]=evalJS('presetComparison(state.data)');
+ assert.deepEqual([down.name,base.name,up.name],['Pesimista','Base','Optimista']);
+ assert.ok(down.profit<base.profit&&base.profit<up.profit);
+ assert.ok(down.cash<base.cash&&base.cash<up.cash);
+ nearly(base.profit,evalJS('aggregate(state.base).profit'));
+ const d=evalJS('budgetGraphics(state.data,state.base)');
+ assert.equal(d.cost.length,12);assert.equal(d.margin.length,12);assert.equal(d.variance.length,12);
+ assert.equal(d.variance[0].prev,'2026-01');assert.equal(d.variance[0].period,'2027-01');
+ nearly(d.variance[0].value,d.variance[0].plan-d.variance[0].historical);
+ assert.equal(d.grouped.length,4);nearly(d.diff,0);
+ assert.equal(ids.graphics.children.length,4);
+ ids.material.value='20';ids.price.value='-10';ids.scenario.onsubmit({preventDefault(){}});
+ assert.equal(evalJS('JSON.stringify(state.base)'),original);
+ nearly(base.profit,evalJS('presetComparison(state.data)[1].profit'));
 });

@@ -4,13 +4,14 @@
 <title>REYNA | Presupuestos</title><style>:root{font-family:system-ui,sans-serif;color:#172932;background:#f3f7f7;--teal:#06635b;--dark:#0b2a34;--line:#c5d7d7}
 *{box-sizing:border-box}body{margin:0}.top{background:var(--dark);color:white;display:flex;justify-content:space-between;align-items:center;padding:22px max(5%,calc((100% - 1120px)/2));gap:18px}.brand{font-size:1.5rem;font-weight:800;letter-spacing:.08em}.brand span{font-size:1.25rem}.label{font-size:.67rem;letter-spacing:.12em;color:#badee1;margin-top:2px}.badge{font-size:.78rem;color:#c9f0e5;border:1px solid #508b86;border-radius:999px;padding:7px 11px;white-space:nowrap}main{margin:0 auto;padding:24px 18px;max-width:1156px;min-height:72vh}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:25px}button,select,input{font:inherit}button,select{border:1px solid var(--teal);border-radius:9px;background:white;color:var(--teal);padding:9px 13px}button{cursor:pointer;font-weight:700}button:hover:not(:disabled){filter:brightness(.92)}button:disabled{color:#465358;border-color:#93a5a6;background:#e5ebeb;cursor:default}.primary,[aria-current=step]{color:white;background:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:#c78420 solid 3px;outline-offset:3px}h1{font-size:clamp(1.9rem,5vw,3rem);margin:.2em 0}h2{font-size:1.16rem;margin:0 0 .5em}.eyebrow{color:var(--teal);margin:0;font-size:.78rem;font-weight:800;letter-spacing:.13em}p{line-height:1.55}.grid,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px;margin:22px 0}.card,.metric,details,.notice{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.metric b{display:block;font-size:1.4rem;margin-top:3px}.metric span{font-size:.83rem;color:#3e555a}.card p{margin:.5rem 0 1rem}.card label{display:block;font-weight:650;margin:.6em 0 .25em}.card input[type=file]{max-width:100%;color:#172932}.card input[type=number]{padding:6px 9px;border:1px solid var(--line);border-radius:6px;width:100%;margin:0 0 10px}.card details{margin-top:16px;padding:9px;overflow-wrap:anywhere}.toolbar,.buttons{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.tablebox{overflow-x:auto;margin:10px 0 22px;border:1px solid var(--line);border-radius:10px;background:#fff}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}th,td{padding:9px 12px;border-bottom:1px solid var(--line)}thead{background:#e2efed}th:first-child,td:first-child{text-align:left}tr:last-child td,tr:last-child th{border-bottom:none}.detailbox{margin-top:18px}.notice{border-left:5px solid var(--teal);margin-bottom:18px}.notice[data-error=true]{border-left-color:#a12827;color:#741615}.warn{color:#9b2322}.ok{color:var(--teal)}details summary{cursor:pointer;font-weight:700}footer{padding:14px 18px;text-align:center;background:#e2eded;color:#30484c;font-size:.85rem}[hidden]{display:none!important}@media print{.top{background:#fff;color:#000;padding:0}.label{color:#222}.badge,nav,button,input,select,label,footer,.notice,#screen3>.grid{display:none!important}main{padding:0}body{background:white}.tablebox{overflow:visible}table{font-size:10px;white-space:normal}.metric,.tablebox{break-inside:avoid}}
 #screen3>details{margin:14px 0}.compact{max-width:510px}.compact input[type=number]{display:block}details[open]{padding-bottom:8px}.evidence{font-size:.9rem;color:#354e55}.positive{color:#0b6258}.negative{color:#9b2322}.chart svg{width:100%;height:auto;max-height:175px;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}.chart figcaption{font-size:.83rem;color:#3e555a}
+#graphics-panel{margin:16px 0}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(365px,100%),1fr));gap:12px}.charts .chart{margin:0;padding:12px;border:1px solid var(--line);border-radius:10px}.chart h3{font-size:1rem;margin:0 0 8px}.charts .chart svg{max-height:360px}.chart figcaption{margin:8px 0}.chart details{padding:9px}.chart .tablebox{margin-bottom:0}@media(max-width:520px){.charts .chart{padding:7px}}
 </style></head>
 <body><header class="top"><div><div class="brand">R <span>REYNA</span></div><div class="label">PRESUPUESTO MAESTRO • PILOTO ACADÉMICO</div></div><span class="badge">Sin conexión</span></header>
 <main><nav aria-label="Flujo principal"><button id="go1" aria-current="step">1 · Cargar Excel</button><button id="go2" disabled>2 · Ver presupuesto</button><button id="go3" disabled>3 · Simular y exportar</button></nav>
 <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
 <section id="screen1"><p class="eyebrow">PASO 1 / 3</p><h1>Empieza con tu información</h1><p>Carga una plantilla Excel o prueba con una empresa de cartón completamente ficticia. Tus archivos no salen de este equipo.</p>
 <div class="grid"><article class="card"><h2>Cargar Excel</h2><p>Usa un archivo .xlsx con las hojas Empresa, Plan, Histórico (pestaña Historico), Apertura y Políticas (pestaña Politicas).</p><label for="xlsx">Seleccionar archivo .xlsx</label><input id="xlsx" type="file" accept=".xlsx"><details><summary>Ver campos requeridos</summary><div id="schema"></div></details></article><article class="card"><h2>Probar con un ejemplo</h2><p>ENVAPACK DEMO fabrica cajas de cartón. El ejemplo incluye ventas, dos actividades de producción y un saldo de apertura.</p><button id="demo" class="primary">Cargar caso de demostración</button></article><article class="card"><h2>Reabrir un trabajo</h2><p>Continúa a partir de un respaldo guardado en el equipo.</p><label for="reopen">Seleccionar respaldo .json</label><input id="reopen" type="file" accept=".json"></article></div></section>
-<section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" class="primary">Simular un cambio</button></div><div id="monthly"></div><div id="detail"></div>
+<section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" class="primary">Simular un cambio</button></div><div id="monthly"></div><details id="graphics-panel"><summary>Cuatro gráficos del presupuesto base</summary><div id="graphics" class="charts"></div></details><div id="detail"></div>
 <details id="abc-panel"><summary>Ejercicio de asignación por actividades: dos lotes del mismo producto</summary>
 <p>Divide la producción del mes seleccionado en dos lotes del mismo SKU. Asigna corte y armado según los minutos de cada lote; los totales deben cuadrar con el costo de producción. Es un ejercicio separado, no modifica el inventario ni el presupuesto.</p>
 <form id="abc" class="card compact" novalidate>
@@ -22,7 +23,7 @@
 <div class="buttons"><button id="abc-demo" type="button">Usar minutos sintéticos</button><button class="primary" type="submit">Asignar por minutos</button></div></form>
 <div id="abc-output"></div></details><details><summary>Supuestos y alcance del presupuesto</summary><div id="assumptions"></div></details></section>
 <section id="screen3" hidden><p class="eyebrow">PASO 3 / 3</p><h1>Compara antes de decidir</h1><p>El escenario no cambia el plan base. Los porcentajes se aplican a todos los meses.</p>
-<div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><div id="comparison"></div>
+<div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><div id="comparison"></div><div id="preset-comparison"></div>
 <details id="analytics-panel"><summary>Analítica: rentabilidad, históricos y riesgo</summary><div id="analysis"></div><div id="history"></div></details>
 <details><summary>Proyección anual: tres años</summary><p>Parte de un presupuesto de enero a diciembre. Los supuestos son editables y no se deducen del histórico. Si los dejas en cero, se repite el patrón anual del plan.</p>
 <form id="forecast" class="card compact" novalidate><label for="year-units">Variación anual de unidades e inventario objetivo (%)</label><input id="year-units" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-price">Variación anual del precio (%)</label><input id="year-price" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-mp">Variación anual de materia prima unitaria (%)</label><input id="year-mp" type="number" min="-30" max="50" step="0.1" value="0" required><button class="primary" type="submit">Proyectar tres años</button></form><div id="forecast-output"></div></details>
@@ -249,6 +250,30 @@ function twoLotAllocation(r,input){
  return {period:r.period,lots,cutRate,armRate,depRate,sum,diff};
 }
 
+const PRESET_SCENARIOS=[
+ {name:'Pesimista',material:10,price:-5},
+ {name:'Base',material:0,price:0},
+ {name:'Optimista',material:-5,price:5}
+];
+function presetComparison(data){
+ return PRESET_SCENARIOS.map(({name,material,price})=>({name,material,price,...aggregate(budget(data,{material,price}))}));
+}
+function budgetGraphics(data,rows){
+ const prev=new Map(data.history.map(h=>[h.periodo,h]));
+ const variance=rows.flatMap(r=>{
+  const key=String(Number(r.period.slice(0,4))-1).padStart(4,'0')+r.period.slice(4),h=prev.get(key);
+  if(!h||!r.made||!h.unidades_producidas)return [];
+  const historical=h.costo_real_s/h.unidades_producidas;
+  return [{period:r.period,prev:key,plan:r.unitNew,historical,value:r.unitNew-historical}];
+ });
+ const all=[['Materia prima','mp'],['Mano de obra','labor'],['CIF de corte','cutting'],['CIF de armado','assembly'],['Depreciación fabril','dep']]
+  .map(([name,key])=>[name,rows.reduce((a,r)=>a+r[key],0)]).sort((a,b)=>b[1]-a[1]);
+ const total=rows.reduce((a,r)=>a+r.productionCost,0);
+ const grouped=[...all.slice(0,3),['Otros costos de fabricación',all.slice(3).reduce((a,r)=>a+r[1],0)]];
+ const diff=total-grouped.reduce((a,r)=>a+r[1],0);
+ return {cost:rows.map(r=>({label:r.period,value:r.productionCost})),margin:rows.filter(r=>r.margin!==null).map(r=>({label:r.period,value:r.margin})),variance,grouped,total,diff};
+}
+
 // Bounded OOXML subset. Read worksheets/strings only; reject formulas and ignore external/macro relationships.
 const MAX_FILE=8*1024*1024,MAX_PART=2*1024*1024,MAX_ALL=14*1024*1024;
 const NS_MAIN='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -460,7 +485,7 @@ function renderBase(){
  $('period').replaceChildren(...state.base.map(r=>make('option',r.period)));
  $('period').selectedIndex=state.month;
  $('monthly').replaceChildren(printable('Presupuesto por mes',['Mes','Producción (u)','Ventas','Costo de ventas','Utilidad neta','Caja final','Descuadre'],summaryRows(state.base)));
- renderDetails();
+ renderDetails();renderGraphics();
 }
 function renderDetails(){
  const r=state.base[state.month];
@@ -487,6 +512,7 @@ function renderComparison(){
  const summary=make('p','Materia prima: '+pct(x.material/100)+' · Precio de venta: '+pct(x.price/100)+' · Meses con alertas: '+int(s.risky)+' de '+int(s.months));
  const rows=[['Ventas',money(b.sales),money(s.sales),money(s.sales-b.sales)],['Utilidad neta',money(b.profit),money(s.profit),money(s.profit-b.profit)],['Margen neto',pct(b.margin),pct(s.margin),b.margin===null||s.margin===null?'No aplica':moneyFmt.format((s.margin-b.margin)*100)+' p.p.'],['Caja al cierre',money(b.cash),money(s.cash),money(s.cash-b.cash)]];
  $('comparison').replaceChildren(summary,printable('Base frente al escenario',['Indicador','Base','Escenario','Diferencia'],rows));
+ $('preset-comparison').replaceChildren(printable('Tres alternativas para decidir',['Caso','Cambio MP','Cambio precio','Ventas','Utilidad neta','Margen neto','Caja final'],presetComparison(state.data).map(r=>[r.name,pct(r.material/100),pct(r.price/100),money(r.sales),money(r.profit),pct(r.margin),money(r.cash)])),make('p','Los porcentajes son supuestos fijos del ejercicio, no estimaciones. Comparan los mismos meses y unidades. Usa el escenario personalizado para aplicar otros cambios.','evidence'));
  $('comparison').append(printable('Variación por mes',['Mes','Δ Ventas','Δ Utilidad','Δ Caja final','Alertas del escenario'],state.scenario.map((r,i)=>[r.period,money(r.sales-state.base[i].sales),money(r.profit-state.base[i].profit),money(r.cash-state.base[i].cash),r.risks.join(' ')||'Sin alertas'])));
  const h=state.data.history;
  renderAnalytics();
@@ -683,8 +709,10 @@ $('export07').onclick=()=>{
 };
 $('export08').onclick=()=>{
  const q=state.revision,a=state.annual;
- if(!a&&!q){status('Calcula una proyección anual o una revisión trimestral antes de exportar.',true);return;}
- const meta=bookMetadata('Proyección anual y actualización de cierre');const sheets=[['Ficha',meta]];
+ const meta=bookMetadata('Alternativas, proyección anual y actualización de cierre');
+ const alternatives=[['Caso','Cambio MP (fracción)','Cambio precio (fracción)','Ventas S/','Utilidad neta S/','Margen neto','Caja final S/'],
+ ...presetComparison(state.data).map(r=>[r.name,r.material/100,r.price/100,r.sales,r.profit,r.margin,r.cash])];
+ const sheets=[['Ficha',meta],['Alternativas',alternatives]];
  if(a){
   meta.push(['Variación anual unidades',a.rates.units/100],['Variación anual precio',a.rates.price/100],['Variación anual materia prima',a.rates.material/100],['Modelo anual','Repite los demás supuestos del plan base y arrastra saldos; no es un pronóstico estadístico.']);
   sheets.push(['Proyeccion',[['Año','Ventas S/','Utilidad neta S/','Caja final S/','Activos S/','Patrimonio S/','Diferencia S/'],...a.rows.map(r=>[r.year,r.sales,r.profit,r.cash,r.assets,r.equity,r.diff])]]);
@@ -731,4 +759,48 @@ $('abc').onsubmit=e=>{
   renderLots(false);status('Costos asignados y reconciliados con la producción del mes. El plan no cambió.');
  }catch(e){status(e.message,true);}
 };
+
+let chartId=0;
+function bars(title,caption,values,format){
+ const figure=make('figure',undefined,'chart');
+ figure.append(make('h3',title));
+ if(!values.length){figure.append(make('p',caption));return figure;}
+ const n=values.length, height=n*23+12;
+ const low=Math.min(0,...values.map(r=>r.value)),high=Math.max(0,...values.map(r=>r.value));
+ const pos=v=>157+(v-low)*230/(high-low||1),zero=pos(0),ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 510 '+height);svg.setAttribute('role','img');
+ const id='chart-title-'+(++chartId);svg.setAttribute('aria-labelledby',id);
+ function add(tag,attrs,content,parent=svg){
+  const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+  if(content!==undefined)e.textContent=content;
+  parent.append(e);return e;
+ }
+ add('title',{id},title+'. Los valores están disponibles en la tabla debajo.');
+ add('line',{x1:zero,y1:5,x2:zero,y2:height-3,stroke:'#91a1a2'});
+ values.forEach((r,i)=>{
+  const x=pos(r.value),y=i*23+8;
+  add('text',{x:5,y:y+11,fill:'#172932','font-size':11},r.label);
+  add('rect',{x:Math.min(x,zero),y,width:Math.max(1,Math.abs(x-zero)),height:14,rx:2,fill:r.value<0?'#a63b37':'#087b6d'});
+  add('text',{x:397,y:y+11,fill:'#172932','font-size':11},format(r.value));
+ });
+ figure.append(svg,make('figcaption',caption));
+ return figure;
+}
+function chartValues(figure,heading,headers,rows){
+ if(!rows.length)return figure;
+ const d=make('details');d.append(make('summary','Ver valores del gráfico'),printable(heading,headers,rows));figure.append(d);return figure;
+}
+function renderGraphics(){
+ const d=budgetGraphics(state.data,state.base);
+ const lookup=d.variance.map(v=>({label:v.period,value:v.value}));
+ const cost=chartValues(bars('1. Costo total de producción','Materia prima + mano de obra + CIF (incluida depreciación).',d.cost,money),
+ 'Costo por mes',['Mes','Costo total'],d.cost.map(r=>[r.label,money(r.value)]));
+ const margin=chartValues(bars('2. Margen neto','Utilidad neta como porcentaje de ventas. Si no hay ventas, no se calcula el margen.',d.margin,pct),
+ 'Margen por mes',['Mes','Margen'],d.margin.map(r=>[r.label,pct(r.value)]));
+ const variance=chartValues(bars('3. Variación aproximada de costo unitario','Costo producido por unidad: presupuesto menos histórico del mismo mes del año previo. Solo se muestran meses comparables con producción positiva. Diferencias de mezcla/condiciones no se ajustan.',lookup,money),
+ 'Comparación histórica aproximada',['Mes plan','Mes histórico','Costo unitario plan','Costo unitario histórico','Diferencia'],d.variance.map(r=>[r.period,r.prev,money(r.plan),money(r.historical),money(r.value)]));
+ const drivers=chartValues(bars('4. Tres mayores partidas de fabricación','Ordenadas por importe del horizonte. Las demás partidas se muestran en Otros. Total '+money(d.total)+'; diferencia de conciliación '+money(d.diff)+'.',d.grouped.map(([label,value])=>({label,value})),money),
+ 'Partidas que explican el total',['Partida','Importe'],[...d.grouped.map(([label,value])=>[label,money(value)]),['Total producción',money(d.total)],['Diferencia',money(d.diff)]]);
+ $('graphics').replaceChildren(cost,margin,variance,drivers);
+}
 </script></body></html>

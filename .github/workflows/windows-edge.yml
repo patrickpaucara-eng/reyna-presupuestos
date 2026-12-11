@@ -31,6 +31,7 @@ jobs:
         shell: pwsh
         env:
           REYNA_XLSX: excel/05_Carga.xlsx
+          PYTHONUTF8: "1"
         run: |
           New-Item -ItemType Directory -Force pilot-qa-output | Out-Null
           node -e "if (typeof WebSocket !== 'function') process.exit(1)"

@@ -1,19 +1,20 @@
-✔ exact offline build: real compressed XLSX, 12 monthly balances, scenario, CSV, save/reopen (219.545188ms)
-✔ wrong file / corrupt ZIP and different backup are rejected without overwriting working state (10.660837ms)
-✔ input and scenario controls reject incoherent balances, duplicates, invalid percentages and negative production (4.567077ms)
-✔ embedded demo is the workbook; annual/quarter/DuPont/risk do not mutate the baseline (195.852384ms)
-✔ native XLSX exports can be read with openpyxl and preserve numeric evidence (393.315497ms)
-✔ energy OLS identifies known slope, rejects no x variation and predicts exact planned volumes (30.129265ms)
-✔ two-lot driver costing reconciles every cost pool and persists without changing the plan (19.488599ms)
-ℹ tests 7
+✔ exact offline build: real compressed XLSX, 12 monthly balances, scenario, CSV, save/reopen (192.125289ms)
+✔ wrong file / corrupt ZIP and different backup are rejected without overwriting working state (12.863886ms)
+✔ input and scenario controls reject incoherent balances, duplicates, invalid percentages and negative production (4.235683ms)
+✔ embedded demo is the workbook; annual/quarter/DuPont/risk do not mutate the baseline (180.787974ms)
+✔ native XLSX exports can be read with openpyxl and preserve numeric evidence (372.415072ms)
+✔ energy OLS identifies known slope, rejects no x variation and predicts exact planned volumes (30.286233ms)
+✔ two-lot driver costing reconciles every cost pool and persists without changing the plan (22.223246ms)
+✔ three fixed alternatives order financial results and all graphics reconcile without changing approved base (15.313638ms)
+ℹ tests 8
 ℹ suites 0
-ℹ pass 7
+ℹ pass 8
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 933.858698
-81d3f426e6f3ee2c9e096f73bbc4bb2ce7f0d4e74e68d055a3a75e9f9491a49e  dist/Presupuestos.html
+ℹ duration_ms 888.228029
+c76585ef1c501b72872a2ee580d5a6a313cc0f2b07ea097f72ebaf515aa158c5  dist/Presupuestos.html
 2a8c94dce34de4adadd7ec8a15940c06be139314e8997926285e235782cd328f  examples/06_Resultados.xlsx
 eb8524374bc98ac73eedd11e6eca993351f9db289e218f889d51b93c1d518b5d  examples/07_Analitica.xlsx
-02e8c3b8e5b91472eeb38c1985c6c0fabde9577b134d1311f1c67100129c2a17  examples/08_Proyecciones_Alternativas.xlsx
+bd2a6730a3f445006144250d79a278cda0f783b4fd7f6e15b956976901c7a449  examples/08_Proyecciones_Alternativas.xlsx

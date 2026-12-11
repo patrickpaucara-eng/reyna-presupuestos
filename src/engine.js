@@ -218,3 +218,27 @@ function twoLotAllocation(r,input){
  if(Math.abs(diff)>.01)fail('El reparto de los lotes no concilia con el costo mensual.');
  return {period:r.period,lots,cutRate,armRate,depRate,sum,diff};
 }
+
+const PRESET_SCENARIOS=[
+ {name:'Pesimista',material:10,price:-5},
+ {name:'Base',material:0,price:0},
+ {name:'Optimista',material:-5,price:5}
+];
+function presetComparison(data){
+ return PRESET_SCENARIOS.map(({name,material,price})=>({name,material,price,...aggregate(budget(data,{material,price}))}));
+}
+function budgetGraphics(data,rows){
+ const prev=new Map(data.history.map(h=>[h.periodo,h]));
+ const variance=rows.flatMap(r=>{
+  const key=String(Number(r.period.slice(0,4))-1).padStart(4,'0')+r.period.slice(4),h=prev.get(key);
+  if(!h||!r.made||!h.unidades_producidas)return [];
+  const historical=h.costo_real_s/h.unidades_producidas;
+  return [{period:r.period,prev:key,plan:r.unitNew,historical,value:r.unitNew-historical}];
+ });
+ const all=[['Materia prima','mp'],['Mano de obra','labor'],['CIF de corte','cutting'],['CIF de armado','assembly'],['Depreciación fabril','dep']]
+  .map(([name,key])=>[name,rows.reduce((a,r)=>a+r[key],0)]).sort((a,b)=>b[1]-a[1]);
+ const total=rows.reduce((a,r)=>a+r.productionCost,0);
+ const grouped=[...all.slice(0,3),['Otros costos de fabricación',all.slice(3).reduce((a,r)=>a+r[1],0)]];
+ const diff=total-grouped.reduce((a,r)=>a+r[1],0);
+ return {cost:rows.map(r=>({label:r.period,value:r.productionCost})),margin:rows.filter(r=>r.margin!==null).map(r=>({label:r.period,value:r.margin})),variance,grouped,total,diff};
+}

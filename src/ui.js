@@ -41,7 +41,7 @@ function renderBase(){
  $('period').replaceChildren(...state.base.map(r=>make('option',r.period)));
  $('period').selectedIndex=state.month;
  $('monthly').replaceChildren(printable('Presupuesto por mes',['Mes','Producción (u)','Ventas','Costo de ventas','Utilidad neta','Caja final','Descuadre'],summaryRows(state.base)));
- renderDetails();
+ renderDetails();renderGraphics();
 }
 function renderDetails(){
  const r=state.base[state.month];
@@ -68,6 +68,7 @@ function renderComparison(){
  const summary=make('p','Materia prima: '+pct(x.material/100)+' · Precio de venta: '+pct(x.price/100)+' · Meses con alertas: '+int(s.risky)+' de '+int(s.months));
  const rows=[['Ventas',money(b.sales),money(s.sales),money(s.sales-b.sales)],['Utilidad neta',money(b.profit),money(s.profit),money(s.profit-b.profit)],['Margen neto',pct(b.margin),pct(s.margin),b.margin===null||s.margin===null?'No aplica':moneyFmt.format((s.margin-b.margin)*100)+' p.p.'],['Caja al cierre',money(b.cash),money(s.cash),money(s.cash-b.cash)]];
  $('comparison').replaceChildren(summary,printable('Base frente al escenario',['Indicador','Base','Escenario','Diferencia'],rows));
+ $('preset-comparison').replaceChildren(printable('Tres alternativas para decidir',['Caso','Cambio MP','Cambio precio','Ventas','Utilidad neta','Margen neto','Caja final'],presetComparison(state.data).map(r=>[r.name,pct(r.material/100),pct(r.price/100),money(r.sales),money(r.profit),pct(r.margin),money(r.cash)])),make('p','Los porcentajes son supuestos fijos del ejercicio, no estimaciones. Comparan los mismos meses y unidades. Usa el escenario personalizado para aplicar otros cambios.','evidence'));
  $('comparison').append(printable('Variación por mes',['Mes','Δ Ventas','Δ Utilidad','Δ Caja final','Alertas del escenario'],state.scenario.map((r,i)=>[r.period,money(r.sales-state.base[i].sales),money(r.profit-state.base[i].profit),money(r.cash-state.base[i].cash),r.risks.join(' ')||'Sin alertas'])));
  const h=state.data.history;
  renderAnalytics();
@@ -264,8 +265,10 @@ $('export07').onclick=()=>{
 };
 $('export08').onclick=()=>{
  const q=state.revision,a=state.annual;
- if(!a&&!q){status('Calcula una proyección anual o una revisión trimestral antes de exportar.',true);return;}
- const meta=bookMetadata('Proyección anual y actualización de cierre');const sheets=[['Ficha',meta]];
+ const meta=bookMetadata('Alternativas, proyección anual y actualización de cierre');
+ const alternatives=[['Caso','Cambio MP (fracción)','Cambio precio (fracción)','Ventas S/','Utilidad neta S/','Margen neto','Caja final S/'],
+ ...presetComparison(state.data).map(r=>[r.name,r.material/100,r.price/100,r.sales,r.profit,r.margin,r.cash])];
+ const sheets=[['Ficha',meta],['Alternativas',alternatives]];
  if(a){
   meta.push(['Variación anual unidades',a.rates.units/100],['Variación anual precio',a.rates.price/100],['Variación anual materia prima',a.rates.material/100],['Modelo anual','Repite los demás supuestos del plan base y arrastra saldos; no es un pronóstico estadístico.']);
   sheets.push(['Proyeccion',[['Año','Ventas S/','Utilidad neta S/','Caja final S/','Activos S/','Patrimonio S/','Diferencia S/'],...a.rows.map(r=>[r.year,r.sales,r.profit,r.cash,r.assets,r.equity,r.diff])]]);
@@ -312,3 +315,47 @@ $('abc').onsubmit=e=>{
   renderLots(false);status('Costos asignados y reconciliados con la producción del mes. El plan no cambió.');
  }catch(e){status(e.message,true);}
 };
+
+let chartId=0;
+function bars(title,caption,values,format){
+ const figure=make('figure',undefined,'chart');
+ figure.append(make('h3',title));
+ if(!values.length){figure.append(make('p',caption));return figure;}
+ const n=values.length, height=n*23+12;
+ const low=Math.min(0,...values.map(r=>r.value)),high=Math.max(0,...values.map(r=>r.value));
+ const pos=v=>157+(v-low)*230/(high-low||1),zero=pos(0),ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 510 '+height);svg.setAttribute('role','img');
+ const id='chart-title-'+(++chartId);svg.setAttribute('aria-labelledby',id);
+ function add(tag,attrs,content,parent=svg){
+  const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+  if(content!==undefined)e.textContent=content;
+  parent.append(e);return e;
+ }
+ add('title',{id},title+'. Los valores están disponibles en la tabla debajo.');
+ add('line',{x1:zero,y1:5,x2:zero,y2:height-3,stroke:'#91a1a2'});
+ values.forEach((r,i)=>{
+  const x=pos(r.value),y=i*23+8;
+  add('text',{x:5,y:y+11,fill:'#172932','font-size':11},r.label);
+  add('rect',{x:Math.min(x,zero),y,width:Math.max(1,Math.abs(x-zero)),height:14,rx:2,fill:r.value<0?'#a63b37':'#087b6d'});
+  add('text',{x:397,y:y+11,fill:'#172932','font-size':11},format(r.value));
+ });
+ figure.append(svg,make('figcaption',caption));
+ return figure;
+}
+function chartValues(figure,heading,headers,rows){
+ if(!rows.length)return figure;
+ const d=make('details');d.append(make('summary','Ver valores del gráfico'),printable(heading,headers,rows));figure.append(d);return figure;
+}
+function renderGraphics(){
+ const d=budgetGraphics(state.data,state.base);
+ const lookup=d.variance.map(v=>({label:v.period,value:v.value}));
+ const cost=chartValues(bars('1. Costo total de producción','Materia prima + mano de obra + CIF (incluida depreciación).',d.cost,money),
+ 'Costo por mes',['Mes','Costo total'],d.cost.map(r=>[r.label,money(r.value)]));
+ const margin=chartValues(bars('2. Margen neto','Utilidad neta como porcentaje de ventas. Si no hay ventas, no se calcula el margen.',d.margin,pct),
+ 'Margen por mes',['Mes','Margen'],d.margin.map(r=>[r.label,pct(r.value)]));
+ const variance=chartValues(bars('3. Variación aproximada de costo unitario','Costo producido por unidad: presupuesto menos histórico del mismo mes del año previo. Solo se muestran meses comparables con producción positiva. Diferencias de mezcla/condiciones no se ajustan.',lookup,money),
+ 'Comparación histórica aproximada',['Mes plan','Mes histórico','Costo unitario plan','Costo unitario histórico','Diferencia'],d.variance.map(r=>[r.period,r.prev,money(r.plan),money(r.historical),money(r.value)]));
+ const drivers=chartValues(bars('4. Tres mayores partidas de fabricación','Ordenadas por importe del horizonte. Las demás partidas se muestran en Otros. Total '+money(d.total)+'; diferencia de conciliación '+money(d.diff)+'.',d.grouped.map(([label,value])=>({label,value})),money),
+ 'Partidas que explican el total',['Partida','Importe'],[...d.grouped.map(([label,value])=>[label,money(value)]),['Total producción',money(d.total)],['Diferencia',money(d.diff)]]);
+ $('graphics').replaceChildren(cost,margin,variance,drivers);
+}
