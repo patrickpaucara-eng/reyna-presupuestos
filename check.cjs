@@ -93,6 +93,12 @@ async function main(){
   await poll(()=>client.evaluate('Boolean(oriaResult?.model)'), 'O01 decision screen');
   const o01=JSON.parse(await client.evaluate('JSON.stringify([oriaResult.model.n,oriaResult.model.annual.length,oriaResult.model.options.length])'));
   assert.deepEqual(o01,[9,3,4]);report.o01=o01;
+  await poll(()=>client.evaluate('o03View?.result?.months?.length===12'), 'O03 twelve months');
+  report.o03=await client.evaluate('o03View.result.months.length');
+  await client.evaluate("document.querySelector('#o04-run').click();true");
+  await poll(()=>client.evaluate('o04?.r?.choices?.length===4'), 'O04 decision options');
+  const o04=JSON.parse(await client.evaluate('JSON.stringify({recommended:o04.r.recommended,slips:o04.r.choices.at(-1).slips,yearGaps:o04.r.annual.map(x=>x.gap)})'));
+  assert.deepEqual(o04,{recommended:'cobros',slips:11,yearGaps:[0,0,0]});report.o04=o04;
   assert.equal(client.errors.length,0);assert.equal(client.network.length,0);
   report.commit=process.env.GITHUB_SHA;report.browser='Microsoft Edge headless Windows';
   await fs.writeFile('OBSERVADO.json',JSON.stringify(report,null,2));console.log(report);
