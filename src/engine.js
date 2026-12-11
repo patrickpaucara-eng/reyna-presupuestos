@@ -305,3 +305,20 @@ function actualQuarter(base,rows,q){
  numeric(sales,'Ventas realizadas acumuladas');numeric(cogs,'Costo de ventas realizado acumulado');
  return {q,start:base[0].period,end,quarterStart:base[limit-3].period,available:monthly.length,used:limit,sales,cogs};
 }
+
+const MAX_PROFILES=24;
+function freezeCopy(value){
+ const clean=JSON.parse(JSON.stringify(value));
+ function deep(v){if(v&&typeof v==='object'){Object.values(v).forEach(deep);Object.freeze(v);}return v;}
+ return deep(clean);
+}
+function budgetIdentity(data){
+ if(data.plan.length!==12||!data.plan[0].periodo.endsWith('-01'))fail('Para guardar una versión anual, carga un presupuesto de enero a diciembre.');
+ const year=data.plan[0].periodo.slice(0,4),{nombre,producto}=data.company;
+ const key=JSON.stringify([nombre,producto].map(x=>x.trim().normalize('NFC').toLocaleLowerCase('es')),null,0)+':PEN:'+year;
+ return {year,nombre,producto,key};
+}
+function budgetMetrics(rows){
+ const summary=aggregate(rows);
+ return {sales:summary.sales,profit:summary.profit,cash:summary.cash,maxBalanceGap:Math.max(...rows.map(r=>Math.abs(r.diff))),balanceGap:rows.at(-1).diff};
+}

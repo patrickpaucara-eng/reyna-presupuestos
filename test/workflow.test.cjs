@@ -437,3 +437,115 @@ test('R04 cancellation guard and genuine R03 schema-2 compatibility preserve man
  assert.equal(ids['actual-xlsx-detail'].hidden,true);
  assert.equal(evalJS('JSON.stringify([state.base,state.revision,state.revisions])'),old);
 });
+
+function snap(x,name){
+ x.ids['profile-name'].value=name;x.ids['profile-save'].onclick();
+}
+function compareProfiles(x,a,b){
+ x.ids['profile-a'].value=a;x.ids['profile-b'].value=b;x.ids['profile-compare'].onclick();
+}
+function reopenContent(x,body){
+ return x.ids.reopen.onchange({target:{files:[file(body,'prueba.json')]}});
+}
+test('R05 complete versions freeze distinct 12-month plans, open copies and recover the portable portfolio',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ const prior=fs.readFileSync(path.join(__dirname,'fixtures','R04_RESPALDO_T1_T2.json'));
+ assert.equal(require('node:crypto').createHash('sha256').update(prior).digest('hex'),'f9bdd5deaffd0d69796471ae73ebae08f528011e21f573e2defefa72643f8bab');
+ await reopenContent(x,prior);
+ assert.match(ids.notice.textContent,/correctamente/);assert.equal(evalJS('state.revisions.length'),2);
+ assert.equal(evalJS('state.profiles.length'),0);
+ ids.material.value='10';ids.price.value='-5';ids.scenario.onsubmit({preventDefault(){}});
+ ids['year-units'].value='3';ids['year-price'].value='2';ids['year-mp'].value='5';ids.forecast.onsubmit({preventDefault(){}});
+ ids['abc-demo'].onclick();ids.abc.onsubmit({preventDefault(){}});
+ snap(x,'Enero a diciembre original');
+ assert.equal(evalJS('state.profiles[0].id'),'V001');
+ assert.equal(evalJS('state.profiles[0].payload.tables.Plan.length'),13);
+ assert.ok(evalJS('Object.isFrozen(state.profiles[0].payload.tables.Plan[1])'));
+ const first=evalJS('JSON.stringify(state.profiles[0])');
+ const xlsx=evalJS(`(()=>{
+  const tables=JSON.parse(JSON.stringify(state.data.tables));
+  for(const r of tables.Plan.slice(1)){r[2]*=1.05;r[4]*=1.10;}
+  return excelBook(Object.entries(tables));})()`);
+ await ids.xlsx.onchange({target:{files:[file(Buffer.from(await xlsx.arrayBuffer()),'presupuesto-ajustado.xlsx')]}});
+ assert.match(ids.notice.textContent,/correctamente/);
+ assert.equal(evalJS('state.revisions.length'),0);
+ assert.equal(evalJS('state.profiles.length'),1);
+ saveRevision(x,'Cierre del plan ajustado',1,43000,31000);
+ snap(x,'Precio 5 y materia prima 10');
+ const b=evalJS('state.profiles[1].metrics');
+ nearly(b.sales,220970*1.05);
+ assert.ok(Math.abs(b.maxBalanceGap)<.005);
+ assert.notEqual(b.profit,evalJS('state.profiles[0].metrics.profit'));
+ assert.notEqual(b.cash,evalJS('state.profiles[0].metrics.cash'));
+ compareProfiles(x,'V001','V002');
+ assert.match(ids.notice.textContent,/comparadas/);
+ assert.match(ids['profile-comparison'].querySelector('h2').textContent,/ENVAPACK DEMO 2027/);
+ assert.equal(evalJS('state.profiles[1].payload.revisions.length'),1);
+ assert.equal(evalJS('JSON.stringify(state.profiles[0])'),first);
+ const list=ids['profiles-list'].querySelector('tbody');
+ list.children[0].lastElementChild.lastElementChild.onclick();
+ assert.equal(evalJS('state.profileOrigin'),'V001'); assert.equal(evalJS('state.revisions.length'),2);
+ assert.equal(evalJS('state.annual.rates.material'),5);
+ assert.equal(evalJS('state.lotAllocation.result.period'),'2027-01');
+ assert.equal(evalJS('state.adjustment.price'),-5);
+ ids.price.value='13';ids.scenario.onsubmit({preventDefault(){}});
+ assert.equal(evalJS('state.adjustment.price'),13);assert.equal(evalJS('state.profiles[0].payload.adjustment.price'),-5);
+ ids.save.onclick();
+ const saved=await output.get('REYNA-portafolio.json').text();
+ const raw=JSON.parse(saved);
+ assert.equal(raw.version,3);assert.equal(raw.savedProfiles.length,2);
+ const fresh=setup();await reopenContent(fresh,saved);
+ assert.match(fresh.ids.notice.textContent,/correctamente/);
+ assert.equal(fresh.evalJS('JSON.stringify(state.profiles)'),evalJS('JSON.stringify(state.profiles)'));
+ assert.equal(fresh.evalJS('state.adjustment.price'),13);
+ assert.equal(fresh.evalJS('state.profileOrigin'),'V001');
+ assert.equal(fresh.evalJS('state.selectedRevision'),'R002');
+ if(process.env.REYNA_PROFILE_EXPORT_DIR)fs.writeFileSync(path.join(process.env.REYNA_PROFILE_EXPORT_DIR,'R05_Portafolio_Ejemplo.json'),saved);
+});
+test('R05 rejects duplicates, dissimilar versions, tampered loads and replacement of active portfolios',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ ids.demo.onclick();snap(x,'Presupuesto Válido');
+ const first=evalJS('JSON.stringify(state.profiles)');
+ snap(x,'  presupuesto válido  ');
+ assert.match(ids.notice.textContent,/Ya existe/);
+ assert.equal(evalJS('JSON.stringify(state.profiles)'),first);
+ evalJS(`(()=>{
+  const d=JSON.parse(JSON.stringify(DEMO));
+  d.Plan.slice(1).forEach(r=>r[0]='2028'+r[0].slice(4));
+  load(d,'Año distinto');
+ })()`);
+ snap(x,'Otro año');
+ compareProfiles(x,'V001','V002');
+ assert.match(ids.notice.textContent,/mismo caso, producto, moneda y año/);
+ compareProfiles(x,'V001','V001');
+ assert.match(ids.notice.textContent,/dos versiones completas distintas/);
+ evalJS(`(()=>{
+  const d=JSON.parse(JSON.stringify(DEMO));d.Empresa.find(r=>r[0]==='producto')[1]='Otra caja simulada';
+  load(d,'Producto alterno');
+ })()`);
+ snap(x,'Otro producto');
+ compareProfiles(x,'V001','V003');
+ assert.match(ids.notice.textContent,/mismo caso, producto, moneda y año/);
+ ids.save.onclick();
+ const raw=JSON.parse(await output.get('REYNA-portafolio.json').text());
+ const before=evalJS('JSON.stringify([state.data,state.profiles,state.profileOrigin])');
+ for(const [edit,pattern] of [
+  [r=>r.savedProfiles[1].id='V001',/identificadores incorrectos o duplicados/],
+  [r=>r.savedProfiles[1].name=r.savedProfiles[0].name,/Ya existe ese nombre/],
+  [r=>r.savedProfiles[1].payload.tables.Plan[1][3]=-1,/entero no negativo/],
+  [r=>r.working.tables=null,/No se encontraron datos/],
+  [r=>r.profileOrigin='V777',/origen.*no existe/],
+  [r=>r.savedProfiles[1].name='Otro portafolio',/No se reemplazó/]
+ ]){
+  const edited=JSON.parse(JSON.stringify(raw));edit(edited);
+  await reopenContent(x,JSON.stringify(edited));
+  assert.match(ids.notice.textContent,pattern);
+  assert.equal(evalJS('JSON.stringify([state.data,state.profiles,state.profileOrigin])'),before);
+ }
+ const genuine=fs.readFileSync(path.join(__dirname,'fixtures','RESPALDO_REV2_Q1_ORIGINAL.json'));
+ await reopenContent(x,genuine);
+ assert.match(ids.notice.textContent,/correctamente/);
+ assert.equal(evalJS('state.profiles.length'),3);
+ assert.equal(evalJS('state.profileOrigin'),null);
+ assert.equal(evalJS('state.revision.sales'),42000);
+});

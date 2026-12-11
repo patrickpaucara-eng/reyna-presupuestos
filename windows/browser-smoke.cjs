@@ -66,22 +66,15 @@ class Cdp {
 }
 
 async function main(htmlArg, workbookArg) {
-  if (!htmlArg || !workbookArg || !process.env.REYNA_BROWSER)
+  if (!htmlArg || !workbookArg || !process.env.REYNA_BROWSER || !process.env.REYNA_R05_PROOF)
     throw new Error('Usage: REYNA_BROWSER=<Edge path> node windows/browser-smoke.cjs <packaged html> <xlsx>');
   const html = path.resolve(htmlArg), workbook = path.resolve(workbookArg);
   const hash = createHash('sha256').update(await fs.readFile(html)).digest('hex');
   const fixtureHash = createHash('sha256').update(await fs.readFile(workbook)).digest('hex');
-  // The runner invocation is unchanged. These paths are resolved relative to the
-  // checked-in script, not the current directory.
-  const actualDirectory = path.join(__dirname, '..', 'test', 'fixtures', 'actual_close');
-  const actual = path.join(actualDirectory, 'Cierre_Real_ENVAPACK.xlsx');
-  const missingMonth = path.join(actualDirectory, 'rechazos', 'mayo_no_disponible.xlsx');
-  const actualHash = createHash('sha256').update(await fs.readFile(actual)).digest('hex');
-  const missingHash = createHash('sha256').update(await fs.readFile(missingMonth)).digest('hex');
-  assert.equal(hash, 'b63994452285eb200510c1691f42c8431e89524c54d6b66e09e058e7ce37bf75', 'Not the exact R04 candidate');
+  const variants = path.join(__dirname, '..', 'test', 'fixtures', 'r05');
+  const proof = path.resolve(process.env.REYNA_R05_PROOF);
+  assert.equal(hash, '1c767a45f5784e99d419dfb2227d47e9b3ee8939a2163f16e6d26fe211ce31a0', 'Not the exact R05 candidate');
   assert.equal(fixtureHash, '7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a', 'Unexpected budget workbook');
-  assert.equal(actualHash, '1825c79241e22bfc74c055f5a33732fa286a595e29a40a9f5df7a11f1bea4745', 'Unexpected close workbook');
-  assert.equal(missingHash, 'dc75490a57976c7f7c9d8b1225ccb4e5f056b7cfb1ebe2886109e262a4cf50ef', 'Unexpected negative close workbook');
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'reyna-browser-'));
   const child = spawn(process.env.REYNA_BROWSER, [
     '--headless=new', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
@@ -144,99 +137,104 @@ async function main(htmlArg, workbookArg) {
     assert.equal(value(shown.rows[0][5]), 4193.64);
     assert.ok(shown.rows.every(row => value(row[6]) === 0));
 
-    const snapshot = `(() => {
-      const q = css => document.querySelector(css);
-      return {
-        quarter: q('#quarter-no').value, sales: q('#actual-sales').valueAsNumber,
-        cost: q('#actual-cogs').valueAsNumber, detail: q('#actual-xlsx-detail').textContent,
-        detailVisible: !q('#actual-xlsx-detail').hidden, notice: q('#notice').textContent,
-        error: q('#notice').dataset.error === 'true', base: q('#monthly').textContent,
-        history: q('#revision-history').textContent,
-        rows: [...q('#revision-history').querySelectorAll('tbody tr')]
-          .map(row => [...row.cells].map(cell => cell.textContent))
-      };
-    })()`;
-    const untouched = await client.evaluate(snapshot);
-    assert.equal(untouched.rows.length, 0);
-    assert.match(untouched.history, /No hay revisiones guardadas/);
-    assert.equal(await client.evaluate(`(() => {
-      document.querySelector('#simGo').click();
-      document.querySelector('#quarter-panel > summary').click();
-      return !document.querySelector('#screen3').hidden && document.querySelector('#quarter-panel').open;
-    })()`), true, 'Quarter controls are not visible');
-
-    async function selectQuarter(q) {
-      const selected = await client.evaluate(`(() => {
-        const quarter = document.querySelector('#quarter-no');
-        quarter.value = ${JSON.stringify(String(q))};
-        quarter.dispatchEvent(new Event('change', {bubbles: true}));
-        return quarter.value;
-      })()`);
-      assert.equal(selected, String(q));
+    const ids = name => "document.getElementById(" + JSON.stringify(name) + ")";
+    const click = async selector => client.evaluate("document.querySelector("+JSON.stringify(selector)+").click(); true");
+    const set = (name,data) => client.evaluate(ids(name)+".value="+JSON.stringify(data));
+    const notice = () => client.evaluate("document.querySelector('#notice').textContent");
+    const enter = async () => {
+      await click('#simGo');
+      if (!(await client.evaluate("document.querySelector('#profiles-panel').open"))) await click('#profiles-panel > summary');
+    };
+    const transfer = async (selector,filename,match) => {
+      const {root}=await client.call('DOM.getDocument');
+      const {nodeId}=await client.call('DOM.querySelector',{nodeId:root.nodeId,selector});
+      assert.ok(nodeId,'Missing file input '+selector);
+      await client.call('DOM.setFileInputFiles',{nodeId,files:[filename]});
+      await poll(async ()=>{
+        const status=await notice();
+        assert.ok(!/No se pudo/.test(status),status);
+        return match.test(status);
+      },'Import '+path.basename(filename));
+    };
+    const save = async (name,id)=>{
+      await set('profile-name',name); await click('#profile-save');
+      assert.match(await notice(),new RegExp(id+' guardada'));
+    };
+    const variantRows = () => client.evaluate(`[...document.querySelectorAll('#profile-comparison tbody tr')].map(x=>Array.from(x.cells,c=>c.textContent))`);
+    const compare = async (a,b)=>{
+      await set('profile-a',a); await set('profile-b',b); await click('#profile-compare');
+      assert.match(await notice(),/comparadas sin cambiar/);
+      return variantRows();
+    };
+    const assertCmp = (rows,a,b,d)=>{
+      assert.equal(rows.length,5);
+      assert.deepEqual(rows.slice(0,3).map(r=>r.slice(1).map(value)),a.map((x,i)=>[x,b[i],d[i]]));
+      assert.ok(rows.slice(3).every(r=>r.slice(1).every(x=>value(x)===0)));
+    };
+    const ref=[220970,51459.73,52021.10], adjustment=[209921.50,38500.01,39570.88], commercial=[232018.50,61806.57,61962.58];
+    const nativeBase=await client.evaluate("document.querySelector('#monthly').textContent");
+    await enter(); await save('Base de referencia','V001');
+    await click('#go1');
+    await transfer('#xlsx',path.join(variants,'Ajuste_Carton.xlsx'),/cargado correctamente/i);
+    await enter(); await save('Ajuste cartón','V002');
+    await click('#go1');
+    await transfer('#xlsx',path.join(variants,'Mejora_Comercial.xlsx'),/cargado correctamente/i);
+    await enter(); await save('Mejora comercial','V003');
+    assertCmp(await compare('V001','V002'),ref,adjustment,[-11048.50,-12959.72,-12450.23]);
+    assertCmp(await compare('V002','V003'),adjustment,commercial,[22097,23306.55,22391.70]);
+    await click('#profiles-list button[aria-label^="Abrir copia de trabajo de V001"]');
+    assert.equal(await client.evaluate("document.querySelector('#monthly').textContent"),nativeBase,'Saved base has changed');
+    await enter();
+    await set('material',20); await click('#scenario button[type=submit]');
+    assert.match(await notice(),/base no se modificó/);
+    assert.equal(await client.evaluate("document.querySelector('#monthly').textContent"),nativeBase);
+    await set('profile-name','Base de referencia'); await click('#profile-save');
+    assert.match(await notice(),/Ya existe ese nombre/);
+    assert.equal(await client.evaluate("document.querySelectorAll('#profiles-list tbody tr').length"),3);
+    console.log('PASS: native Excel import of Base, Ajuste and Mejora; all 36 monthly balances, two exact comparisons and immutable base.');
+    // Use a normal browser download, not injected storage, to exercise persistence.
+    await client.call('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:proof});
+    await click('#save');
+    const jsonPath=path.join(proof,'REYNA-portafolio.json');
+    const body=await poll(async()=>{const raw=await fs.readFile(jsonPath);JSON.parse(raw);return raw;},'Browser download saved on disk');
+    const json=JSON.parse(body);
+    assert.equal(json.version,3);
+    assert.deepEqual(json.savedProfiles.map(p=>[p.id,p.name,p.payload.tables.Plan.length-1]),[['V001','Base de referencia',12],['V002','Ajuste cartón',12],['V003','Mejora comercial',12]]);
+    assert.equal(json.profileOrigin,'V001');
+    assert.equal(json.working.adjustment.material,20);
+    assert.equal(json.savedProfiles[0].payload.adjustment.material,0);
+    const clean = async ()=>{
+      await client.call('Page.reload',{ignoreCache:true});
+      await poll(()=>client.evaluate("document.readyState==='complete' && !document.querySelector('#screen1').hidden && document.querySelector('#go2').disabled"),'Fresh page without previous JS state');
+    };
+    await clean();
+    await transfer('#reopen',jsonPath,/correctamente/);
+    assert.equal(await client.evaluate("document.querySelector('#monthly').textContent"),nativeBase);
+    await enter();
+    assert.match(await client.evaluate("document.querySelector('#profile-origin').textContent"),/V001/);
+    assert.equal(await client.evaluate("document.querySelector('#material').valueAsNumber"),20);
+    assertCmp(await compare('V002','V003'),adjustment,commercial,[22097,23306.55,22391.70]);
+    await click('#profiles-list button[aria-label^="Abrir copia de trabajo de V001"]'); await enter();
+    assert.equal(await client.evaluate("document.querySelector('#material').valueAsNumber"),0);
+    console.log('PASS: clicked download, saved real browser JSON, reloaded to clean state and re-opened all 3 named full budgets.');
+    const legacy=path.join(__dirname,'..','test','fixtures');
+    for(const [filename,rows,sales,cost] of [['RESPALDO_REV2_Q1_ORIGINAL.json',0,42000,30000],['R04_RESPALDO_T1_T2.json',2,96000,60200]]){
+      await clean(); await transfer('#reopen',path.join(legacy,filename),/correctamente/); await enter();
+      assert.equal(await client.evaluate("document.querySelectorAll('#profiles-list tbody tr').length"),0);
+      assert.equal(await client.evaluate("document.querySelectorAll('#revision-history tbody tr').length"),rows);
+      assert.equal(await client.evaluate("document.querySelector('#actual-sales').valueAsNumber"),sales);
+      assert.equal(await client.evaluate("document.querySelector('#actual-cogs').valueAsNumber"),cost);
+      console.log('PASS: authentic earlier version opened as working copy with '+rows+' saved quarterly revision(s) plus draft/active value: '+filename);
     }
-
-    async function nativeCloseFile(filename) {
-      const {root} = await client.call('DOM.getDocument');
-      const {nodeId} = await client.call('DOM.querySelector', {nodeId: root.nodeId, selector:'#actual-xlsx'});
-      assert.ok(nodeId, 'R04 native file input is missing');
-      await client.call('DOM.setFileInputFiles', {nodeId, files:[filename]});
-      return await poll(async () => {
-        const view = await client.evaluate(snapshot);
-        return view.error || (view.detailVisible && /^Acumulados reales rellenados/.test(view.notice)) ? view : null;
-      }, 'Native close workbook import');
-    }
-
-    async function verifyPrefill(q, sales, cost, through, count) {
-      await selectQuarter(q);
-      const close = await nativeCloseFile(actual);
-      assert.equal(close.error, false, close.notice);
-      assert.equal(close.sales, sales);
-      assert.equal(close.cost, cost);
-      assert.equal(close.detailVisible, true);
-      assert.ok(close.detail.includes(count + ' de 6 filas acumuladas'));
-      assert.ok(close.detail.endsWith(through + '.') || close.detail.includes(through + '. '), close.detail);
-      assert.equal(close.history, untouched.history, 'Import alone changed saved history');
-      assert.equal(close.rows.length, 0);
-      assert.equal(close.base, untouched.base, 'Import modified budget base');
-      console.log('PASS: Edge R04 T' + q + ' native XLSX prefill ' + sales + '/' + cost + ', through ' + through + '; base and empty history unchanged.');
-    }
-
-    await verifyPrefill(1, 42000, 30000, '2027-03', 3);
-    await verifyPrefill(2, 96000, 60200, '2027-06', 6);
-    await client.evaluate(`(() => {
-      document.querySelector('#revision-name').value = 'QA R04: T2 verificado';
-      document.querySelector('#revision-save').click();
-      return true;
-    })()`);
-    const saved = await client.evaluate(snapshot);
-    assert.equal(saved.error, false, saved.notice);
-    assert.match(saved.notice, /guardada en el historial/);
-    assert.equal(saved.rows.length, 1);
-    assert.match(saved.rows[0][0], /QA R04: T2 verificado/);
-    assert.equal(saved.rows[0][1], 'T2');
-    assert.equal(value(saved.rows[0][2]), 96000);
-    assert.equal(value(saved.rows[0][3]), 60200);
-    assert.equal(saved.base, untouched.base, 'Explicit save modified budget base');
-
-    const rejected = await nativeCloseFile(missingMonth);
-    assert.equal(rejected.error, true, rejected.notice);
-    assert.match(rejected.notice, /No se pudo cargar el cierre real.*2027-05/);
-    assert.equal(rejected.sales, 96000);
-    assert.equal(rejected.cost, 60200);
-    assert.equal(rejected.base, saved.base);
-    assert.deepEqual(rejected.rows, saved.rows);
-    console.log('PASS: Edge R04 adds one history row only after explicit save; missing May rejected, prior draft, saved case and base preserved.');
     assert.deepEqual(client.errors, [], 'Uncaught page exceptions');
     assert.deepEqual(client.network, [], 'Packaged app attempted an HTTP(S) request');
-    console.log('PASS: live browser loaded packaged file:// HTML and native XLSX input; 12 rows, all display S/0 imbalance; Jan profit S/3398.18, cash S/4193.64.');
-    console.log('PASS: page HTTP(S) requests blocked and none attempted.');
+    console.log('PASS: file:// browser; zero HTTP(S) requests.');
     console.log('browser=' + meta.Browser);
     console.log('html.sha256=' + hash);
     console.log('fixture.sha256=' + fixtureHash);
-    console.log('actual.fixture.sha256=' + actualHash);
-    console.log('negative.fixture.sha256=' + missingHash);
+    console.log('portfolio.sha256=' + createHash('sha256').update(body).digest('hex'));
     console.log('source.commit=' + (process.env.GITHUB_SHA || 'local'));
-    console.log('Scope: live browser budget and actual XLSX imports, quarterly prefill, explicit history save and rejection; not Windows file association, EXE desktop launch, JSON save/reopen, export, or visual QA.');
+    console.log('Scope: exact packaged offline browser workflow; not physical double click, PDF or publication.');
   } finally {
     if (client) {
       try { await client.call('Browser.close'); } catch {}

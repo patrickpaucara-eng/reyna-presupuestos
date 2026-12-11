@@ -4,7 +4,7 @@ const intFmt=new Intl.NumberFormat('es-PE');
 const money=x=>'S/ '+moneyFmt.format(Math.abs(x)<.005?0:x);
 const pct=x=>x===null?'No aplica':moneyFmt.format(x*100)+' %';
 const int=x=>intFmt.format(x);
-const state={data:null,base:null,scenario:null,adjustment:{material:0,price:0},source:'',month:0,lotAllocation:null,revisions:[],selectedRevision:null};
+const state={data:null,base:null,scenario:null,adjustment:{material:0,price:0},source:'',month:0,lotAllocation:null,revisions:[],selectedRevision:null,profiles:[],profileOrigin:null};
 let opened=0,actualOpening=0;
 function make(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function show(n){
@@ -76,7 +76,7 @@ function renderComparison(){
  if(!h.length){$('history').replaceChildren(make('h2','Histórico recibido'),intro,make('p','El archivo no tiene meses históricos.'));return;}
  $('history').replaceChildren(printable('Histórico recibido',['Mes','Producción (u)','Energía','Costo real','Ventas reales','Costo real por unidad'],h.map(r=>[r.periodo,int(r.unidades_producidas),money(r.energia_s),money(r.costo_real_s),money(r.ventas_reales_s),r.unidades_producidas?money(r.costo_real_s/r.unidades_producidas):'No aplica'])),intro);
 }
-function load(tables,source,adjustment={material:0,price:0},period,annualRates,quarter,lot,portfolio,selected){
+function prepareWorking({tables,adjustment={material:0,price:0},period,annualRates,quarter,lot,revisions:portfolio,selectedRevision:selected},strict=false){
  const data=validate(tables),base=budget(data),scenario=budget(data,adjustment);
  const month=Math.max(0,base.findIndex(r=>r.period===period));
  const annual=annualRates?{rates:annualRates,rows:forecast(data,annualRates)}:null;
@@ -86,14 +86,24 @@ function load(tables,source,adjustment={material:0,price:0},period,annualRates,q
  if(selected&&!selectedRevision)fail('No se encontró la revisión activa del respaldo.');
  const active=selectedRevision||revision;
  const lotRow=lot&&base.find(r=>r.period===lot.period);
+ if(strict&&lot&&!lotRow)fail('El lote guardado no pertenece al presupuesto.');
+ if(strict&&period!==undefined&&!base.some(r=>r.period===period))fail('El mes seleccionado no pertenece al presupuesto.');
  const lotAllocation=lotRow?{inputs:lot.inputs,result:twoLotAllocation(lotRow,lot.inputs)}:null;
+ return {data,base,scenario,adjustment,month,annual,revision:active,lotAllocation,revisions,selectedRevision:selectedRevision?.id??null};
+}
+function applyWorking(working,source,profileOrigin=null){
  clearActualInput();
- Object.assign(state,{data,base,scenario,adjustment,source,month,annual,revision:active,lotAllocation,revisions,selectedRevision:selectedRevision?.id??null});
+ Object.assign(state,working,{source,profileOrigin});
+ const {adjustment,annual,revision:active}=working;
+ const selectedRevision=working.revisions.find(r=>r.id===working.selectedRevision);
  $('material').value=adjustment.material;$('price').value=adjustment.price;
  $('year-units').value=annual?.rates.units??0;$('year-price').value=annual?.rates.price??0;$('year-mp').value=annual?.rates.material??0;
  $('quarter-no').value=active?.q??1;$('actual-sales').value=active?.sales??'';$('actual-cogs').value=active?.cogs??'';$('revision-name').value=selectedRevision?.name??'';
  $('go2').disabled=false;$('go3').disabled=false;
- renderBase();renderComparison();renderForecast();renderQuarter();show(2);status(source+' cargado correctamente.');
+ renderBase();renderComparison();renderForecast();renderQuarter();renderProfiles();show(2);status(source+' cargado correctamente.');
+}
+function load(tables,source,adjustment,period,annualRates,quarter,lot,revisions,selectedRevision){
+ applyWorking(prepareWorking({tables,adjustment,period,annualRates,quarter,lot,revisions,selectedRevision}),source);
 }
 function download(content,type,name){
  const url=URL.createObjectURL(new Blob([content],{type}));
@@ -122,10 +132,13 @@ $('reopen').onchange=async({target})=>{
  const file=target.files[0];if(!file)return;
  const ticket=++opened;target.value='';
  try{
-  if(file.size>300*1024)fail('El respaldo supera 300 KB.');
+  if(file.size>2*1024*1024)fail('El respaldo supera 2 MB.');
   const saved=JSON.parse(await file.text());
-  if(!saved||saved.format!=='reyna-presupuesto'||![1,2].includes(saved.version))fail('No es un respaldo compatible con este piloto.');
-  if(ticket===opened)load(saved.tables,'Respaldo reabierto',saved.adjustment,saved.period,saved.annualRates,saved.quarter,saved.lot,saved.version===2?saved.revisions:undefined,saved.version===2?saved.selectedRevision:undefined);
+  if(!saved||saved.format!=='reyna-presupuesto'||![1,2,3].includes(saved.version))fail('No es un respaldo compatible con este piloto.');
+  if(ticket!==opened)return;
+  if(saved.version===3){openPortablePortfolio(saved);return;}
+  if(file.size>300*1024)fail('El respaldo de este formato supera 300 KB.');
+  load(saved.tables,'Respaldo reabierto',saved.adjustment,saved.period,saved.annualRates,saved.quarter,saved.lot,saved.version===2?saved.revisions:undefined,saved.version===2?saved.selectedRevision:undefined);
  }catch(e){if(ticket===opened)status('No se pudo reabrir. '+e.message,true);}
 };
 $('simGo').onclick=()=>{status('');show(3);};
@@ -138,7 +151,8 @@ $('scenario').onsubmit=e=>{
  }catch(e){status(e.message,true);}
 };
 $('save').onclick=()=>{
- download(JSON.stringify({format:'reyna-presupuesto',version:2,tables:state.data.tables,adjustment:state.adjustment,period:state.base[state.month].period,annualRates:state.annual?.rates,revisions:state.revisions.map(({id,name,q,sales,cogs})=>({id,name,q,sales,cogs})),selectedRevision:state.selectedRevision??undefined,quarter:state.revision?{q:state.revision.q,sales:state.revision.sales,cogs:state.revision.cogs}:undefined,lot:state.lotAllocation?{period:state.lotAllocation.result.period,inputs:state.lotAllocation.inputs}:undefined},null,2),'application/json;charset=utf-8','REYNA-respaldo.json');
+ if(state.profiles.length){savePortablePortfolio();return;}
+ download(JSON.stringify({format:'reyna-presupuesto',version:2,...workingPayload(state)},null,2),'application/json;charset=utf-8','REYNA-respaldo.json');
  status('Respaldo generado con el último escenario calculado.');
 };
 $('csv').onclick=()=>{exportCsv();status('CSV generado con el último escenario calculado.');};
@@ -447,4 +461,94 @@ $('actual-xlsx').onchange=async({target})=>{
  }catch(e){
   if(ticket===actualOpening&&base===state.base)status('No se pudo cargar el cierre real. '+e.message,true);
  }
+};
+
+function workingPayload(x){
+ return {tables:x.data.tables,adjustment:x.adjustment,period:x.base[x.month].period,annualRates:x.annual?.rates,
+  revisions:x.revisions.map(({id,name,q,sales,cogs})=>({id,name,q,sales,cogs})),selectedRevision:x.selectedRevision??undefined,
+  quarter:x.revision?{q:x.revision.q,sales:x.revision.sales,cogs:x.revision.cogs}:undefined,
+  lot:x.lotAllocation?{period:x.lotAllocation.result.period,inputs:x.lotAllocation.inputs}:undefined};
+}
+function profileName(name){const clean=validText(name,'Nombre de la versión').normalize('NFC');if(clean.length>64)fail('Nombre de la versión: usa hasta 64 caracteres.');return clean;}
+function profileRecord(profiles,name,payload){
+ const clean=profileName(name);
+ if(profiles.length>=MAX_PROFILES)fail('El portafolio admite hasta 24 versiones completas.');
+ if(profiles.some(p=>p.name.toLocaleLowerCase('es')===clean.toLocaleLowerCase('es')))fail('Ya existe ese nombre. Usa otro nombre: ninguna versión se sobrescribe.');
+ if(!payload||typeof payload!=='object'||Array.isArray(payload)||!payload.tables||!payload.adjustment||!Array.isArray(payload.revisions))fail('Faltan datos de la versión completa.');
+ const working=prepareWorking(payload,true),identity=budgetIdentity(working.data);
+ const id='V'+String(profiles.length+1).padStart(3,'0');
+ return freezeCopy({id,name:clean,identity,payload:workingPayload(working),metrics:budgetMetrics(working.base)});
+}
+function packProfiles(profiles){
+ return profiles.map(({id,name,payload})=>({id,name,payload}));
+}
+function restoreProfiles(raw){
+ if(!Array.isArray(raw)||raw.length<1||raw.length>MAX_PROFILES)fail('El portafolio no contiene un historial de versiones válido.');
+ const profiles=[];
+ for(const r of raw){
+  if(!r||typeof r!=='object')fail('El portafolio no contiene un historial de versiones válido.');
+  const profile=profileRecord(profiles,r.name,r.payload);
+  if(r.id!==profile.id)fail('El portafolio contiene identificadores incorrectos o duplicados.');
+  profiles.push(profile);
+ }
+ return profiles;
+}
+function savePortablePortfolio(){
+ try{
+  const body=JSON.stringify({format:'reyna-presupuesto',version:3,working:workingPayload(state),savedProfiles:packProfiles(state.profiles),profileOrigin:state.profileOrigin??undefined},null,2);
+  if(new Blob([body]).size>2*1024*1024)fail('El portafolio excede 2 MB; guarda menos versiones en una sesión nueva.');
+  download(body,'application/json;charset=utf-8','REYNA-portafolio.json');
+  status('Portafolio generado con '+state.profiles.length+' versiones completas y tu copia de trabajo.');
+ }catch(e){status(e.message,true);}
+}
+function openPortablePortfolio(saved){
+ const profiles=restoreProfiles(saved.savedProfiles);
+ if(!saved.working||typeof saved.working!=='object')fail('Falta la copia de trabajo del portafolio.');
+ const working=prepareWorking(saved.working,true);
+ if(saved.profileOrigin&&!profiles.some(p=>p.id===saved.profileOrigin))fail('La versión de origen del respaldo no existe.');
+ if(state.profiles.length&&JSON.stringify(packProfiles(state.profiles))!==JSON.stringify(packProfiles(profiles)))fail('No se reemplazó el portafolio abierto. Guárdalo y abre el otro portafolio en una pestaña nueva.');
+ state.profiles=profiles;
+ applyWorking(working,'Portafolio reabierto',saved.profileOrigin??null);
+}
+function openProfile(id){
+ const p=state.profiles.find(r=>r.id===id);if(!p)return;
+ try{opened++;applyWorking(prepareWorking(p.payload,true),p.id+' · '+p.name,p.id);status('Copia de trabajo de '+p.id+' abierta. La versión guardada no cambió.');}
+ catch(e){status(e.message,true);}
+}
+function renderProfiles(){
+ const section=$('profiles-list'),items=state.profiles;
+ $('profile-origin').textContent=state.profileOrigin?'Origen de la copia de trabajo: '+state.profileOrigin+'. Puedes guardar otra versión sin reemplazar la anterior.':'La copia actual no está vinculada a una versión guardada.';
+ $('profile-comparison').replaceChildren();
+ $('profile-name').value='';
+ $('profile-compare-controls').hidden=items.length<2;
+ const af=$('profile-a'),bf=$('profile-b');
+ for(const field of [af,bf]){field.replaceChildren();for(const p of items){const opt=make('option',p.id+' · '+p.name);opt.value=p.id;field.append(opt);}}
+ if(items.length){af.value=items[0].id;bf.value=items.at(-1).id;}
+ if(!items.length){section.replaceChildren(make('p','Todavía no hay versiones completas guardadas.'));return;}
+ const grid=printable('Portafolio de presupuestos guardados',['Versión','Caso','Año','Abrir'],items.map(p=>[p.id+' · '+p.name,p.identity.nombre,p.identity.year,'']));
+ const body=grid.querySelector('tbody');
+ if(body?.children.length)items.forEach((p,i)=>{
+  const b=make('button','Abrir '+p.id);b.type='button';
+  b.setAttribute('aria-label','Abrir copia de trabajo de '+p.id+': '+p.name);b.onclick=()=>openProfile(p.id);
+  body.children[i].lastElementChild.append(b);
+ });
+ section.replaceChildren(grid);
+}
+$('profile-save').onclick=()=>{
+ try{
+  const item=profileRecord(state.profiles,$('profile-name').value,workingPayload(state));
+  state.profiles=[...state.profiles,item];state.profileOrigin=item.id;
+  renderProfiles();status(item.id+' guardada en este portafolio. Descarga el respaldo JSON para conservarlo.');
+ }catch(e){status(e.message,true);}
+};
+$('profile-compare').onclick=()=>{
+ const out=$('profile-comparison');out.replaceChildren();
+ try{
+  const a=state.profiles.find(p=>p.id===$('profile-a').value),b=state.profiles.find(p=>p.id===$('profile-b').value);
+  if(!a||!b||a===b)fail('Elige dos versiones completas distintas.');
+  if(a.identity.key!==b.identity.key)fail('Solo se comparan versiones del mismo caso, producto, moneda y año.');
+  const rows=[['Ventas anuales','sales'],['Utilidad neta anual','profit'],['Caja de diciembre','cash'],['Descuadre de balance en diciembre','balanceGap'],['Máximo descuadre mensual (valor absoluto)','maxBalanceGap']];
+  out.append(printable('Presupuestos base · '+a.identity.nombre+' '+a.identity.year,['Indicador',a.id+' · '+a.name,b.id+' · '+b.name,'Segunda − primera'],rows.map(([label,key])=>[label,money(a.metrics[key]),money(b.metrics[key]),money(b.metrics[key]-a.metrics[key])])),make('p','La comparación usa el presupuesto base de cada versión, no su escenario personalizado ni su historial trimestral.','evidence'));
+  status('Versiones completas comparadas sin cambiar el presupuesto abierto.');
+ }catch(e){status(e.message,true);}
 };
