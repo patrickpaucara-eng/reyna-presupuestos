@@ -24,5 +24,7 @@ if m=='mismatch_total':
  def change(s):
   c=next(c for c in s.iter(main+'c') if c.get('r')=='D2');c.find(main+'v').text='576'
  update('xl/worksheets/sheet2.xml',change)
-with ZipFile(sys.stdout.buffer,'w',ZIP_DEFLATED) as z:
+output = io.BytesIO()
+with ZipFile(output,'w',ZIP_DEFLATED) as z:
  for k,v in files.items():z.writestr(k,v)
+sys.stdout.buffer.write(output.getvalue())
