@@ -11,7 +11,7 @@
 <!-- R13-MASTER END OPEN -->
 </section>
 <section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" type="button">Más análisis y guardado</button></div>
-<details id="abc-panel"><summary>¿De dónde sale este costo?</summary>
+<p><button id="r212-abc" type="button" aria-controls="abc-panel">Probar reparto con inductores de ejemplo</button></p><p class="evidence">Compara dos lotes del mismo producto. Usa minutos sintéticos y los costos del mes abierto, sin guardar el reparto.</p><details id="abc-panel"><summary>¿De dónde sale este costo?</summary><div id="r212-abc-result" role="status" aria-live="polite"></div>
 <p>Ve cómo se reparte el costo de fabricación entre dos lotes del mismo producto. El costo por actividades (ABC) usa el trabajo que consumió cada lote, no solo las unidades. El Excel del plan fija las bolsas de costos. Reparte corte y armado por sus minutos, y la depreciación por unidades. Este ejercicio no modifica el inventario ni el presupuesto.</p>
 <form id="abc" class="card compact" novalidate>
 <label for="abc-units">Unidades en lote A (el saldo queda en B)</label><input id="abc-units" type="number" min="1" step="1" required>
@@ -50,7 +50,7 @@
 <p>Elige el Excel de Costos del mes abierto. Primero revisa el impacto; después puedes guardarlo como una copia. El original y los cierres no cambian.</p>
 <p id="r16-active" class="evidence"></p>
 <label for="r16-input">Archivo de Costos (.xlsx)</label>
-<input type="file" id="r16-input" accept=".xlsx">
+<input type="file" id="r16-input" accept=".xlsx"><p><button id="r212-costs" type="button">Probar recepción con S/ 100 más de CIF</button></p><p class="evidence">Abre un archivo sintético únicamente como vista previa del demo ENVAPACK. No confirma costos ni crea versiones.</p>
 <p id="r16-status" aria-live="polite" class="notice" hidden></p>
 <div id="r16-output"></div>
 <div class="buttons"><label for="r19-name">Nombre de la copia (opcional)</label><input id="r19-name" type="text" maxlength="64" placeholder="Costos enero">
@@ -62,10 +62,10 @@
 <!-- R19 UX TASKS -->
 <nav aria-label="Tareas de presupuesto" class="ux-task-nav"><a href="#ux-compare">Comparar escenarios</a><a href="#ux-diagnose">Ver por qué cambió el resultado</a><a href="#ux-forecast">Actualizar el pronóstico</a></nav>
 <h2 class="ux-task" id="ux-compare" tabindex="-1">Comparar escenarios</h2><p>Prueba un cambio en el precio o costo de materia prima. Verás su efecto en utilidad y caja sin cambiar el plan base.</p>
-<div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article></div>
+<div class="card compact"><button id="r212-compare" type="button">Probar con precio de venta 5 % menor</button><p class="evidence">Muestra una prueba de trabajo, sin aprobar ni guardar cambios.</p><div id="r212-compare-result" role="status" aria-live="polite"></div></div><div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article></div>
 <details id="profiles-panel"><summary>Versiones completas del presupuesto</summary><p>Una versión completa conserva los doce meses, los supuestos calculados, el escenario y el historial trimestral propio. Abrirla crea una copia de trabajo; los cambios no se escriben sobre la versión guardada.</p><div class="card compact"><label for="profile-name">Nombre de la versión completa</label><input id="profile-name" type="text" maxlength="64" placeholder="Ejemplo: Plan ajustado de ventas"><button type="button" class="primary" id="profile-save">Guardar como nueva versión del presupuesto</button></div><p id="profile-origin" class="evidence"></p><div id="profiles-list"></div><div id="profile-compare-controls" class="toolbar" hidden><label for="profile-a">Primera versión</label><select id="profile-a"></select><label for="profile-b">Segunda versión</label><select id="profile-b"></select><button type="button" id="profile-compare">Comparar versiones del mismo caso y año</button></div><div id="profile-comparison" aria-live="polite"></div></details><div id="comparison"></div><div id="preset-comparison"></div>
 <h2 class="ux-task" id="ux-diagnose" tabindex="-1">Ver por qué cambió el resultado</h2><p>Compara las alternativas, revisa qué explica la rentabilidad y consulta el histórico y el riesgo de caja.</p>
-<details id="r08-panel"><summary>Qué explica la decisión: alternativas, rentabilidad (DuPont) y políticas</summary>
+<div class="card compact"><button id="r212-cause" type="button">Probar por qué cae la utilidad</button><p class="evidence">Muestra una prueba de trabajo, sin aprobar ni guardar cambios.</p><div id="r212-cause-result" role="status" aria-live="polite"></div></div><details id="r08-panel"><summary>Qué explica la decisión: alternativas, rentabilidad (DuPont) y políticas</summary>
 <p>Compara los tres escenarios del piloto. El plan de referencia conserva los supuestos originales. Ninguna alternativa se aprueba desde este informe.</p>
 <form id="r08-form" class="card compact" novalidate>
 <label for="r08-volume">Cambio común de unidades vendidas (%)</label>
@@ -96,7 +96,7 @@
 <!-- R10-ABC END -->
 <details id="analytics-panel"><summary>Consultar rentabilidad e histórico</summary><div id="analysis"></div><div id="history"></div></details>
 <h2 class="ux-task" id="ux-forecast" tabindex="-1">Actualizar el pronóstico</h2><p>Carga el cierre trimestral acumulado para actualizar los meses pendientes. Para mirar más allá, abre la proyección a tres años.</p>
-<!-- CIERRES_R10Q_INICIO -->
+<div class="card compact"><button id="r212-forecast" type="button">Probar un cierre T1 de ejemplo</button><p class="evidence">Muestra una prueba de trabajo, sin aprobar ni guardar cambios.</p><div id="r212-forecast-result" role="status" aria-live="polite"></div></div><!-- CIERRES_R10Q_INICIO -->
 <details id="r10q-panel"><summary>Cargar cierre trimestral y ver desvíos respecto al plan</summary>
 <p>Carga el Excel original del plan en el paso 1. Importa un cierre sintético completo y acumulado, de enero a marzo, junio, septiembre o diciembre. Después del primer corte, agrega un trimestre a la vez. No puedes reemplazar meses cerrados desde esta sesión.</p>
 <div class="card compact"><label for="r10q-file">Cierre completo acumulado (.xlsx o .json)</label><input id="r10q-file" type="file" accept=".xlsx,.json"><p class="evidence">Los cortes siguen en los archivos originales. Para reabrir, vuelve a cargar el plan y el último cierre completo. No cambia los respaldos ni la revisión corta de R06.</p><p id="r10q-status" class="notice" role="status" aria-live="polite" hidden></p></div>

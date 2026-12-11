@@ -96,7 +96,7 @@ function applyWorking(working,source,profileOrigin=null){
  if(r19Receipts.length)fail('Este maestro tiene costos guardados. Conserva el original: usa la comparación o abre otro trabajo en una pestaña nueva.');
  clearActualInput();
  Object.assign(state,working,{source,profileOrigin});
- r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();r15ResetGuide();r16Reset();
+ r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();r15ResetGuide();r16Reset();r212Clear();
  const {adjustment,annual,revision:active}=working;
  const selectedRevision=working.revisions.find(r=>r.id===working.selectedRevision);
  $('material').value=adjustment.material;$('price').value=adjustment.price;
@@ -152,7 +152,7 @@ $('reopen').onchange=async({target})=>{
  }catch(e){if(ticket===opened)status('No se pudo reabrir. '+e.message,true);}
 };
 $('simGo').onclick=()=>{status('');show(3);};
-$('period').onchange=()=>{state.month=$('period').selectedIndex;renderDetails();r16Reset();};
+$('period').onchange=()=>{state.month=$('period').selectedIndex;renderDetails();r16Reset();r212Result('abc');};
 $('scenario').onsubmit=e=>{
  e.preventDefault();
  try{

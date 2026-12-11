@@ -1,7 +1,7 @@
-name: R21.1 Windows defensive workbook validation
+name: R21.2 Windows guided demo controls and defensive workbook validation
 on:
   push:
-    branches: [qa/r21p-windows-only]
+    branches: [qa/r212p-windows-only]
 
 concurrency:
   group: reyna-windows-serial-r10-r12
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           $f = Get-Content windows/qa/freeze.json -Raw | ConvertFrom-Json
-          if ($f.stage -notmatch '^r21p$' -or $env:GITHUB_REF_NAME -ne ("qa/" + $f.stage + "-windows-only")) { throw 'Wrong QA branch.' }
+          if ($f.stage -notmatch '^r212p$' -or $env:GITHUB_REF_NAME -ne ("qa/" + $f.stage + "-windows-only")) { throw 'Wrong QA branch.' }
           if ($f.entry.path -cne 'dist/Presupuestos.html' -or $f.entry.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing exact HTML freeze.' }
           foreach ($p in @($f.entry) + @($f.inputs)) {
             if ($p.path -notmatch '^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\.(html|json|xlsx|py|cjs)$' -or $p.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Invalid fixture in freeze.' }
@@ -68,5 +68,3 @@ jobs:
             pilot-qa-output/FREEZE_RECEIPT.json
             pilot-qa-output/EDGE_BROWSER.txt
             pilot-qa-output/OBSERVADO_*.json
-            pilot-qa-output/*.xlsx
-            pilot-qa-output/*.pdf
