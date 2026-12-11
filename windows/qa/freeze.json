@@ -1,66 +1,31 @@
 {
-  "stage": "r13",
+  "stage": "r15",
+  "entry_mode": "example",
   "entry": {
     "path": "dist/Presupuestos.html",
-    "sha256": "c1fb3cfe1c2d8cbd5318b3e79c22de4ad367d2b674da2f3e0ac102415ca00964"
+    "sha256": "cefb1c3bdcd47c1582c539bde71b0834ee4773615c00f0a2e7ab9e0c394f24b2"
   },
-  "suite": "windows/qa/r13.cjs",
+  "suite": "windows/qa/r15.cjs",
   "inputs": [
     {
-      "path": "windows/qa/r13.cjs",
-      "sha256": "457da18af9b0c0ececdc1926c6c60abdb8d64eec926b9ee391016cc571593aca"
+      "path": "windows/qa/r15.cjs",
+      "sha256": "102d94ad396736ea9179076275ffab69288cd5639ccd33ec887c4409550005c0"
     },
     {
-      "path": "windows/qa/verify-master-t4.py",
-      "sha256": "d5c93131487c91a92338db8bbd8b630872451b18e2c157da3e408288bcb76a3c"
+      "path": "windows/qa/verify-r15.py",
+      "sha256": "2c2d02e56ced2b5175c4620443da53209a0618a94e520bf11eea6d43c33d05f2"
     },
     {
       "path": "windows/qa/run-edge.cjs",
-      "sha256": "5bdc81d424fc49958e2b757a81640b970eff8a77e81155429e211c553813e6e1"
-    },
-    {
-      "path": "test/verify-r13.py",
-      "sha256": "68d3e155df152ed2177720a91c570bb2171ee81d85a50764d2029ace8725fbbf"
-    },
-    {
-      "path": "test/verify-r10-abc.py",
-      "sha256": "1faad966b593213bc81f7cf8d5a4b3051af8ebaa889bd02d5651fe6bc60cfbf6"
-    },
-    {
-      "path": "test/verify-r08-export.py",
-      "sha256": "e3429279dba5483309240d6c49a9984cbe009895f263e3721cd3538e701d7876"
+      "sha256": "55508bfbe88af6ee36c5eaa998f5b5944ae124ceab1dafdda981ffa2a0f2b4f6"
     },
     {
       "path": "excel/05_Carga.xlsx",
       "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a"
     },
     {
-      "path": "CIERRE_T1_R06.xlsx",
-      "sha256": "bea8190e4fd190a93d8327ad4d2645e3b93a86bb74ece1c96f67735d3eb2730f"
-    },
-    {
-      "path": "R08_ESPERADOS.json",
-      "sha256": "88e59a3a24906cfea9869bf11410cf3cce6d69ce3cc6007da1f2655c9ca830e7"
-    },
-    {
-      "path": "REYNA_Maestro_SEGUNDO_CASO_2028.xlsx",
-      "sha256": "2b179227bb7194faa3783a853c90f9d82fb5a317e433ba54d67489677b9a5521"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T1.xlsx",
-      "sha256": "bea8190e4fd190a93d8327ad4d2645e3b93a86bb74ece1c96f67735d3eb2730f"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T2.xlsx",
-      "sha256": "0d262e9f1cea42db113a4a5b4553e136630dbff69b388b8b15057bf2d68fd06b"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T3.xlsx",
-      "sha256": "eb232ff674fff830392712fad19d43f07b690bfbe6082a92e9fc731d7b4b9632"
-    },
-    {
-      "path": "fixtures_r10q/CIERRE_T4.xlsx",
-      "sha256": "447a662b15acae6ba8bd948e19aff529f9bf8b0af1b3ea33b8dcdeb7732c1696"
+      "path": "test/fixtures/r15/invalido.xlsx",
+      "sha256": "d63a5c65cdc8d396acfc4ff9c85d373378e8efce18178797fa501dba4c6914ef"
     }
   ]
 }

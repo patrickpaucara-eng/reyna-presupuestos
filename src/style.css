@@ -25,3 +25,9 @@
  body[data-print-r08="1"] #r08-report th,body[data-print-r08="1"] #r08-report td{padding:4px 6px}
  body[data-print-r08="1"] #r08-report td:last-child{min-width:0}
 }
+
+#r15-guide{margin:18px 0;max-width:960px}
+#r15-guide input{max-width:14rem}
+#r15-guide .tablebox{margin-bottom:8px}
+#r15-guide #r15-help{margin:3px 0 7px}
+@media print{#r15-guide form,#r15-guide [role="alert"]{display:none!important}}

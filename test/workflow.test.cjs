@@ -89,7 +89,7 @@ test('exact offline build: real compressed XLSX, 12 monthly balances, scenario, 
 });
 test('wrong file / corrupt ZIP and different backup are rejected without overwriting working state',async()=>{
  const x=setup(),{ids,evalJS}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  const before=evalJS('JSON.stringify(state.base)');
  for(const f of [file('not zip','a.xlsx'),file(fs.readFileSync(fixture).subarray(0,300),'a.xlsx'),file('x','bad.csv')]){
   await ids.xlsx.onchange({target:{files:[f]}});
@@ -118,7 +118,7 @@ test('embedded demo is the workbook; annual/quarter/DuPont/risk do not mutate th
  const x=setup(),{ids,evalJS}=x;
  await ids.xlsx.onchange({target:{files:[file(fs.readFileSync(fixture),'05_Carga.xlsx')]}});
  const input=evalJS('JSON.stringify(state.data.tables)'), baseline=evalJS('JSON.stringify(state.base)');
- ids.demo.onclick();
+ await ids.demo.onclick();
  assert.equal(evalJS('JSON.stringify(state.data.tables)'),input);
  assert.equal(evalJS('JSON.stringify(state.base)'),baseline);
  ids.year='';ids['year-units'].value='3';ids['year-price'].value='2';ids['year-mp'].value='5';
@@ -152,7 +152,7 @@ test('embedded demo is the workbook; annual/quarter/DuPont/risk do not mutate th
 });
 test('native XLSX exports can be read with openpyxl and preserve numeric evidence',async()=>{
  const x=setup(),{ids,output}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  ids['export08'].onclick();assert.ok(output.has('08_Proyecciones_REYNA.xlsx'));
  ids['year-units'].value='3';ids['year-price'].value='2';ids['year-mp'].value='5';ids.forecast.onsubmit({preventDefault(){}});
  ids['abc-demo'].onclick();ids.abc.onsubmit({preventDefault(){}});
@@ -178,9 +178,9 @@ test('native XLSX exports can be read with openpyxl and preserve numeric evidenc
   }
  }
 });
-test('energy OLS identifies known slope, rejects no x variation and predicts exact planned volumes',()=>{
+test('energy OLS identifies known slope, rejects no x variation and predicts exact planned volumes',async()=>{
  const x=setup(),{ids,evalJS}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  const r=evalJS('historyRegression(state.data.history)');
  const hist=JSON.parse(evalJS('JSON.stringify(state.data.history)'));
  const expected=spawnSync('python',['-c','import json, statistics, sys; h=json.load(sys.stdin); print(json.dumps(statistics.linear_regression([r["unidades_producidas"] for r in h],[r["energia_s"] for r in h])))'],{input:JSON.stringify(hist),encoding:'utf8'});
@@ -198,7 +198,7 @@ test('energy OLS identifies known slope, rejects no x variation and predicts exa
 });
 test('two-lot driver costing reconciles every cost pool and persists without changing the plan',async()=>{
  const x=setup(),{ids,evalJS}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  const baseline=evalJS('JSON.stringify(state.base)');
  ids['abc-demo'].onclick();ids.abc.onsubmit({preventDefault(){}});
  const r=evalJS('state.lotAllocation.result');
@@ -216,9 +216,9 @@ test('two-lot driver costing reconciles every cost pool and persists without cha
  assert.equal(copy.evalJS('JSON.stringify(state.lotAllocation)'),evalJS('JSON.stringify(state.lotAllocation)'));
  assert.equal(copy.evalJS('JSON.stringify(state.base)'),baseline);
 });
-test('three fixed alternatives order financial results and all graphics reconcile without changing approved base',()=>{
+test('three fixed alternatives order financial results and all graphics reconcile without changing approved base',async()=>{
  const x=setup(),{ids,evalJS}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  const original=evalJS('JSON.stringify(state.base)');
  const [down,base,up]=evalJS('presetComparison(state.data)');
  assert.deepEqual([down.name,base.name,up.name],['Pesimista','Base','Optimista']);
@@ -244,7 +244,7 @@ function saveRevision(x,name,q,sales,cogs){
 }
 test('quarterly history saves T1/T2, creates stable same-quarter revision, keeps base and exports history',async()=>{
  const x=setup(),{ids,evalJS,output}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  const base=evalJS('JSON.stringify(state.base)');
  evalJS('Date.now=()=>1730000000000');
  saveRevision(x,'T1 inicial',1,42000,30000);
@@ -299,7 +299,7 @@ test('quarterly history saves T1/T2, creates stable same-quarter revision, keeps
 });
 test('historical quarters reject negative, invalid, decreasing and tampered states without alteration',async()=>{
  const x=setup(),{ids,evalJS,output}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  saveRevision(x,'T1 válidos',1,42000,30000);
  saveRevision(x,'T2 válidos',2,105000,73000);
  const history=evalJS('JSON.stringify(state.revisions)');
@@ -339,8 +339,8 @@ test('authentic unmodified REV2 file restores draft and exact baseline without i
  saveRevision(x,'T1 importado REV2',1,42000,30000);
  assert.equal(x.evalJS('state.selectedRevision'),'R001');
 });
-test('independent Decimal oracle agrees and same-quarter comparison refuses a different quarter',()=>{
- const x=setup(),{ids,evalJS}=x;ids.demo.onclick();
+test('independent Decimal oracle agrees and same-quarter comparison refuses a different quarter',async()=>{
+ const x=setup(),{ids,evalJS}=x;await ids.demo.onclick();
  const oracle=require('./fixtures/oraculo_trimestral_2027.json'), expected=oracle.revisiones;
  for(const r of expected)saveRevision(x,r.id_fixture,r.trimestre,Number(r.acumulado_real_simulado.ventas_s),Number(r.acumulado_real_simulado.costo_ventas_s));
  assert.equal(evalJS('state.revisions.length'),3);
@@ -359,7 +359,7 @@ function actualInput(x,baseFile,buffer){
 }
 test('R04 real Excel prefills T1/T2 using cutoff and saves only on explicit user action',async()=>{
  const x=setup(),{ids,evalJS}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  const base=evalJS('JSON.stringify(state.base)');
  const f='Cierre_Real_ENVAPACK.xlsx';
  ids['quarter-no'].value='1';
@@ -390,7 +390,7 @@ test('R04 real Excel prefills T1/T2 using cutoff and saves only on explicit user
 });
 test('R04 workbook rejects invalid files, incompatible dates and unavailable cutoff without touching draft/history',async()=>{
  const x=setup(),{ids,evalJS}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  saveRevision(x,'T1 ya guardado',1,42000,30000);
  ids['quarter-no'].value='2';ids['actual-sales'].value='12345';ids['actual-cogs'].value='9876';
  const baseline=evalJS('JSON.stringify([state.base,state.revision,state.revisions])');
@@ -504,7 +504,7 @@ test('R05 complete versions freeze distinct 12-month plans, open copies and reco
 });
 test('R05 rejects duplicates, dissimilar versions, tampered loads and replacement of active portfolios',async()=>{
  const x=setup(),{ids,evalJS,output}=x;
- ids.demo.onclick();snap(x,'Presupuesto Válido');
+ await ids.demo.onclick();snap(x,'Presupuesto Válido');
  const first=evalJS('JSON.stringify(state.profiles)');
  snap(x,'  presupuesto válido  ');
  assert.match(ids.notice.textContent,/Ya existe/);
@@ -651,12 +651,16 @@ test('R06 JSON partial, tampered origins, incomplete and unbalanced periods are 
  assert.equal(Number(ids['actual-sales'].value),42000);
  assert.equal(Number(ids['actual-cogs'].value),30000);
  assert.equal(get(),before);
- // A successful new case invalidates a stale close for the former source.
- ids.demo.onclick();
+ // The genuine embedded Excel clears stale views; a mismatched hash still fails.
+ await ids.demo.onclick();
+ assert.equal(evalJS('state.rolling'),null);
+ const wrongBase={...closed,base_sha256:'0'.repeat(64)};
+ await ids['r06-close'].onchange({target:{files:[file(JSON.stringify(wrongBase),'cierre.json')]}});
+ assert.match(ids.notice.textContent,/huella del Excel/);
  assert.equal(evalJS('state.rolling'),null);
  await ids['r06-close'].onchange({target:{files:[file(JSON.stringify(closed),'cierre.json')]}});
- assert.match(ids.notice.textContent,/presupuesto|Carga primero/);
- assert.equal(evalJS('state.rolling'),null);
+ assert.match(ids.notice.textContent,/Pronóstico integral calculado/);
+ assert.equal(evalJS('state.rolling.cutoff'),'2027-03');
 });
 
 test('R07 actual plan XLSX: six pools, independent figures, split changes only lot allocation, persisted across reopen',async()=>{
@@ -715,7 +719,7 @@ test('R07 actual plan XLSX: six pools, independent figures, split changes only l
 });
 test('R07 standalone backup cannot add duplicate cost; missing optional analytical drivers preserves legacy use and compatibility',async()=>{
  const x=setup(),{ids,evalJS,output}=x;
- ids.demo.onclick();
+ await ids.demo.onclick();
  ids['abc-demo'].onclick();
  for(const id of ['r07-admin-a','r07-admin-b','r07-sales-a','r07-sales-b','r07-capital-a','r07-capital-b'])ids[id].value='';
  ids.abc.onsubmit({preventDefault(){}});
@@ -969,9 +973,10 @@ test('R11 rejects duplicate, old, skipped, missing, unbalanced, changed prior an
  await qopen(x,qload('T2'));
  const t2=current();await qopen(x,qload('T1'));
  assert.match(ids['r10q-status'].textContent,/anterior/);assert.equal(current(),t2);
- ids.demo.onclick();assert.equal(x.evalJS('r10qActive===null'),true);
- await qopen(x,qload('T2'));assert.match(ids['r10q-status'].textContent,/Excel original/);
+ await ids.demo.onclick();assert.equal(x.evalJS('r10qActive===null'),true);
+ await qopen(x,{...qload('T2'),base_sha256:'0'.repeat(64)});assert.match(ids['r10q-status'].textContent,/huella del Excel original/);
  assert.equal(x.evalJS('r10qActive===null'),true);
+ await qopen(x,qload('T2'));assert.equal(x.evalJS('r10qActive.close.cutoff'),'2027-06');
 });
 test('R11 perturbations separate cash/cost and working capital: collection is not sales; CIF not counted twice',async()=>{
  const x=await r06Prepare();
@@ -1136,4 +1141,64 @@ test('R13 serial T1→T4 reopens exact closed December, forbids overwriting whil
  assert.match(next.ids.notice.textContent,/pestaña nueva/);
  assert.equal(next.evalJS('JSON.stringify([state.data,state.base,r10qActive])'),old);
  if(process.env.REYNA_R13_EXPORT==='1')fs.writeFileSync(path.join(here,name),buffer);
+});
+
+test('R15 novice path uses one real embedded XLSX parse, a quick price change, then saves and reopens the master',async()=>{
+ const x=setup(),{ids,evalJS,output}=x;
+ evalJS('globalThis.calledExample=0;const observedParse=parseXlsx;parseXlsx=async(...args)=>{calledExample++;return await observedParse(...args);};');
+ assert.equal(evalJS('state.data'),null);
+ await ids.demo.onclick();
+ assert.equal(evalJS('calledExample'),1);
+ assert.equal(evalJS('state.r06BaseFileSha'),evalJS('R15_DEMO_XLSX_SHA'));
+ assert.equal(evalJS('r13Plan.sha'),evalJS('R15_DEMO_XLSX_SHA'));
+ const filebytes=fs.readFileSync(fixture);
+ assert.equal(evalJS('r13Hex(r13Plan.bytes)'),filebytes.toString('hex'));
+ assert.equal(evalJS('state.data.company.nombre'),'ENVAPACK DEMO');
+ assert.match(ids.notice.textContent,/Ejemplo sintético integrado.*correctamente/);
+ assert.equal(ids.screen2.hidden,false);assert.equal(ids.go2.attrs['aria-current'],'step');
+ const b=evalJS('JSON.stringify(state.base)');
+ ids['r15-driver'].value='price';ids['r15-change'].value='-5';ids['r15-quick'].onsubmit(r13Prevent);
+ assert.equal(evalJS('state.adjustment.price'),-5);
+ assert.equal(evalJS('state.adjustment.material'),0);
+ nearly(evalJS('aggregate(state.scenario).profit'),43725.78172925667);
+ nearly(evalJS('aggregate(state.scenario).cash'),44588.37300889);
+ assert.match(ids['r15-quick-result'].children[0].textContent,/El presupuesto original no cambió/);
+ assert.equal(ids['r15-quick-error'].hidden,true);
+ assert.equal(evalJS('JSON.stringify(state.base)'),b);
+ ids['simGo'].onclick();ids['r13-name'].value='R15_Ejemplo_Guiado';await ids['r13-save'].onclick();
+ const name='REYNA_Maestro_R15_Ejemplo_Guiado.xlsx', m=Buffer.from(await output.get(name).arrayBuffer()),y=setup();
+ await y.ids['r13-input'].onchange({target:{files:[file(m,name)]}});
+ assert.match(y.ids.notice.textContent,/Maestro recuperado/);
+ assert.equal(y.evalJS('JSON.stringify(state.scenario)'),evalJS('JSON.stringify(state.scenario)'));
+ assert.equal(y.evalJS('r13Hex(r13Plan.bytes)'),filebytes.toString('hex'));
+ assert.equal(y.ids['r15-driver'].value,'price');assert.equal(y.ids['r15-change'].value,-5);
+ if(process.env.REYNA_R15_SAVE==='1')fs.writeFileSync(path.join(here,name),m);
+});
+test('R15 malformed files and invalid cartón change recover safely; input error explains retry and keeps previous outputs',async()=>{
+ const x=setup(),{ids,evalJS}=x;
+ await ids.xlsx.onchange({target:{files:[file('malformed','invalido.xlsx')]}});
+ assert.match(ids.notice.textContent,/No se pudo cargar.*Probar con datos de ejemplo/);
+ assert.equal(evalJS('state.data'),null);
+ await ids.demo.onclick();
+ const original=evalJS('JSON.stringify(state.base)');
+ ids['r15-driver'].value='material';ids['r15-change'].value='10';ids['r15-quick'].onsubmit(r13Prevent);
+ assert.equal(evalJS('state.adjustment.price'),0);assert.equal(evalJS('state.adjustment.material'),10);
+ nearly(evalJS('state.scenario[0].mp'),5775);
+ const prior=evalJS('JSON.stringify(state.scenario)');
+ ids['r15-change'].value='105';ids['r15-quick'].onsubmit(r13Prevent);
+ assert.equal(ids['r15-quick-error'].hidden,false);
+ assert.match(ids['r15-quick-error'].textContent,/resultado anterior/);
+ assert.equal(evalJS('JSON.stringify(state.scenario)'),prior);
+ await ids.xlsx.onchange({target:{files:[file('malformed','invalido.xlsx')]}});
+ assert.match(ids.notice.textContent,/Se conservó el presupuesto anterior/);
+ assert.equal(evalJS('JSON.stringify(state.scenario)'),prior);
+ ids['r15-change'].value='0';ids['r15-quick'].onsubmit(r13Prevent);
+ assert.equal(ids['r15-quick-error'].hidden,true);
+ assert.match(ids['r15-quick-result'].children[0].textContent,/Se restauró/);
+ assert.equal(evalJS('JSON.stringify(state.base)'),original);
+ assert.equal(evalJS('JSON.stringify(state.scenario)'),original);
+ await r13Load(x,fixture,'Mi_plan.xlsx','xlsx');
+ assert.equal(evalJS('state.source'),'Excel importado');
+ assert.equal(evalJS('r13Plan.name'),'Mi_plan.xlsx');
+ assert.equal(evalJS('JSON.stringify(state.base)'),original);
 });

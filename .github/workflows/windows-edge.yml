@@ -1,7 +1,7 @@
-name: R13 Windows master and offline evidence
+name: R15 Windows first-use and offline master acceptance
 on:
   push:
-    branches: [qa/r13-windows-only]
+    branches: [qa/r15-windows-only]
 
 concurrency:
   group: reyna-windows-serial-r10-r12
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           $f = Get-Content windows/qa/freeze.json -Raw | ConvertFrom-Json
-          if ($f.stage -notmatch '^r13$' -or $env:GITHUB_REF_NAME -ne ("qa/" + $f.stage + "-windows-only")) { throw 'Wrong QA branch.' }
+          if ($f.stage -notmatch '^r15$' -or $env:GITHUB_REF_NAME -ne ("qa/" + $f.stage + "-windows-only")) { throw 'Wrong QA branch.' }
           if ($f.entry.path -cne 'dist/Presupuestos.html' -or $f.entry.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing exact HTML freeze.' }
           foreach ($p in @($f.entry) + @($f.inputs)) {
             if ($p.path -notmatch '^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\.(html|json|xlsx|py|cjs)$' -or $p.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Invalid fixture in freeze.' }

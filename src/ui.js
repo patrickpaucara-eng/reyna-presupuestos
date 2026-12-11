@@ -64,6 +64,7 @@ function renderDetails(){
  $('detail').append(warnings);renderLots(true);
 }
 function renderComparison(){
+ r15QuickView();
  const b=aggregate(state.base),s=aggregate(state.scenario),x=state.adjustment;
  const summary=make('p','Materia prima: '+pct(x.material/100)+' · Precio de venta: '+pct(x.price/100)+' · Meses con alertas: '+int(s.risky)+' de '+int(s.months));
  const rows=[['Ventas',money(b.sales),money(s.sales),money(s.sales-b.sales)],['Utilidad neta',money(b.profit),money(s.profit),money(s.profit-b.profit)],['Margen neto',pct(b.margin),pct(s.margin),b.margin===null||s.margin===null?'No aplica':moneyFmt.format((s.margin-b.margin)*100)+' p.p.'],['Caja al cierre',money(b.cash),money(s.cash),money(s.cash-b.cash)]];
@@ -94,7 +95,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
 function applyWorking(working,source,profileOrigin=null){
  clearActualInput();
  Object.assign(state,working,{source,profileOrigin});
- r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();
+ r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();r15ResetGuide();
  const {adjustment,annual,revision:active}=working;
  const selectedRevision=working.revisions.find(r=>r.id===working.selectedRevision);
  $('material').value=adjustment.material;$('price').value=adjustment.price;
@@ -121,7 +122,7 @@ function exportCsv(){
 }
 for(const i of [1,2,3])$('go'+i).onclick=()=>{status('');show(i);};
 $('demo').onclick=()=>{opened++;try{load(DEMO,'Caso sintético integrado');}catch(e){status(e.message,true);}};
-$('xlsx').onchange=async({target})=>{
+$('xlsx').onchange=async({target,demo=false})=>{
  const file=target.files[0];if(!file)return;
  const ticket=++opened;target.value='';status('Leyendo el Excel sin conexión…');
  try{
@@ -133,8 +134,8 @@ $('xlsx').onchange=async({target})=>{
    try{baseHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');}
    catch(_e){}
   }
-  if(ticket===opened){load(tables,'Excel importado');state.r06BaseFileSha=baseHash;}
- }catch(e){if(ticket===opened)status('No se pudo cargar. '+e.message,true);}
+  if(ticket===opened){load(tables,demo?'Ejemplo sintético integrado (Excel exacto)':'Excel importado');state.r06BaseFileSha=baseHash;}
+ }catch(e){if(ticket===opened)status('No se pudo cargar. '+e.message+' '+(state.data?'Se conservó el presupuesto anterior. Elige otro archivo.':'Elige otro Excel o pulsa «Probar con datos de ejemplo».'),true);}
 };
 $('reopen').onchange=async({target})=>{
  const file=target.files[0];if(!file)return;

@@ -5,12 +5,28 @@
 <body><header class="top"><div><div class="brand">R <span>REYNA</span></div><div class="label">PRESUPUESTO MAESTRO • PILOTO ACADÉMICO</div></div><span class="badge">Sin conexión</span></header>
 <main><nav aria-label="Flujo principal"><button id="go1" aria-current="step">1 · Cargar Excel</button><button id="go2" disabled>2 · Ver presupuesto</button><button id="go3" disabled>3 · Simular y exportar</button></nav>
 <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
-<section id="screen1"><p class="eyebrow">PASO 1 / 3</p><h1>Empieza con tu información</h1><p>Carga una plantilla Excel o prueba con una empresa de cartón completamente ficticia. Tus archivos no salen de este equipo.</p>
-<div class="grid"><article class="card"><h2>Cargar Excel</h2><p>Usa un archivo .xlsx con las hojas Empresa, Plan, Histórico (pestaña Historico), Apertura y Políticas (pestaña Politicas).</p><label for="xlsx">Seleccionar archivo .xlsx</label><input id="xlsx" type="file" accept=".xlsx"><details><summary>Ver campos requeridos</summary><div id="schema"></div></details></article><article class="card"><h2>Probar con un ejemplo</h2><p>ENVAPACK DEMO fabrica cajas de cartón. El ejemplo incluye ventas, dos actividades de producción y un saldo de apertura.</p><button id="demo" class="primary">Cargar caso de demostración</button></article><article class="card"><h2>Reabrir un trabajo</h2><p>Continúa a partir de un respaldo guardado en el equipo.</p><label for="reopen">Seleccionar respaldo .json</label><input id="reopen" type="file" accept=".json"></article></div><!-- R13-MASTER OPEN -->
+<section id="screen1"><p class="eyebrow">PASO 1 / 3</p><h1>Empieza con tu información</h1><p>Elige un ejemplo listo o abre tu Excel. Tus archivos no salen de este equipo.</p>
+<div class="grid"><article class="card"><h2>Probar sin preparar archivos</h2><p>Abre el Excel de una fábrica ficticia de cajas. Prueba un cambio de precio o de costo del cartón. No se necesita Internet.</p><button id="demo" class="primary" type="button">Probar con datos de ejemplo</button></article><article class="card"><h2>Cargar mi Excel</h2><p>Usa un archivo .xlsx con las hojas Empresa, Plan, Histórico (pestaña Historico), Apertura y Políticas (pestaña Politicas).</p><label for="xlsx">Elegir mi archivo .xlsx</label><input id="xlsx" type="file" accept=".xlsx"><details><summary>Ver campos requeridos</summary><div id="schema"></div></details></article><article class="card"><h2>Reabrir un trabajo</h2><p>Continúa a partir de un respaldo guardado en el equipo.</p><label for="reopen">Seleccionar respaldo .json</label><input id="reopen" type="file" accept=".json"></article></div><!-- R13-MASTER OPEN -->
 <article class="card"><h2>Reabrir maestro académico Excel</h2><p>Recupera un solo caso con fuentes originales. Se recalculan los estados y se verifican las hojas de resultados. Usa una pestaña nueva para no reemplazar otro caso.</p><label for="r13-input">Maestro REYNA (.xlsx)</label><input type="file" id="r13-input" accept=".xlsx"></article>
 <!-- R13-MASTER END OPEN -->
 </section>
-<section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" class="primary">Simular un cambio</button></div><div id="monthly"></div><details id="graphics-panel"><summary>Cuatro gráficos del presupuesto base</summary><div id="graphics" class="charts"></div></details><div id="detail"></div>
+<section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" type="button">Más análisis y guardado</button></div>
+<!-- R15 QUICK START -->
+<section id="r15-guide" class="card" aria-labelledby="r15-guide-title"><h2 id="r15-guide-title">Prueba un cambio</h2>
+<p>Compara una decisión con el presupuesto original. Puedes cambiar el precio o el costo del cartón.</p>
+<form id="r15-quick" class="compact" novalidate>
+<label for="r15-driver">¿Qué quieres cambiar?</label>
+<select id="r15-driver"><option value="price">Precio de venta</option><option value="material">Costo del cartón (materia prima)</option></select>
+<label for="r15-change">Cambio porcentual (%)</label>
+<p id="r15-help" class="evidence">Ejemplo: escribe −5 para bajar 5% o 10 para subir 10%.</p>
+<input id="r15-change" type="number" step="any" min="-100" max="100" aria-describedby="r15-help" placeholder="Ejemplo: −5" required>
+<button type="submit" class="primary">Ver qué cambia</button>
+</form>
+<p id="r15-quick-error" role="alert" class="warn" hidden></p>
+<div id="r15-quick-result" aria-live="polite"></div>
+</section>
+<!-- R15 QUICK END -->
+<div id="monthly"></div><details id="graphics-panel"><summary>Cuatro gráficos del presupuesto base</summary><div id="graphics" class="charts"></div></details><div id="detail"></div>
 <details id="abc-panel"><summary>Costeo por actividades: dos lotes del mismo producto</summary>
 <p>Divide la producción del mes seleccionado en dos lotes. El Excel del plan fija las bolsas de costos. Reparte corte y armado por sus minutos, y la depreciación por unidades. Este ejercicio no modifica el inventario ni el presupuesto.</p>
 <form id="abc" class="card compact" novalidate>

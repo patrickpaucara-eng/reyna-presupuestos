@@ -70,7 +70,7 @@ async function main(htmlArg, freezeArg) {
   const workbook=path.resolve('excel/05_Carga.xlsx'), proof=path.resolve(process.env.REYNA_QA_PROOF||'pilot-qa-output');
   const rootDir=path.resolve(__dirname,'../..');
   const sha = async file => createHash('sha256').update(await fs.readFile(file)).digest('hex');
-  assert.match(freeze.stage,/^r1[0123]$/);
+  assert.match(freeze.stage,/^r1[01235]$/);
   if(process.env.GITHUB_REF_NAME) assert.equal(process.env.GITHUB_REF_NAME,"qa/"+freeze.stage+"-windows-only");
   const hash=await sha(html), fixtureHash=await sha(workbook);
   assert.equal(hash,freeze.entry.sha256);
@@ -118,13 +118,11 @@ async function main(htmlArg, freezeArg) {
     assert.equal(initial.firstVisible, true);
     assert.equal(initial.type, 'file');
 
-    // Browser-native file picker backend attaches the exact on-disk fixture, not a fake DOM event.
-    await client.call('DOM.enable');
-    const {root} = await client.call('DOM.getDocument');
-    const {nodeId} = await client.call('DOM.querySelector', {nodeId: root.nodeId, selector:'#xlsx'});
-    assert.ok(nodeId, 'Browser file chooser missing');
-    await client.call('DOM.setFileInputFiles', {nodeId, files:[workbook]});
-
+    // Exact first-use trajectory, no browser-native file selection before this callback.
+    assert.equal(freeze.entry_mode,'example');
+    await client.evaluate("(() => {window.__reynaExampleParses=0;const original=parseXlsx;parseXlsx=async (...a)=>{window.__reynaExampleParses++;return await original(...a);};return true;})()");
+    await client.evaluate("document.querySelector('#demo').click(); true");
+    await poll(()=>client.evaluate('Boolean(r13Plan)'), 'Embedded XLSX and original retained');
     const shown = await poll(() => client.evaluate(`(() => {
       const notice=document.querySelector('#notice');
       if(notice?.dataset.error === 'true') return {error:notice.textContent};
@@ -135,7 +133,7 @@ async function main(htmlArg, freezeArg) {
     })()`), 'XLSX imported in the browser');
     assert.equal(shown.error, undefined);
     assert.match(shown.company, /ENVAPACK DEMO/);
-    assert.match(shown.source, /Excel importado/);
+    assert.match(shown.source, /Ejemplo sintético integrado/);
     assert.equal(shown.rows.length, 12);
     const value = text => Number(text.replace(/[^\d.-]/g, ''));
     assert.equal(shown.rows[0][0], '2027-01');
