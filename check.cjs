@@ -84,6 +84,15 @@ async function main(){
   assert.deepEqual(report.cuts.map(x=>[x[1],x[2].toFixed(2)]),[[3,'48123.68'],[6,'49856.86'],[9,'48350.13'],[12,'46954.76']]);
   assert.deepEqual(report.results.map(x=>x[1].toFixed(2)),['97415.66','147854.33','198293.01']);
   assert.deepEqual(report.recortes,[35,145,225]);assert.equal(report.prove.toFixed(2),'289.93');assert.equal(report.valid,true);
+  await client.evaluate("document.querySelector('#o02-demo').click();true");
+  await poll(()=>client.evaluate('Boolean(o02?.models?.length===2)'), 'Two O02 scenarios');
+  const o02check=await client.evaluate('JSON.stringify(o02.models.map(v=>[v.months.length,v.annual.cash,v.months.every(m=>m.gap===0&&m.products.length===2)]))');
+  const o02rows=JSON.parse(o02check);assert.deepEqual(o02rows[0],[12,9899879,true]);assert.equal(o02rows[1][0],12);assert.equal(o02rows[1][2],true);assert.notEqual(o02rows[0][1],o02rows[1][1]);
+  report.o02=o02rows;
+  await client.evaluate("document.querySelector('#oria-ejemplo').click();true");
+  await poll(()=>client.evaluate('Boolean(oriaResult?.model)'), 'O01 decision screen');
+  const o01=JSON.parse(await client.evaluate('JSON.stringify([oriaResult.model.n,oriaResult.model.annual.length,oriaResult.model.options.length])'));
+  assert.deepEqual(o01,[9,3,4]);report.o01=o01;
   assert.equal(client.errors.length,0);assert.equal(client.network.length,0);
   report.commit=process.env.GITHUB_SHA;report.browser='Microsoft Edge headless Windows';
   await fs.writeFile('OBSERVADO.json',JSON.stringify(report,null,2));console.log(report);

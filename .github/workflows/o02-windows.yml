@@ -1,7 +1,7 @@
-name: REYNA MN02 copia exacta en Windows
+name: REYNA MN02 O02 exacto en Windows
 on:
   push:
-    branches: [qa/mn02-copia-20261211]
+    branches: [qa/mn02-o02-4560943-20261211]
 permissions:
   contents: read
 jobs:
@@ -16,8 +16,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          $exeSha='0f5ecf5c40aa88129464a995514b52e1523d7902b4779e313e6afb7059fbab63'
-          $htmlSha='a90f65e853d153ca3a776a1eb07151b0d74da2437a78919ad9a5ceb48141fdb3'
+          $exeSha='4560943423599d62afb6eee1bdb0f84178506885817ffc8a56527fc280d9981a'
+          $htmlSha='8d8b3bb23a42a24d30ee7854e0de98fb78b6696e9dba2305a9695fd4f1734d72'
           $source=[IO.File]::OpenRead((Join-Path $pwd 'exe.gz'))
           $gzip=[IO.Compression.GZipStream]::new($source,[IO.Compression.CompressionMode]::Decompress)
           $out=[IO.File]::Create((Join-Path $pwd 'ReynaPresupuestos.exe'))
