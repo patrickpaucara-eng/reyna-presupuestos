@@ -1,7 +1,7 @@
-name: REYNA Universal U05 exacto en Windows
+name: REYNA Universal U06 exacto en Windows
 on:
   push:
-    branches: [qa/universal-u05-59db9d1-20261211]
+    branches: [qa/universal-u06-85786e0-20261211]
 permissions:
   contents: read
 jobs:
@@ -16,8 +16,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
-          $exeSha='59db9d1ca8c03396ff178597273cb0124f7e9c54cb22d329e3b93cced55a9cd5'
-          $htmlSha='7490ab488dbd45cc4fcb3697f50f34f6c5f66934669e6514571438f285f0f485'
+          $exeSha='85786e05686e9187d85a6275a697857e2cc23449f71f0b2758f6849f3586bf74'
+          $htmlSha='885ff044bbb6ac53fef6721ceb180503d7113e123ed252dce5565da7b29ab72b'
           $source=[IO.File]::OpenRead((Join-Path $pwd 'exe.gz'))
           $gzip=[IO.Compression.GZipStream]::new($source,[IO.Compression.CompressionMode]::Decompress)
           $out=[IO.File]::Create((Join-Path $pwd 'ReynaPresupuestos.exe'))

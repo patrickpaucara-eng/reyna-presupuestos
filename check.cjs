@@ -58,7 +58,7 @@ class Cdp {
     });
   }
   async evaluate(expression) {
-    const reply = await this.call('Runtime.evaluate', {expression, returnByValue: true});
+    const reply = await this.call('Runtime.evaluate', {expression, returnByValue: true, awaitPromise: true});
     if (reply.exceptionDetails) throw new Error(reply.exceptionDetails.text);
     return reply.result.value;
   }
@@ -75,22 +75,17 @@ async function main(){
   const ws=await poll(async()=>(await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(x=>x.type==='page').webSocketDebuggerUrl,'Edge tab');
   client=new Cdp(ws);await client.ready();await client.call('Runtime.enable');await client.call('Network.enable');await client.call('Network.setBlockedURLs',{urls:['http://*','https://*']});
   await client.call('Page.navigate',{url:pathToFileURL(path.resolve('Presupuestos.html')).href});
-  await poll(()=>client.evaluate("Boolean(document.querySelector('#prof')&&document.readyState==='complete')"),'App boot');
-  const profiles=[];
-  for(const key of ['ENVAPACK','ANDINA','SERVITEC']){
-   await client.evaluate("document.querySelector('button[data-id="+key+"]').click();true");
-   const calc=JSON.parse(await client.evaluate('JSON.stringify([current.budget.months.length,current.budget.months.every(m=>m.gap===0),current.budget.annual.cash,current.budget.annual.profit,current.budget.annual.inventory])'));
-   profiles.push([key,...calc]);
-  }
-  assert.deepEqual(profiles,[['ENVAPACK',12,true,9899879,9653191,280417],['ANDINA',12,true,10038000,9677714,555714],['SERVITEC',12,true,7170900,6744000,0]]);
-  await client.evaluate("document.querySelector('button[data-ledger=COM-DEMO]').click();true");
-  assert.equal(await client.evaluate('ledgerResult.statements.balance.assetsMinusClaims'),0);
-  assert.equal(await client.evaluate('ledgerResult.statements.cash.closing'),360000);
-  await client.evaluate("document.querySelector('#d-demo').click();true");
-  assert.equal(await client.evaluate('comp.result.recommended'),'aplazar');
-  await client.evaluate("document.querySelector('#p-test').click();true");
-  await poll(()=>client.evaluate("document.querySelector('#p-status').textContent.includes('Coinciden los siete saldos')"),'U05 seven matches');
-  const report={profiles,ledgerCash:360000,recommendation:'aplazar',pilot:'7/7 matches',networkRequests:client.network.length};
+  await poll(()=>client.evaluate("Boolean(document.querySelector('#demo')&&document.readyState==='complete')"),'App boot');
+  await client.evaluate("document.querySelector('#demo').click();true");
+  await poll(()=>client.evaluate("base?.company==='COM-DEMO'"),'U06 single company');
+  const report=JSON.parse(await client.evaluate(`(async()=>{
+    const packed=await packMaster(base), restored=await openMaster(packed);
+    return JSON.stringify({company:restored.company,ledger:restored.ledger.company,hypothesis:restored.hypothesis.company,identity:JSON.stringify(base)===JSON.stringify(restored),matches:MaestroUnico.compute(restored).reference.matches,workbookBytes:packed.size,tabs:WBOOK});
+  })()`));
+  assert.deepEqual([report.company,report.ledger,report.hypothesis],['COM-DEMO','COM-DEMO','COM-DEMO']);
+  assert.equal(report.identity,true);assert.equal(report.matches,true);assert(report.workbookBytes>0);
+  assert.deepEqual(report.tabs,['Ficha','Presupuesto','Hechos','Decisiones','Cotejo','Base']);
+  report.networkRequests=client.network.length;
   assert.equal(client.errors.length,0);assert.equal(client.network.length,0);
   report.commit=process.env.GITHUB_SHA;report.browser='Microsoft Edge headless Windows';
   await fs.writeFile('OBSERVADO.json',JSON.stringify(report,null,2));console.log(report);
