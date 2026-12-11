@@ -1,0 +1,48 @@
+name: REYNA MN02 copia exacta en Windows
+on:
+  push:
+    branches: [qa/mn02-copia-20261211]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and start exact delivered EXE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exeSha='0f5ecf5c40aa88129464a995514b52e1523d7902b4779e313e6afb7059fbab63'
+          $htmlSha='a90f65e853d153ca3a776a1eb07151b0d74da2437a78919ad9a5ceb48141fdb3'
+          $source=[IO.File]::OpenRead((Join-Path $pwd 'exe.gz'))
+          $gzip=[IO.Compression.GZipStream]::new($source,[IO.Compression.CompressionMode]::Decompress)
+          $out=[IO.File]::Create((Join-Path $pwd 'ReynaPresupuestos.exe'))
+          try { $gzip.CopyTo($out) } finally { $out.Dispose(); $gzip.Dispose(); $source.Dispose() }
+          if ((Get-FileHash ./ReynaPresupuestos.exe).Hash.ToLowerInvariant() -cne $exeSha) { throw 'Assigned EXE hash mismatch' }
+          $process=Start-Process -FilePath (Resolve-Path ./ReynaPresupuestos.exe) -ArgumentList @('--self-test',$htmlSha,'EXACT_WINDOWS.txt') -PassThru
+          if (!$process.WaitForExit(20000)) { $process.Kill(); throw 'Self-test timed out' }
+          if ($process.ExitCode -ne 0) { throw "Self-test exit $($process.ExitCode)" }
+          $report=Get-Content ./EXACT_WINDOWS.txt -Raw
+          if ($report -notmatch 'PASS: exact Windows EXE' -or $report -notmatch $htmlSha) { throw 'Missing exact self-test proof' }
+          $asm=[Reflection.Assembly]::LoadFile((Resolve-Path ./ReynaPresupuestos.exe).Path)
+          $res=$asm.GetManifestResourceStream('REYNA.Presupuestos.html')
+          if (!$res) { throw 'No embedded HTML' }
+          $dest=[IO.File]::Create((Join-Path $pwd 'Presupuestos.html'))
+          try { $res.CopyTo($dest) } finally { $dest.Dispose(); $res.Dispose() }
+          if ((Get-FileHash ./Presupuestos.html).Hash.ToLowerInvariant() -cne $htmlSha) { throw 'Exact embedded HTML hash mismatch' }
+          Write-Output ("exe.sha256="+$exeSha)
+          Get-Content ./EXACT_WINDOWS.txt
+      - name: Exercise exact HTML with no network in Edge
+        shell: pwsh
+        run: |
+          $env:REYNA_BROWSER = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+            (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
+          ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (!$env:REYNA_BROWSER) { throw 'No installed Edge' }
+          & node check.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Edge case failed' }
