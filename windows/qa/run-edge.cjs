@@ -71,7 +71,7 @@ async function main(htmlArg, freezeArg) {
   const rootDir=path.resolve(__dirname,'../..');
   const sha = async file => createHash('sha256').update(await fs.readFile(file)).digest('hex');
   assert.match(freeze.stage,/^r1[0123]$/);
-  if(process.env.GITHUB_REF_NAME) assert.equal(process.env.GITHUB_REF_NAME,"qa/"+freeze.stage+"-windows-only");
+  if(process.env.GITHUB_REF_NAME) assert.equal(process.env.GITHUB_REF_NAME,"qa/r13-print-only");
   const hash=await sha(html), fixtureHash=await sha(workbook);
   assert.equal(hash,freeze.entry.sha256);
   assert.equal(fixtureHash,'7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a');

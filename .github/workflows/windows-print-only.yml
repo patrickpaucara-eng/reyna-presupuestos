@@ -1,0 +1,71 @@
+name: R13 Edge print on exact frozen Windows artifact
+on:
+  push:
+    branches: [qa/r13-print-only]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: reyna-windows-serial-r10-r12
+  cancel-in-progress: false
+jobs:
+  portable-cross-trial:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch and check exact prior artifact (do not build)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REF_NAME -ne 'qa/r13-print-only') { throw 'Wrong isolated ref' }
+          $source = 'https://api.github.com/repos/patrickpaucara-eng/reyna-presupuestos/actions/artifacts/16526986484/zip'
+          Invoke-WebRequest -Uri $source -Headers @{Authorization=("Bearer " + $env:GH_TOKEN); Accept="application/vnd.github+json";"X-GitHub-Api-Version"="2022-11-28"} -OutFile r11-artifact.zip
+          if ((Get-FileHash r11-artifact.zip).Hash.ToLowerInvariant() -ne '0bafad0b885722b11fa376dc4178dbbf21c05b91babea5ed1779bee9e2c4028a') { throw 'Wrong prior ZIP' }
+          Expand-Archive -LiteralPath r11-artifact.zip -DestinationPath exact-r11
+          $exe = (Get-ChildItem exact-r11 -Recurse -File -Filter ReynaPresupuestos.exe | Select-Object -First 1).FullName
+          $html = (Get-ChildItem exact-r11 -Recurse -File -Filter Presupuestos.html | Select-Object -First 1).FullName
+          if ((Get-FileHash $exe).Hash.ToLowerInvariant() -ne 'b8982b8177290844824fb462e719f6072e13bc8be1d85f1af9b2a44dabf22822') { throw 'Wrong EXE' }
+          if ((Get-FileHash $html).Hash.ToLowerInvariant() -ne 'c1fb3cfe1c2d8cbd5318b3e79c22de4ad367d2b674da2f3e0ac102415ca00964') { throw 'Wrong HTML' }
+          New-Item -ItemType Directory -Force pilot-qa-output | Out-Null
+          $hash='c1fb3cfe1c2d8cbd5318b3e79c22de4ad367d2b674da2f3e0ac102415ca00964'
+          $report = (Join-Path (Resolve-Path pilot-qa-output).Path 'EXE_REUSED_SMOKE.txt')
+          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test',$hash,('"{0}"' -f $report)) -PassThru
+          if(-not $p.WaitForExit(20000) -or $p.ExitCode -ne 0 -or -not (Test-Path $report)) {throw 'Exact reused EXE self-test failed'}
+          $html | Set-Content pilot-qa-output/HTML_PATH_TEMP.txt -Encoding UTF8
+          @('artifact=16526986484','artifact.source.commit=e7f7c1a241bed4695ebcbe449990b0f3ce1f0d0d','exe.sha256=b8982b8177290844824fb462e719f6072e13bc8be1d85f1af9b2a44dabf22822','html.sha256='+$hash,'compile=false') | Set-Content pilot-qa-output/EXE_REUSE_RECEIPT.txt -Encoding UTF8
+      - name: Render exact R13 scoped report and reopen Decision Excel offline
+        shell: pwsh
+        run: |
+          & python -m venv .qa-venv
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot create Python QA environment.' }
+          $env:PATH = ((Resolve-Path .qa-venv/Scripts).Path + [IO.Path]::PathSeparator + $env:PATH)
+          & python -m pip --isolated install --disable-pip-version-check --index-url https://pypi.org/simple --no-deps --require-hashes --only-binary=:all: -r windows/requirements-qa.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned test wheels unavailable.' }
+          $env:REYNA_BROWSER = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+            (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
+          ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+          if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Edge unavailable.' }
+          $env:REYNA_QA_PROOF = (Resolve-Path pilot-qa-output).Path
+          $html = (Get-Content pilot-qa-output/HTML_PATH_TEMP.txt -Raw).Trim()
+          & node windows/qa/run-edge.cjs $html windows/qa/freeze.json 2>&1 | Tee-Object -FilePath pilot-qa-output/EDGE_R13_PRINT.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Exact R13 scoped print did not pass.' }
+      - name: Upload print and Excel proof only, not a new EXE
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: REYNA-R13-PDF-Evidence-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            pilot-qa-output/EXE_REUSED_SMOKE.txt
+            pilot-qa-output/EXE_REUSE_RECEIPT.txt
+            pilot-qa-output/EDGE_R13_PRINT.txt
+            pilot-qa-output/OBSERVADO_r13.json
+            pilot-qa-output/R13_Decision_Edge.pdf
+            pilot-qa-output/R08_Informe_Decision_2027.xlsx
