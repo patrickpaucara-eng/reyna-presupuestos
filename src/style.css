@@ -31,3 +31,6 @@
 #r15-guide .tablebox{margin-bottom:8px}
 #r15-guide #r15-help{margin:3px 0 7px}
 @media print{#r15-guide form,#r15-guide [role="alert"]{display:none!important}}
+
+/* R19 UX TASKS */
+.ux-task-nav{margin:20px 0;gap:12px}.ux-task-nav a{display:inline-flex;padding:9px 12px;border-radius:9px;border:1px solid var(--teal);color:var(--teal);background:#fff;font-weight:700}.ux-task{margin:24px 0 8px;scroll-margin-top:16px}#abc-panel{margin-top:12px}

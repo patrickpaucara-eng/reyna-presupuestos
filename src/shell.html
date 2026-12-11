@@ -11,6 +11,24 @@
 <!-- R13-MASTER END OPEN -->
 </section>
 <section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" type="button">Más análisis y guardado</button></div>
+<details id="abc-panel"><summary>¿De dónde sale este costo?</summary>
+<p>Ve cómo se reparte el costo de fabricación entre dos lotes del mismo producto. El costo por actividades (ABC) usa el trabajo que consumió cada lote, no solo las unidades. El Excel del plan fija las bolsas de costos. Reparte corte y armado por sus minutos, y la depreciación por unidades. Este ejercicio no modifica el inventario ni el presupuesto.</p>
+<form id="abc" class="card compact" novalidate>
+<label for="abc-units">Unidades en lote A (el saldo queda en B)</label><input id="abc-units" type="number" min="1" step="1" required>
+<label for="abc-cut-a">Minutos de corte del lote A</label><input id="abc-cut-a" type="number" min="0" step="0.01" required>
+<label for="abc-cut-b">Minutos de corte del lote B</label><input id="abc-cut-b" type="number" min="0" step="0.01" required>
+<label for="abc-arm-a">Minutos de armado del lote A</label><input id="abc-arm-a" type="number" min="0" step="0.01" required>
+<label for="abc-arm-b">Minutos de armado del lote B</label><input id="abc-arm-b" type="number" min="0" step="0.01" required>
+<fieldset class="r07-drivers"><legend>Gastos del período por lote (opcional)</legend>
+<p>Completa los seis consumos para ver la trazabilidad. Deja todo este bloque vacío si solo quieres repartir la fabricación. Usa 0 cuando un lote no consuma una actividad.</p>
+<label for="r07-admin-a">Documentos administrativos del lote A</label><input id="r07-admin-a" type="number" min="0" max="10000000000" step="1">
+<label for="r07-admin-b">Documentos administrativos del lote B</label><input id="r07-admin-b" type="number" min="0" max="10000000000" step="1">
+<label for="r07-sales-a">Pedidos gestionados del lote A</label><input id="r07-sales-a" type="number" min="0" max="10000000000" step="1">
+<label for="r07-sales-b">Pedidos gestionados del lote B</label><input id="r07-sales-b" type="number" min="0" max="10000000000" step="1">
+<label for="r07-capital-a">Capital financiado del lote A (PEN-día)</label><input id="r07-capital-a" type="number" min="0" max="10000000000" step="0.01">
+<label for="r07-capital-b">Capital financiado del lote B (PEN-día)</label><input id="r07-capital-b" type="number" min="0" max="10000000000" step="0.01">
+</fieldset><div class="buttons"><button id="abc-demo" type="button">Cargar inductores de ejemplo</button><button class="primary" type="submit">Calcular el reparto</button></div></form>
+<div id="abc-output"></div><div id="r07-output"></div><button id="r07-export" type="button" disabled>Exportar trazabilidad ABC a Excel</button></details>
 <!-- R15 QUICK START -->
 <section id="r15-guide" class="card" aria-labelledby="r15-guide-title"><h2 id="r15-guide-title">Prueba un cambio</h2>
 <p>Compara una decisión con el presupuesto original. Puedes cambiar el precio o el costo del cartón.</p>
@@ -27,43 +45,27 @@
 </section>
 <!-- R15 QUICK END -->
 <div id="monthly"></div><details id="graphics-panel"><summary>Cuatro gráficos del presupuesto base</summary><div id="graphics" class="charts"></div></details><div id="detail"></div>
-<details id="abc-panel"><summary>Costeo por actividades: dos lotes del mismo producto</summary>
-<p>Divide la producción del mes seleccionado en dos lotes. El Excel del plan fija las bolsas de costos. Reparte corte y armado por sus minutos, y la depreciación por unidades. Este ejercicio no modifica el inventario ni el presupuesto.</p>
-<form id="abc" class="card compact" novalidate>
-<label for="abc-units">Unidades en lote A (el saldo queda en B)</label><input id="abc-units" type="number" min="1" step="1" required>
-<label for="abc-cut-a">Minutos de corte del lote A</label><input id="abc-cut-a" type="number" min="0" step="0.01" required>
-<label for="abc-cut-b">Minutos de corte del lote B</label><input id="abc-cut-b" type="number" min="0" step="0.01" required>
-<label for="abc-arm-a">Minutos de armado del lote A</label><input id="abc-arm-a" type="number" min="0" step="0.01" required>
-<label for="abc-arm-b">Minutos de armado del lote B</label><input id="abc-arm-b" type="number" min="0" step="0.01" required>
-<fieldset class="r07-drivers"><legend>Gastos del período por lote (opcional)</legend>
-<p>Completa los seis consumos para ver la trazabilidad. Deja todo este bloque vacío si solo quieres repartir la fabricación. Usa 0 cuando un lote no consuma una actividad.</p>
-<label for="r07-admin-a">Documentos administrativos del lote A</label><input id="r07-admin-a" type="number" min="0" max="10000000000" step="1">
-<label for="r07-admin-b">Documentos administrativos del lote B</label><input id="r07-admin-b" type="number" min="0" max="10000000000" step="1">
-<label for="r07-sales-a">Pedidos gestionados del lote A</label><input id="r07-sales-a" type="number" min="0" max="10000000000" step="1">
-<label for="r07-sales-b">Pedidos gestionados del lote B</label><input id="r07-sales-b" type="number" min="0" max="10000000000" step="1">
-<label for="r07-capital-a">Capital financiado del lote A (PEN-día)</label><input id="r07-capital-a" type="number" min="0" max="10000000000" step="0.01">
-<label for="r07-capital-b">Capital financiado del lote B (PEN-día)</label><input id="r07-capital-b" type="number" min="0" max="10000000000" step="0.01">
-</fieldset><div class="buttons"><button id="abc-demo" type="button">Cargar inductores de ejemplo</button><button class="primary" type="submit">Calcular el reparto</button></div></form>
-<div id="abc-output"></div><div id="r07-output"></div><button id="r07-export" type="button" disabled>Exportar trazabilidad ABC a Excel</button></details><!-- R16 PREVIEW BEGIN -->
-<details id="r16-panel"><summary>Revisar un Excel de Costos</summary>
-<p>Solo vista previa: se admite un costeo simulado de ENVAPACK DEMO para el mes abierto. No aplica importes, no crea cierres ni modifica el presupuesto.</p>
+<!-- R16 PREVIEW BEGIN -->
+<details open id="r16-panel"><summary>Recibir costos</summary>
+<p>Elige el Excel de Costos del mes abierto. Primero revisa el impacto; después puedes guardarlo como una copia. El original y los cierres no cambian.</p>
 <p id="r16-active" class="evidence"></p>
 <label for="r16-input">Archivo de Costos (.xlsx)</label>
 <input type="file" id="r16-input" accept=".xlsx">
 <p id="r16-status" aria-live="polite" class="notice" hidden></p>
 <div id="r16-output"></div>
+<div class="buttons"><label for="r19-name">Nombre de la copia (opcional)</label><input id="r19-name" type="text" maxlength="64" placeholder="Costos enero">
+<button id="r19-confirm" class="primary" type="button" disabled>Confirmar y crear una copia</button><button id="r19-cancel" type="button" disabled>Cancelar vista previa</button></div><div id="r19-receipts"></div>
 </details>
 <!-- R16 PREVIEW END -->
 <details><summary>Supuestos y alcance del presupuesto</summary><div id="assumptions"></div></details></section>
 <section id="screen3" hidden><p class="eyebrow">PASO 3 / 3</p><h1>Compara antes de decidir</h1><p>El escenario no cambia el plan base. Los porcentajes se aplican a todos los meses.</p>
-<div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><!-- R13-MASTER SAVE -->
-<details id="r13-panel"><summary>Guardar maestro académico Excel</summary>
-<p>Conserva el plan, los originales de cierres aceptados, las versiones y los resultados recalculables en un solo archivo privado. No uses el maestro para modificar celdas de salida.</p>
-<div class="card compact"><label for="r13-name">Nombre de la versión académica</label><input id="r13-name" maxlength="64" type="text" placeholder="Ejemplo: ENVAPACK_Revision_T3">
-<button id="r13-save" type="button">Guardar maestro Excel</button></div><p id="r13-status" role="status"></p></details>
-<!-- R13-MASTER END SAVE -->
+<!-- R19 UX TASKS -->
+<nav aria-label="Tareas de presupuesto" class="ux-task-nav"><a href="#ux-compare">Comparar escenarios</a><a href="#ux-diagnose">Ver por qué cambió el resultado</a><a href="#ux-forecast">Actualizar el pronóstico</a></nav>
+<h2 class="ux-task" id="ux-compare" tabindex="-1">Comparar escenarios</h2><p>Prueba un cambio en el precio o costo de materia prima. Verás su efecto en utilidad y caja sin cambiar el plan base.</p>
+<div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article></div>
 <details id="profiles-panel"><summary>Versiones completas del presupuesto</summary><p>Una versión completa conserva los doce meses, los supuestos calculados, el escenario y el historial trimestral propio. Abrirla crea una copia de trabajo; los cambios no se escriben sobre la versión guardada.</p><div class="card compact"><label for="profile-name">Nombre de la versión completa</label><input id="profile-name" type="text" maxlength="64" placeholder="Ejemplo: Plan ajustado de ventas"><button type="button" class="primary" id="profile-save">Guardar como nueva versión del presupuesto</button></div><p id="profile-origin" class="evidence"></p><div id="profiles-list"></div><div id="profile-compare-controls" class="toolbar" hidden><label for="profile-a">Primera versión</label><select id="profile-a"></select><label for="profile-b">Segunda versión</label><select id="profile-b"></select><button type="button" id="profile-compare">Comparar versiones del mismo caso y año</button></div><div id="profile-comparison" aria-live="polite"></div></details><div id="comparison"></div><div id="preset-comparison"></div>
-<details id="r08-panel"><summary>Decisión gerencial: alternativas, DuPont y políticas</summary>
+<h2 class="ux-task" id="ux-diagnose" tabindex="-1">Ver por qué cambió el resultado</h2><p>Compara las alternativas, revisa qué explica la rentabilidad y consulta el histórico y el riesgo de caja.</p>
+<details id="r08-panel"><summary>Qué explica la decisión: alternativas, rentabilidad (DuPont) y políticas</summary>
 <p>Compara los tres escenarios del piloto. El plan de referencia conserva los supuestos originales. Ninguna alternativa se aprueba desde este informe.</p>
 <form id="r08-form" class="card compact" novalidate>
 <label for="r08-volume">Cambio común de unidades vendidas (%)</label>
@@ -74,7 +76,7 @@
 <div id="r08-report" aria-live="polite"></div>
 </details>
 <!-- R10-ABC BEGIN -->
-<details id="r10-ab-panel"><summary>Costeo por actividades y riesgo del presupuesto</summary>
+<details id="r10-ab-panel"><summary>Probar el riesgo en margen y caja</summary>
 <p>Reparte los importes del plan entre actividades y dos lotes de un SKU. Simula cómo cambiarían margen y caja si variara la parte energética del CIF de corte, sin tocar tu presupuesto original.</p>
 <form id="r10-ab-form" class="card" novalidate>
 <div class="toolbar"><label for="r10-ab-period">Mes para el reparto</label><select id="r10-ab-period"></select></div>
@@ -92,11 +94,10 @@
 <div id="r10-ab-out"></div>
 </details>
 <!-- R10-ABC END -->
-<details id="analytics-panel"><summary>Analítica: rentabilidad, históricos y riesgo</summary><div id="analysis"></div><div id="history"></div></details>
-<details><summary>Proyección anual: tres años</summary><p>Parte de un presupuesto de enero a diciembre. Los supuestos son editables y no se deducen del histórico. Si los dejas en cero, se repite el patrón anual del plan.</p>
-<form id="forecast" class="card compact" novalidate><label for="year-units">Variación anual de unidades e inventario objetivo (%)</label><input id="year-units" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-price">Variación anual del precio (%)</label><input id="year-price" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-mp">Variación anual de materia prima unitaria (%)</label><input id="year-mp" type="number" min="-30" max="50" step="0.1" value="0" required><button class="primary" type="submit">Proyectar tres años</button></form><div id="forecast-output"></div></details>
+<details id="analytics-panel"><summary>Consultar rentabilidad e histórico</summary><div id="analysis"></div><div id="history"></div></details>
+<h2 class="ux-task" id="ux-forecast" tabindex="-1">Actualizar el pronóstico</h2><p>Carga el cierre trimestral acumulado para actualizar los meses pendientes. Para mirar más allá, abre la proyección a tres años.</p>
 <!-- CIERRES_R10Q_INICIO -->
-<details id="r10q-panel"><summary>Cierres T1–T4: pronóstico y desvíos</summary>
+<details id="r10q-panel"><summary>Cargar cierre trimestral y ver desvíos respecto al plan</summary>
 <p>Carga el Excel original del plan en el paso 1. Importa un cierre sintético completo y acumulado, de enero a marzo, junio, septiembre o diciembre. Después del primer corte, agrega un trimestre a la vez. No puedes reemplazar meses cerrados desde esta sesión.</p>
 <div class="card compact"><label for="r10q-file">Cierre completo acumulado (.xlsx o .json)</label><input id="r10q-file" type="file" accept=".xlsx,.json"><p class="evidence">Los cortes siguen en los archivos originales. Para reabrir, vuelve a cargar el plan y el último cierre completo. No cambia los respaldos ni la revisión corta de R06.</p><p id="r10q-status" class="notice" role="status" aria-live="polite" hidden></p></div>
 <div id="r10q-contents" hidden><div id="r10q-months"></div><form id="r10q-rate-form" class="card compact" novalidate>
@@ -110,6 +111,15 @@
 <button id="r10q-export" type="button">Exportar cierres, proyección y desvíos a Excel</button></div>
 <details><summary>Histórico de referencia del Excel</summary><div id="r10q-historical"></div></details></details>
 <!-- CIERRES_R10Q_FIN -->
-<details id="r06-panel"><summary>Pronóstico integral desde un cierre completo (T1)</summary><div class="card"><h2>Resultados, caja y balance actualizados</h2><p>Desde el paso 1 carga el Excel original del plan. Luego selecciona un cierre completo de enero a marzo: resultados, saldos, cobros y pagos. El cierre corto de ventas y costo no basta.</p><label for="r06-close">Seleccionar cierre completo T1 (.xlsx o .json)</label><input type="file" id="r06-close" accept=".xlsx,.json" aria-describedby="r06-help"><p id="r06-help" class="evidence">Solo datos sintéticos en este piloto. Para reabrir, vuelve a cargar los dos archivos originales. El portafolio y el historial de revisiones anteriores no cambian.</p><div class="buttons" id="r06-actions" hidden><button type="button" id="r06-export" class="primary">Exportar Base vs. Revisado a Excel</button><button type="button" id="r06-export-json">Exportar comprobación JSON</button></div><p id="r06-message" class="notice" role="status" aria-live="polite" hidden></p></div><div id="r06-output"></div></details><details id="quarter-panel"><summary>Actualizar pronóstico al cierre trimestral</summary><p>Ingresa los importes realmente observados desde enero hasta el cierre elegido. Cada corte conserva el presupuesto base. Puedes guardar distintas versiones del mismo trimestre: se agrega una revisión sin borrar las previas. El pronóstico llega a utilidad bruta; no estima caja, balance ni utilidad neta.</p>
-<form id="quarter" class="card compact" novalidate><label for="quarter-no">Trimestre cerrado</label><select id="quarter-no"><option value="1">T1 (enero a marzo)</option><option value="2">T2 (enero a junio)</option><option value="3">T3 (enero a septiembre)</option><option value="4">T4 (enero a diciembre)</option></select><label for="actual-sales">Ventas realizadas acumuladas (S/)</label><input id="actual-sales" type="number" min="0" step="0.01" required><label for="actual-cogs">Costo de ventas realizado acumulado (S/)</label><input id="actual-cogs" type="number" min="0" step="0.01" required><label for="revision-name">Nombre de la revisión para el historial</label><input id="revision-name" type="text" maxlength="64" placeholder="Ejemplo: T1 contado al 31 de marzo"><label for="actual-xlsx">Cargar cierre real Excel</label><input id="actual-xlsx" type="file" accept=".xlsx" aria-describedby="actual-xlsx-help actual-xlsx-detail"><p id="actual-xlsx-help" class="evidence">Opcional. Selecciona primero el trimestre. Se rellenarán los acumulados con las filas de CierreReal hasta su mes de corte, sin guardar una revisión.</p><p id="actual-xlsx-detail" class="evidence" aria-live="polite" hidden></p><div class="buttons"><button type="submit">Revisar el cierre anual</button><button id="revision-save" class="primary" type="button">Guardar como nueva revisión</button></div></form><div id="quarter-output"></div><section id="revision-history" aria-label="Historial de revisiones"></section></details></section>
+<details><summary>Proyección anual: tres años</summary><p>Parte de un presupuesto de enero a diciembre. Los supuestos son editables y no se deducen del histórico. Si los dejas en cero, se repite el patrón anual del plan.</p>
+<form id="forecast" class="card compact" novalidate><label for="year-units">Variación anual de unidades e inventario objetivo (%)</label><input id="year-units" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-price">Variación anual del precio (%)</label><input id="year-price" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-mp">Variación anual de materia prima unitaria (%)</label><input id="year-mp" type="number" min="-30" max="50" step="0.1" value="0" required><button class="primary" type="submit">Proyectar tres años</button></form><div id="forecast-output"></div></details>
+
+<details id="r06-panel"><summary>Alternativa: revisar solo enero a marzo con cierre completo</summary><div class="card"><h2>Resultados, caja y balance actualizados</h2><p>Desde el paso 1 carga el Excel original del plan. Luego selecciona un cierre completo de enero a marzo: resultados, saldos, cobros y pagos. El cierre corto de ventas y costo no basta.</p><label for="r06-close">Seleccionar cierre completo T1 (.xlsx o .json)</label><input type="file" id="r06-close" accept=".xlsx,.json" aria-describedby="r06-help"><p id="r06-help" class="evidence">Solo datos sintéticos en este piloto. Para reabrir, vuelve a cargar los dos archivos originales. El portafolio y el historial de revisiones anteriores no cambian.</p><div class="buttons" id="r06-actions" hidden><button type="button" id="r06-export" class="primary">Exportar Base vs. Revisado a Excel</button><button type="button" id="r06-export-json">Exportar comprobación JSON</button></div><p id="r06-message" class="notice" role="status" aria-live="polite" hidden></p></div><div id="r06-output"></div></details><details id="quarter-panel"><summary>Alternativa rápida: revisar ventas y costo sin calcular caja</summary><p>Ingresa los importes realmente observados desde enero hasta el cierre elegido. Cada corte conserva el presupuesto base. Puedes guardar distintas versiones del mismo trimestre: se agrega una revisión sin borrar las previas. El pronóstico llega a utilidad bruta; no estima caja, balance ni utilidad neta.</p>
+<form id="quarter" class="card compact" novalidate><label for="quarter-no">Trimestre cerrado</label><select id="quarter-no"><option value="1">T1 (enero a marzo)</option><option value="2">T2 (enero a junio)</option><option value="3">T3 (enero a septiembre)</option><option value="4">T4 (enero a diciembre)</option></select><label for="actual-sales">Ventas realizadas acumuladas (S/)</label><input id="actual-sales" type="number" min="0" step="0.01" required><label for="actual-cogs">Costo de ventas realizado acumulado (S/)</label><input id="actual-cogs" type="number" min="0" step="0.01" required><label for="revision-name">Nombre de la revisión para el historial</label><input id="revision-name" type="text" maxlength="64" placeholder="Ejemplo: T1 contado al 31 de marzo"><label for="actual-xlsx">Cargar cierre real Excel</label><input id="actual-xlsx" type="file" accept=".xlsx" aria-describedby="actual-xlsx-help actual-xlsx-detail"><p id="actual-xlsx-help" class="evidence">Opcional. Selecciona primero el trimestre. Se rellenarán los acumulados con las filas de CierreReal hasta su mes de corte, sin guardar una revisión.</p><p id="actual-xlsx-detail" class="evidence" aria-live="polite" hidden></p><div class="buttons"><button type="submit">Revisar el cierre anual</button><button id="revision-save" class="primary" type="button">Guardar como nueva revisión</button></div></form><div id="quarter-output"></div><section id="revision-history" aria-label="Historial de revisiones"></section></details><div class="grid"><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><!-- R13-MASTER SAVE -->
+<details id="r13-panel"><summary>Guardar maestro académico Excel</summary>
+<p>Conserva el plan, los originales de cierres aceptados, las versiones y los resultados recalculables en un solo archivo privado. No uses el maestro para modificar celdas de salida.</p>
+<div class="card compact"><label for="r13-name">Nombre de la versión académica</label><input id="r13-name" maxlength="64" type="text" placeholder="Ejemplo: ENVAPACK_Revision_T3">
+<button id="r13-save" type="button">Guardar maestro Excel</button></div><p id="r13-status" role="status"></p></details>
+<!-- R13-MASTER END SAVE -->
+</section>
 </main><footer>Datos de ejemplo sintéticos · Este piloto no certifica estados financieros ni reemplaza una revisión contable.</footer><script>/* JAVASCRIPT */</script></body></html>

@@ -109,7 +109,7 @@ function r16Status(message,isError=false){
  const el=$('r16-status');el.textContent=message;el.dataset.error=String(isError);el.hidden=!message;
 }
 function r16Reset(){
- r16Ticket++;r16Preview=null;
+ r16Ticket++;r16Preview=null;r19Disarm();
  r16Status('');$('r16-output').replaceChildren();
  $('r16-active').textContent=state.base?.[state.month]?'Mes abierto en la pantalla: '+state.base[state.month].period+'.':'Carga el presupuesto primero.';
 }
@@ -133,7 +133,7 @@ function r16Render(preview){
  );
 }
 $('r16-input').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value='';
+ const f=e.target.files[0];if(!f)return;e.target.value='';r19Disarm();
  const ticket=++r16Ticket,data=state.data,idx=state.month,base=state.base,previousClosure=[r10qActive?.close,state.rolling];
  const fresh=()=>ticket===r16Ticket&&data===state.data&&idx===state.month&&base===state.base&&previousClosure[0]===r10qActive?.close&&previousClosure[1]===state.rolling;
  try{
@@ -146,6 +146,7 @@ $('r16-input').onchange=async e=>{
   const source=r16Normalize(book,target),rhash=await r13SHA(bytes),shash=await r13SHA(enc.encode(JSON.stringify(source.canonical)));
   const original=state.r06BaseFileSha,planHash=original?{kind:'original',sha:original}:{kind:'normalized',sha:await r13SHA(enc.encode(JSON.stringify(data.tables)))};
   if(!fresh())return;
+  r19Guard(r19Receipts,target.scope,source.c.get("lote_id"),rhash,shash,[...source.movementIds]);
   const seen=r16Seen.get(target.scope);
   if(seen&&(seen.rhash===rhash||seen.shash===shash)){
    r16Status('Este mismo costeo ya se revisó en esta pestaña, aunque se haya renombrado o reformateado. No se cargó dos veces ni se cambió el presupuesto.');
@@ -157,9 +158,9 @@ $('r16-input').onchange=async e=>{
    fail('E_SEGUNDO_LOTE | Ya hay una vista previa para este mes. R16 no reemplaza ni suma otro lote.');
   }
   const ledger=r16Ledger(source,target,data,idx);
-  const preview={source,ledger,target,rhash,shash,planHash,fileName:f.name};
+  const preview={source,ledger,target,rhash,shash,planHash,fileName:f.name,bytes};
   r16Render(preview);
-  r16Preview=preview;
+  r16Preview=preview;r19Arm(preview);
   r16Seen.set(target.scope,{rhash,shash,batch:source.c.get('lote_id'),ids:source.movementIds});
   r16Status('Vista previa conciliada. No se modificó ningún dato del presupuesto.');
  }catch(err){

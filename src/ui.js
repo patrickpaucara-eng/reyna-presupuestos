@@ -93,6 +93,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
  return {data,base,scenario,adjustment,month,annual,revision:active,lotAllocation,revisions,selectedRevision:selectedRevision?.id??null};
 }
 function applyWorking(working,source,profileOrigin=null){
+ if(r19Receipts.length)fail('Este maestro tiene costos guardados. Conserva el original: usa la comparación o abre otro trabajo en una pestaña nueva.');
  clearActualInput();
  Object.assign(state,working,{source,profileOrigin});
  r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();r15ResetGuide();r16Reset();
@@ -511,6 +512,7 @@ function restoreProfiles(raw){
 }
 function savePortablePortfolio(){
  try{
+  if(r19Receipts.length)fail('Guarda el maestro Excel para conservar el costo, los originales y su procedencia; el JSON no es una base alterna.');
   const body=JSON.stringify({format:'reyna-presupuesto',version:3,working:workingPayload(state),savedProfiles:packProfiles(state.profiles),profileOrigin:state.profileOrigin??undefined},null,2);
   if(new Blob([body]).size>2*1024*1024)fail('El portafolio excede 2 MB; guarda menos versiones en una sesión nueva.');
   download(body,'application/json;charset=utf-8','REYNA-portafolio.json');

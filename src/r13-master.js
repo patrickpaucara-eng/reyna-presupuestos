@@ -44,7 +44,7 @@ async function r13ReadClose(f){
  try{return JSON.parse(utf.decode(f.bytes));}catch{fail('JSON de cierre inválido o con texto no compatible.');}
 }
 function r13Reset(){
- r13Epoch++;r13Plan=null;r13Closes=[];r13T1=null;r13Waiting=0;
+ r13Epoch++;r13Plan=null;r13Closes=[];r13T1=null;r13Waiting=0;r19ResetBook();
  $('r13-name').value='';$('r13-status').textContent='Carga el Excel original del plan para crear un maestro.';
 }
 function r13Temp(before,epoch){return state.data===before&&r13Epoch===epoch;}
@@ -119,14 +119,14 @@ function r13GetPair(p,a,b){
  const ids=p.map(k=>k.id);
  return a&&b&&a!==b&&ids.includes(a)&&ids.includes(b)?[a,b]:null;
 }
-function r13Context(){
+function r13Context(overrideName){
  const pair=r13GetPair(state.profiles,$('profile-a').value,$('profile-b').value);
  return {
-  label:r13Name($('r13-name').value,'Versión académica',64), source:r13Name(state.source,'Origen del trabajo',160),
+  label:r13Name(overrideName??$('r13-name').value,'Versión académica',64), source:r13Name(state.source,'Origen del trabajo',160),
   working:workingPayload(state), profiles:packProfiles(state.profiles),profileOrigin:state.profileOrigin??null,
   compare:pair,
   qids:r13Closes.map(x=>x.id),cutoff:r10qActive?.close.cutoff??null,t1:!!state.rolling,
-  rates:r10qActive?.rates??null,varianceMonth:r10qActive?String($('r10q-variance-month').value):'',r08:r08Current?.volume??null
+  rates:r10qActive?.rates??null,varianceMonth:r10qActive?String($('r10q-variance-month').value):'',r08:r08Current?.volume??null,...(r19Receipts.length?{costReceipts:r19Receipts}:{} )
  };
 }
 function r13Identity(working){
@@ -136,7 +136,7 @@ function r13Identity(working){
 async function r13Recover(plan,p,clos,legacy){
  if(!plan||plan.id!=='PLAN'||!/\.xlsx$/i.test(plan.name))fail('Falta el Excel original del plan.');
  if(!p||typeof p!=='object'||!p.working)fail('Falta el estado de la versión del maestro.');
- r13Keys(p,['label','source','working','profiles','profileOrigin','compare','qids','cutoff','t1','rates','varianceMonth','r08'],'Estado del maestro');
+ r13Keys(p,['label','source','working','profiles','profileOrigin','compare','qids','cutoff','t1','rates','varianceMonth','r08',...(Object.hasOwn(p,'costReceipts')?['costReceipts']:[])],'Estado del maestro');
  r13Name(p.label,'Versión académica',64);r13Name(p.source,'Origen del trabajo',160);
  if(typeof p.t1!=='boolean'||typeof p.varianceMonth!=='string'||!Array.isArray(p.qids)||p.qids.length>4||new Set(p.qids).size!==p.qids.length)fail('El índice de cierres no es válido.');
  const originalTables=await parseXlsx(r13Source(plan.id,plan.name,plan.bytes));
@@ -167,7 +167,8 @@ async function r13Recover(plan,p,clos,legacy){
   annual=r10qAnnual(working.data,quarterly,rates);
  }else if(p.rates!==null||p.varianceMonth!=='')fail('No se puede seleccionar un cierre que no existe.');
  if(legacy)rolling=r06Calculate(working.data,working.base,plan.sha,await r13ReadClose(legacy));
- return {identity,working,profiles,quarterly,rates,annual,rolling,decision:p.r08===null?null:r08Report(working.data,working.base,p.r08)};
+ const costReceipts=await r19Recover(p,profiles,plan,original);
+ return {identity,working,profiles,costReceipts,quarterly,rates,annual,rolling,decision:p.r08===null?null:r08Report(working.data,working.base,p.r08)};
 }
 function r13Outputs(r,p){
  const x=r.working,q=r.quarterly;
@@ -185,6 +186,7 @@ function r13Outputs(r,p){
   compare.push([],['Escenarios R08','Volumen (%)','Ventas','Utilidad neta','Margen (fracción)','Caja de diciembre','Recomendación'],...r.decision.cases.map(x=>[x.name,x.volume,r13Num(x.totals.sales),r13Num(x.totals.profit),r13Num(x.totals.margin),r13Num(x.totals.cash),x.eligible?'Revisar':'No elevar']));
  }
  const versions=[['ID','Nombre','Empresa','Producto','Moneda','Año','Ventas','Utilidad neta','Caja final'],...r.profiles.map(z=>[z.id,z.name,z.identity.nombre,z.identity.producto,z.identity.moneda,z.identity.year,z.metrics.sales,z.metrics.profit,z.metrics.cash].map(a=>typeof a==='number'?r13Num(a):a))];
+ if(r.costReceipts.length)versions.push([],['Versión costos','Mes','Lote','Excel original','SHA archivo','SHA contenido','SHA plan original','Movimientos'],...r19Visible(r.costReceipts));
  return [plan,clos,project,r13VarRows(q,p.varianceMonth),compare,versions];
 }
 function r13BookHeaders(){
@@ -262,7 +264,7 @@ function r13Apply(bundle){
  opened++;
  state.profiles=r.profiles;
  applyWorking(r.working,p.source,p.profileOrigin);
- state.r06BaseFileSha=plan.sha;r13Plan=plan;r13Closes=clos;r13T1=legacy;
+ state.r06BaseFileSha=plan.sha;r13Plan=plan;r13Closes=clos;r13T1=legacy;r19Receipts=r.costReceipts;r19RenderReceipts();
  state.rolling=r.rolling;r06View();
  if(r.quarterly){
   r10qActive=freezeCopy({close:r.quarterly,rates:r.rates,annual:r.annual});

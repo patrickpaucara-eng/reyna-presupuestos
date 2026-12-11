@@ -34,6 +34,9 @@
 #r15-guide .tablebox{margin-bottom:8px}
 #r15-guide #r15-help{margin:3px 0 7px}
 @media print{#r15-guide form,#r15-guide [role="alert"]{display:none!important}}
+
+/* R19 UX TASKS */
+.ux-task-nav{margin:20px 0;gap:12px}.ux-task-nav a{display:inline-flex;padding:9px 12px;border-radius:9px;border:1px solid var(--teal);color:var(--teal);background:#fff;font-weight:700}.ux-task{margin:24px 0 8px;scroll-margin-top:16px}#abc-panel{margin-top:12px}
 </style></head>
 <body><header class="top"><div><div class="brand">R <span>REYNA</span></div><div class="label">PRESUPUESTO MAESTRO • PILOTO ACADÉMICO</div></div><span class="badge">Sin conexión</span></header>
 <main><nav aria-label="Flujo principal"><button id="go1" aria-current="step">1 · Cargar Excel</button><button id="go2" disabled>2 · Ver presupuesto</button><button id="go3" disabled>3 · Simular y exportar</button></nav>
@@ -44,6 +47,24 @@
 <!-- R13-MASTER END OPEN -->
 </section>
 <section id="screen2" hidden><p class="eyebrow">PASO 2 / 3</p><h1 id="company">Presupuesto</h1><p id="source"></p><div class="metrics" id="metrics"></div><div class="toolbar"><label for="period">Mes para revisar</label><select id="period"></select><button id="simGo" type="button">Más análisis y guardado</button></div>
+<details id="abc-panel"><summary>¿De dónde sale este costo?</summary>
+<p>Ve cómo se reparte el costo de fabricación entre dos lotes del mismo producto. El costo por actividades (ABC) usa el trabajo que consumió cada lote, no solo las unidades. El Excel del plan fija las bolsas de costos. Reparte corte y armado por sus minutos, y la depreciación por unidades. Este ejercicio no modifica el inventario ni el presupuesto.</p>
+<form id="abc" class="card compact" novalidate>
+<label for="abc-units">Unidades en lote A (el saldo queda en B)</label><input id="abc-units" type="number" min="1" step="1" required>
+<label for="abc-cut-a">Minutos de corte del lote A</label><input id="abc-cut-a" type="number" min="0" step="0.01" required>
+<label for="abc-cut-b">Minutos de corte del lote B</label><input id="abc-cut-b" type="number" min="0" step="0.01" required>
+<label for="abc-arm-a">Minutos de armado del lote A</label><input id="abc-arm-a" type="number" min="0" step="0.01" required>
+<label for="abc-arm-b">Minutos de armado del lote B</label><input id="abc-arm-b" type="number" min="0" step="0.01" required>
+<fieldset class="r07-drivers"><legend>Gastos del período por lote (opcional)</legend>
+<p>Completa los seis consumos para ver la trazabilidad. Deja todo este bloque vacío si solo quieres repartir la fabricación. Usa 0 cuando un lote no consuma una actividad.</p>
+<label for="r07-admin-a">Documentos administrativos del lote A</label><input id="r07-admin-a" type="number" min="0" max="10000000000" step="1">
+<label for="r07-admin-b">Documentos administrativos del lote B</label><input id="r07-admin-b" type="number" min="0" max="10000000000" step="1">
+<label for="r07-sales-a">Pedidos gestionados del lote A</label><input id="r07-sales-a" type="number" min="0" max="10000000000" step="1">
+<label for="r07-sales-b">Pedidos gestionados del lote B</label><input id="r07-sales-b" type="number" min="0" max="10000000000" step="1">
+<label for="r07-capital-a">Capital financiado del lote A (PEN-día)</label><input id="r07-capital-a" type="number" min="0" max="10000000000" step="0.01">
+<label for="r07-capital-b">Capital financiado del lote B (PEN-día)</label><input id="r07-capital-b" type="number" min="0" max="10000000000" step="0.01">
+</fieldset><div class="buttons"><button id="abc-demo" type="button">Cargar inductores de ejemplo</button><button class="primary" type="submit">Calcular el reparto</button></div></form>
+<div id="abc-output"></div><div id="r07-output"></div><button id="r07-export" type="button" disabled>Exportar trazabilidad ABC a Excel</button></details>
 <!-- R15 QUICK START -->
 <section id="r15-guide" class="card" aria-labelledby="r15-guide-title"><h2 id="r15-guide-title">Prueba un cambio</h2>
 <p>Compara una decisión con el presupuesto original. Puedes cambiar el precio o el costo del cartón.</p>
@@ -60,43 +81,27 @@
 </section>
 <!-- R15 QUICK END -->
 <div id="monthly"></div><details id="graphics-panel"><summary>Cuatro gráficos del presupuesto base</summary><div id="graphics" class="charts"></div></details><div id="detail"></div>
-<details id="abc-panel"><summary>Costeo por actividades: dos lotes del mismo producto</summary>
-<p>Divide la producción del mes seleccionado en dos lotes. El Excel del plan fija las bolsas de costos. Reparte corte y armado por sus minutos, y la depreciación por unidades. Este ejercicio no modifica el inventario ni el presupuesto.</p>
-<form id="abc" class="card compact" novalidate>
-<label for="abc-units">Unidades en lote A (el saldo queda en B)</label><input id="abc-units" type="number" min="1" step="1" required>
-<label for="abc-cut-a">Minutos de corte del lote A</label><input id="abc-cut-a" type="number" min="0" step="0.01" required>
-<label for="abc-cut-b">Minutos de corte del lote B</label><input id="abc-cut-b" type="number" min="0" step="0.01" required>
-<label for="abc-arm-a">Minutos de armado del lote A</label><input id="abc-arm-a" type="number" min="0" step="0.01" required>
-<label for="abc-arm-b">Minutos de armado del lote B</label><input id="abc-arm-b" type="number" min="0" step="0.01" required>
-<fieldset class="r07-drivers"><legend>Gastos del período por lote (opcional)</legend>
-<p>Completa los seis consumos para ver la trazabilidad. Deja todo este bloque vacío si solo quieres repartir la fabricación. Usa 0 cuando un lote no consuma una actividad.</p>
-<label for="r07-admin-a">Documentos administrativos del lote A</label><input id="r07-admin-a" type="number" min="0" max="10000000000" step="1">
-<label for="r07-admin-b">Documentos administrativos del lote B</label><input id="r07-admin-b" type="number" min="0" max="10000000000" step="1">
-<label for="r07-sales-a">Pedidos gestionados del lote A</label><input id="r07-sales-a" type="number" min="0" max="10000000000" step="1">
-<label for="r07-sales-b">Pedidos gestionados del lote B</label><input id="r07-sales-b" type="number" min="0" max="10000000000" step="1">
-<label for="r07-capital-a">Capital financiado del lote A (PEN-día)</label><input id="r07-capital-a" type="number" min="0" max="10000000000" step="0.01">
-<label for="r07-capital-b">Capital financiado del lote B (PEN-día)</label><input id="r07-capital-b" type="number" min="0" max="10000000000" step="0.01">
-</fieldset><div class="buttons"><button id="abc-demo" type="button">Cargar inductores de ejemplo</button><button class="primary" type="submit">Calcular el reparto</button></div></form>
-<div id="abc-output"></div><div id="r07-output"></div><button id="r07-export" type="button" disabled>Exportar trazabilidad ABC a Excel</button></details><!-- R16 PREVIEW BEGIN -->
-<details id="r16-panel"><summary>Revisar un Excel de Costos</summary>
-<p>Solo vista previa: se admite un costeo simulado de ENVAPACK DEMO para el mes abierto. No aplica importes, no crea cierres ni modifica el presupuesto.</p>
+<!-- R16 PREVIEW BEGIN -->
+<details open id="r16-panel"><summary>Recibir costos</summary>
+<p>Elige el Excel de Costos del mes abierto. Primero revisa el impacto; después puedes guardarlo como una copia. El original y los cierres no cambian.</p>
 <p id="r16-active" class="evidence"></p>
 <label for="r16-input">Archivo de Costos (.xlsx)</label>
 <input type="file" id="r16-input" accept=".xlsx">
 <p id="r16-status" aria-live="polite" class="notice" hidden></p>
 <div id="r16-output"></div>
+<div class="buttons"><label for="r19-name">Nombre de la copia (opcional)</label><input id="r19-name" type="text" maxlength="64" placeholder="Costos enero">
+<button id="r19-confirm" class="primary" type="button" disabled>Confirmar y crear una copia</button><button id="r19-cancel" type="button" disabled>Cancelar vista previa</button></div><div id="r19-receipts"></div>
 </details>
 <!-- R16 PREVIEW END -->
 <details><summary>Supuestos y alcance del presupuesto</summary><div id="assumptions"></div></details></section>
 <section id="screen3" hidden><p class="eyebrow">PASO 3 / 3</p><h1>Compara antes de decidir</h1><p>El escenario no cambia el plan base. Los porcentajes se aplican a todos los meses.</p>
-<div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><!-- R13-MASTER SAVE -->
-<details id="r13-panel"><summary>Guardar maestro académico Excel</summary>
-<p>Conserva el plan, los originales de cierres aceptados, las versiones y los resultados recalculables en un solo archivo privado. No uses el maestro para modificar celdas de salida.</p>
-<div class="card compact"><label for="r13-name">Nombre de la versión académica</label><input id="r13-name" maxlength="64" type="text" placeholder="Ejemplo: ENVAPACK_Revision_T3">
-<button id="r13-save" type="button">Guardar maestro Excel</button></div><p id="r13-status" role="status"></p></details>
-<!-- R13-MASTER END SAVE -->
+<!-- R19 UX TASKS -->
+<nav aria-label="Tareas de presupuesto" class="ux-task-nav"><a href="#ux-compare">Comparar escenarios</a><a href="#ux-diagnose">Ver por qué cambió el resultado</a><a href="#ux-forecast">Actualizar el pronóstico</a></nav>
+<h2 class="ux-task" id="ux-compare" tabindex="-1">Comparar escenarios</h2><p>Prueba un cambio en el precio o costo de materia prima. Verás su efecto en utilidad y caja sin cambiar el plan base.</p>
+<div class="grid"><article class="card"><h2>Ajustes del escenario</h2><form id="scenario"><label for="material">Variación del costo de materia prima (%)</label><input type="number" id="material" min="-100" max="100" step="0.1" value="0" required><label for="price">Variación del precio de venta (%)</label><input type="number" id="price" min="-100" max="100" step="0.1" value="0" required><button type="submit" class="primary">Calcular escenario</button></form></article></div>
 <details id="profiles-panel"><summary>Versiones completas del presupuesto</summary><p>Una versión completa conserva los doce meses, los supuestos calculados, el escenario y el historial trimestral propio. Abrirla crea una copia de trabajo; los cambios no se escriben sobre la versión guardada.</p><div class="card compact"><label for="profile-name">Nombre de la versión completa</label><input id="profile-name" type="text" maxlength="64" placeholder="Ejemplo: Plan ajustado de ventas"><button type="button" class="primary" id="profile-save">Guardar como nueva versión del presupuesto</button></div><p id="profile-origin" class="evidence"></p><div id="profiles-list"></div><div id="profile-compare-controls" class="toolbar" hidden><label for="profile-a">Primera versión</label><select id="profile-a"></select><label for="profile-b">Segunda versión</label><select id="profile-b"></select><button type="button" id="profile-compare">Comparar versiones del mismo caso y año</button></div><div id="profile-comparison" aria-live="polite"></div></details><div id="comparison"></div><div id="preset-comparison"></div>
-<details id="r08-panel"><summary>Decisión gerencial: alternativas, DuPont y políticas</summary>
+<h2 class="ux-task" id="ux-diagnose" tabindex="-1">Ver por qué cambió el resultado</h2><p>Compara las alternativas, revisa qué explica la rentabilidad y consulta el histórico y el riesgo de caja.</p>
+<details id="r08-panel"><summary>Qué explica la decisión: alternativas, rentabilidad (DuPont) y políticas</summary>
 <p>Compara los tres escenarios del piloto. El plan de referencia conserva los supuestos originales. Ninguna alternativa se aprueba desde este informe.</p>
 <form id="r08-form" class="card compact" novalidate>
 <label for="r08-volume">Cambio común de unidades vendidas (%)</label>
@@ -107,7 +112,7 @@
 <div id="r08-report" aria-live="polite"></div>
 </details>
 <!-- R10-ABC BEGIN -->
-<details id="r10-ab-panel"><summary>Costeo por actividades y riesgo del presupuesto</summary>
+<details id="r10-ab-panel"><summary>Probar el riesgo en margen y caja</summary>
 <p>Reparte los importes del plan entre actividades y dos lotes de un SKU. Simula cómo cambiarían margen y caja si variara la parte energética del CIF de corte, sin tocar tu presupuesto original.</p>
 <form id="r10-ab-form" class="card" novalidate>
 <div class="toolbar"><label for="r10-ab-period">Mes para el reparto</label><select id="r10-ab-period"></select></div>
@@ -125,11 +130,10 @@
 <div id="r10-ab-out"></div>
 </details>
 <!-- R10-ABC END -->
-<details id="analytics-panel"><summary>Analítica: rentabilidad, históricos y riesgo</summary><div id="analysis"></div><div id="history"></div></details>
-<details><summary>Proyección anual: tres años</summary><p>Parte de un presupuesto de enero a diciembre. Los supuestos son editables y no se deducen del histórico. Si los dejas en cero, se repite el patrón anual del plan.</p>
-<form id="forecast" class="card compact" novalidate><label for="year-units">Variación anual de unidades e inventario objetivo (%)</label><input id="year-units" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-price">Variación anual del precio (%)</label><input id="year-price" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-mp">Variación anual de materia prima unitaria (%)</label><input id="year-mp" type="number" min="-30" max="50" step="0.1" value="0" required><button class="primary" type="submit">Proyectar tres años</button></form><div id="forecast-output"></div></details>
+<details id="analytics-panel"><summary>Consultar rentabilidad e histórico</summary><div id="analysis"></div><div id="history"></div></details>
+<h2 class="ux-task" id="ux-forecast" tabindex="-1">Actualizar el pronóstico</h2><p>Carga el cierre trimestral acumulado para actualizar los meses pendientes. Para mirar más allá, abre la proyección a tres años.</p>
 <!-- CIERRES_R10Q_INICIO -->
-<details id="r10q-panel"><summary>Cierres T1–T4: pronóstico y desvíos</summary>
+<details id="r10q-panel"><summary>Cargar cierre trimestral y ver desvíos respecto al plan</summary>
 <p>Carga el Excel original del plan en el paso 1. Importa un cierre sintético completo y acumulado, de enero a marzo, junio, septiembre o diciembre. Después del primer corte, agrega un trimestre a la vez. No puedes reemplazar meses cerrados desde esta sesión.</p>
 <div class="card compact"><label for="r10q-file">Cierre completo acumulado (.xlsx o .json)</label><input id="r10q-file" type="file" accept=".xlsx,.json"><p class="evidence">Los cortes siguen en los archivos originales. Para reabrir, vuelve a cargar el plan y el último cierre completo. No cambia los respaldos ni la revisión corta de R06.</p><p id="r10q-status" class="notice" role="status" aria-live="polite" hidden></p></div>
 <div id="r10q-contents" hidden><div id="r10q-months"></div><form id="r10q-rate-form" class="card compact" novalidate>
@@ -143,8 +147,17 @@
 <button id="r10q-export" type="button">Exportar cierres, proyección y desvíos a Excel</button></div>
 <details><summary>Histórico de referencia del Excel</summary><div id="r10q-historical"></div></details></details>
 <!-- CIERRES_R10Q_FIN -->
-<details id="r06-panel"><summary>Pronóstico integral desde un cierre completo (T1)</summary><div class="card"><h2>Resultados, caja y balance actualizados</h2><p>Desde el paso 1 carga el Excel original del plan. Luego selecciona un cierre completo de enero a marzo: resultados, saldos, cobros y pagos. El cierre corto de ventas y costo no basta.</p><label for="r06-close">Seleccionar cierre completo T1 (.xlsx o .json)</label><input type="file" id="r06-close" accept=".xlsx,.json" aria-describedby="r06-help"><p id="r06-help" class="evidence">Solo datos sintéticos en este piloto. Para reabrir, vuelve a cargar los dos archivos originales. El portafolio y el historial de revisiones anteriores no cambian.</p><div class="buttons" id="r06-actions" hidden><button type="button" id="r06-export" class="primary">Exportar Base vs. Revisado a Excel</button><button type="button" id="r06-export-json">Exportar comprobación JSON</button></div><p id="r06-message" class="notice" role="status" aria-live="polite" hidden></p></div><div id="r06-output"></div></details><details id="quarter-panel"><summary>Actualizar pronóstico al cierre trimestral</summary><p>Ingresa los importes realmente observados desde enero hasta el cierre elegido. Cada corte conserva el presupuesto base. Puedes guardar distintas versiones del mismo trimestre: se agrega una revisión sin borrar las previas. El pronóstico llega a utilidad bruta; no estima caja, balance ni utilidad neta.</p>
-<form id="quarter" class="card compact" novalidate><label for="quarter-no">Trimestre cerrado</label><select id="quarter-no"><option value="1">T1 (enero a marzo)</option><option value="2">T2 (enero a junio)</option><option value="3">T3 (enero a septiembre)</option><option value="4">T4 (enero a diciembre)</option></select><label for="actual-sales">Ventas realizadas acumuladas (S/)</label><input id="actual-sales" type="number" min="0" step="0.01" required><label for="actual-cogs">Costo de ventas realizado acumulado (S/)</label><input id="actual-cogs" type="number" min="0" step="0.01" required><label for="revision-name">Nombre de la revisión para el historial</label><input id="revision-name" type="text" maxlength="64" placeholder="Ejemplo: T1 contado al 31 de marzo"><label for="actual-xlsx">Cargar cierre real Excel</label><input id="actual-xlsx" type="file" accept=".xlsx" aria-describedby="actual-xlsx-help actual-xlsx-detail"><p id="actual-xlsx-help" class="evidence">Opcional. Selecciona primero el trimestre. Se rellenarán los acumulados con las filas de CierreReal hasta su mes de corte, sin guardar una revisión.</p><p id="actual-xlsx-detail" class="evidence" aria-live="polite" hidden></p><div class="buttons"><button type="submit">Revisar el cierre anual</button><button id="revision-save" class="primary" type="button">Guardar como nueva revisión</button></div></form><div id="quarter-output"></div><section id="revision-history" aria-label="Historial de revisiones"></section></details></section>
+<details><summary>Proyección anual: tres años</summary><p>Parte de un presupuesto de enero a diciembre. Los supuestos son editables y no se deducen del histórico. Si los dejas en cero, se repite el patrón anual del plan.</p>
+<form id="forecast" class="card compact" novalidate><label for="year-units">Variación anual de unidades e inventario objetivo (%)</label><input id="year-units" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-price">Variación anual del precio (%)</label><input id="year-price" type="number" min="-30" max="50" step="0.1" value="0" required><label for="year-mp">Variación anual de materia prima unitaria (%)</label><input id="year-mp" type="number" min="-30" max="50" step="0.1" value="0" required><button class="primary" type="submit">Proyectar tres años</button></form><div id="forecast-output"></div></details>
+
+<details id="r06-panel"><summary>Alternativa: revisar solo enero a marzo con cierre completo</summary><div class="card"><h2>Resultados, caja y balance actualizados</h2><p>Desde el paso 1 carga el Excel original del plan. Luego selecciona un cierre completo de enero a marzo: resultados, saldos, cobros y pagos. El cierre corto de ventas y costo no basta.</p><label for="r06-close">Seleccionar cierre completo T1 (.xlsx o .json)</label><input type="file" id="r06-close" accept=".xlsx,.json" aria-describedby="r06-help"><p id="r06-help" class="evidence">Solo datos sintéticos en este piloto. Para reabrir, vuelve a cargar los dos archivos originales. El portafolio y el historial de revisiones anteriores no cambian.</p><div class="buttons" id="r06-actions" hidden><button type="button" id="r06-export" class="primary">Exportar Base vs. Revisado a Excel</button><button type="button" id="r06-export-json">Exportar comprobación JSON</button></div><p id="r06-message" class="notice" role="status" aria-live="polite" hidden></p></div><div id="r06-output"></div></details><details id="quarter-panel"><summary>Alternativa rápida: revisar ventas y costo sin calcular caja</summary><p>Ingresa los importes realmente observados desde enero hasta el cierre elegido. Cada corte conserva el presupuesto base. Puedes guardar distintas versiones del mismo trimestre: se agrega una revisión sin borrar las previas. El pronóstico llega a utilidad bruta; no estima caja, balance ni utilidad neta.</p>
+<form id="quarter" class="card compact" novalidate><label for="quarter-no">Trimestre cerrado</label><select id="quarter-no"><option value="1">T1 (enero a marzo)</option><option value="2">T2 (enero a junio)</option><option value="3">T3 (enero a septiembre)</option><option value="4">T4 (enero a diciembre)</option></select><label for="actual-sales">Ventas realizadas acumuladas (S/)</label><input id="actual-sales" type="number" min="0" step="0.01" required><label for="actual-cogs">Costo de ventas realizado acumulado (S/)</label><input id="actual-cogs" type="number" min="0" step="0.01" required><label for="revision-name">Nombre de la revisión para el historial</label><input id="revision-name" type="text" maxlength="64" placeholder="Ejemplo: T1 contado al 31 de marzo"><label for="actual-xlsx">Cargar cierre real Excel</label><input id="actual-xlsx" type="file" accept=".xlsx" aria-describedby="actual-xlsx-help actual-xlsx-detail"><p id="actual-xlsx-help" class="evidence">Opcional. Selecciona primero el trimestre. Se rellenarán los acumulados con las filas de CierreReal hasta su mes de corte, sin guardar una revisión.</p><p id="actual-xlsx-detail" class="evidence" aria-live="polite" hidden></p><div class="buttons"><button type="submit">Revisar el cierre anual</button><button id="revision-save" class="primary" type="button">Guardar como nueva revisión</button></div></form><div id="quarter-output"></div><section id="revision-history" aria-label="Historial de revisiones"></section></details><div class="grid"><article class="card"><h2>Guardar o compartir resultados</h2><p>Guarda un respaldo JSON para reabrir el trabajo. El CSV contiene el presupuesto y escenario, y puede abrirse en Excel.</p><div class="buttons"><button id="save">Guardar respaldo JSON</button><button id="csv">Exportar CSV</button><button id="export06">Excel de resultados</button><button id="export07">Excel de analítica</button><button id="export08">Excel de proyecciones</button><button id="print">Imprimir / Guardar PDF</button></div></article></div><!-- R13-MASTER SAVE -->
+<details id="r13-panel"><summary>Guardar maestro académico Excel</summary>
+<p>Conserva el plan, los originales de cierres aceptados, las versiones y los resultados recalculables en un solo archivo privado. No uses el maestro para modificar celdas de salida.</p>
+<div class="card compact"><label for="r13-name">Nombre de la versión académica</label><input id="r13-name" maxlength="64" type="text" placeholder="Ejemplo: ENVAPACK_Revision_T3">
+<button id="r13-save" type="button">Guardar maestro Excel</button></div><p id="r13-status" role="status"></p></details>
+<!-- R13-MASTER END SAVE -->
+</section>
 </main><footer>Datos de ejemplo sintéticos · Este piloto no certifica estados financieros ni reemplaza una revisión contable.</footer><script>'use strict';
 const KEY_HEADERS=['clave','valor'];
 const PLAN=['periodo','unidades_venta','precio_venta_s','stock_final_pt','mp_s_unidad','mod_s_unidad','cif_corte_s','cif_armado_s','gasto_admin_s','gasto_ventas_s','gasto_fin_s','inversion_s','depreciacion_s','tasa_impuesto','cobro_contado_pct','pago_contado_pct'];
@@ -759,6 +772,7 @@ function prepareWorking({tables,adjustment={material:0,price:0},period,annualRat
  return {data,base,scenario,adjustment,month,annual,revision:active,lotAllocation,revisions,selectedRevision:selectedRevision?.id??null};
 }
 function applyWorking(working,source,profileOrigin=null){
+ if(r19Receipts.length)fail('Este maestro tiene costos guardados. Conserva el original: usa la comparación o abre otro trabajo en una pestaña nueva.');
  clearActualInput();
  Object.assign(state,working,{source,profileOrigin});
  r06Reset();r08Reset();r10qReset();r10AbcReset();r13Reset();r15ResetGuide();r16Reset();
@@ -1177,6 +1191,7 @@ function restoreProfiles(raw){
 }
 function savePortablePortfolio(){
  try{
+  if(r19Receipts.length)fail('Guarda el maestro Excel para conservar el costo, los originales y su procedencia; el JSON no es una base alterna.');
   const body=JSON.stringify({format:'reyna-presupuesto',version:3,working:workingPayload(state),savedProfiles:packProfiles(state.profiles),profileOrigin:state.profileOrigin??undefined},null,2);
   if(new Blob([body]).size>2*1024*1024)fail('El portafolio excede 2 MB; guarda menos versiones en una sesión nueva.');
   download(body,'application/json;charset=utf-8','REYNA-portafolio.json');
@@ -2100,7 +2115,7 @@ async function r13ReadClose(f){
  try{return JSON.parse(utf.decode(f.bytes));}catch{fail('JSON de cierre inválido o con texto no compatible.');}
 }
 function r13Reset(){
- r13Epoch++;r13Plan=null;r13Closes=[];r13T1=null;r13Waiting=0;
+ r13Epoch++;r13Plan=null;r13Closes=[];r13T1=null;r13Waiting=0;r19ResetBook();
  $('r13-name').value='';$('r13-status').textContent='Carga el Excel original del plan para crear un maestro.';
 }
 function r13Temp(before,epoch){return state.data===before&&r13Epoch===epoch;}
@@ -2175,14 +2190,14 @@ function r13GetPair(p,a,b){
  const ids=p.map(k=>k.id);
  return a&&b&&a!==b&&ids.includes(a)&&ids.includes(b)?[a,b]:null;
 }
-function r13Context(){
+function r13Context(overrideName){
  const pair=r13GetPair(state.profiles,$('profile-a').value,$('profile-b').value);
  return {
-  label:r13Name($('r13-name').value,'Versión académica',64), source:r13Name(state.source,'Origen del trabajo',160),
+  label:r13Name(overrideName??$('r13-name').value,'Versión académica',64), source:r13Name(state.source,'Origen del trabajo',160),
   working:workingPayload(state), profiles:packProfiles(state.profiles),profileOrigin:state.profileOrigin??null,
   compare:pair,
   qids:r13Closes.map(x=>x.id),cutoff:r10qActive?.close.cutoff??null,t1:!!state.rolling,
-  rates:r10qActive?.rates??null,varianceMonth:r10qActive?String($('r10q-variance-month').value):'',r08:r08Current?.volume??null
+  rates:r10qActive?.rates??null,varianceMonth:r10qActive?String($('r10q-variance-month').value):'',r08:r08Current?.volume??null,...(r19Receipts.length?{costReceipts:r19Receipts}:{} )
  };
 }
 function r13Identity(working){
@@ -2192,7 +2207,7 @@ function r13Identity(working){
 async function r13Recover(plan,p,clos,legacy){
  if(!plan||plan.id!=='PLAN'||!/\.xlsx$/i.test(plan.name))fail('Falta el Excel original del plan.');
  if(!p||typeof p!=='object'||!p.working)fail('Falta el estado de la versión del maestro.');
- r13Keys(p,['label','source','working','profiles','profileOrigin','compare','qids','cutoff','t1','rates','varianceMonth','r08'],'Estado del maestro');
+ r13Keys(p,['label','source','working','profiles','profileOrigin','compare','qids','cutoff','t1','rates','varianceMonth','r08',...(Object.hasOwn(p,'costReceipts')?['costReceipts']:[])],'Estado del maestro');
  r13Name(p.label,'Versión académica',64);r13Name(p.source,'Origen del trabajo',160);
  if(typeof p.t1!=='boolean'||typeof p.varianceMonth!=='string'||!Array.isArray(p.qids)||p.qids.length>4||new Set(p.qids).size!==p.qids.length)fail('El índice de cierres no es válido.');
  const originalTables=await parseXlsx(r13Source(plan.id,plan.name,plan.bytes));
@@ -2223,7 +2238,8 @@ async function r13Recover(plan,p,clos,legacy){
   annual=r10qAnnual(working.data,quarterly,rates);
  }else if(p.rates!==null||p.varianceMonth!=='')fail('No se puede seleccionar un cierre que no existe.');
  if(legacy)rolling=r06Calculate(working.data,working.base,plan.sha,await r13ReadClose(legacy));
- return {identity,working,profiles,quarterly,rates,annual,rolling,decision:p.r08===null?null:r08Report(working.data,working.base,p.r08)};
+ const costReceipts=await r19Recover(p,profiles,plan,original);
+ return {identity,working,profiles,costReceipts,quarterly,rates,annual,rolling,decision:p.r08===null?null:r08Report(working.data,working.base,p.r08)};
 }
 function r13Outputs(r,p){
  const x=r.working,q=r.quarterly;
@@ -2241,6 +2257,7 @@ function r13Outputs(r,p){
   compare.push([],['Escenarios R08','Volumen (%)','Ventas','Utilidad neta','Margen (fracción)','Caja de diciembre','Recomendación'],...r.decision.cases.map(x=>[x.name,x.volume,r13Num(x.totals.sales),r13Num(x.totals.profit),r13Num(x.totals.margin),r13Num(x.totals.cash),x.eligible?'Revisar':'No elevar']));
  }
  const versions=[['ID','Nombre','Empresa','Producto','Moneda','Año','Ventas','Utilidad neta','Caja final'],...r.profiles.map(z=>[z.id,z.name,z.identity.nombre,z.identity.producto,z.identity.moneda,z.identity.year,z.metrics.sales,z.metrics.profit,z.metrics.cash].map(a=>typeof a==='number'?r13Num(a):a))];
+ if(r.costReceipts.length)versions.push([],['Versión costos','Mes','Lote','Excel original','SHA archivo','SHA contenido','SHA plan original','Movimientos'],...r19Visible(r.costReceipts));
  return [plan,clos,project,r13VarRows(q,p.varianceMonth),compare,versions];
 }
 function r13BookHeaders(){
@@ -2318,7 +2335,7 @@ function r13Apply(bundle){
  opened++;
  state.profiles=r.profiles;
  applyWorking(r.working,p.source,p.profileOrigin);
- state.r06BaseFileSha=plan.sha;r13Plan=plan;r13Closes=clos;r13T1=legacy;
+ state.r06BaseFileSha=plan.sha;r13Plan=plan;r13Closes=clos;r13T1=legacy;r19Receipts=r.costReceipts;r19RenderReceipts();
  state.rolling=r.rolling;r06View();
  if(r.quarterly){
   r10qActive=freezeCopy({close:r.quarterly,rates:r.rates,annual:r.annual});
@@ -2525,7 +2542,7 @@ function r16Status(message,isError=false){
  const el=$('r16-status');el.textContent=message;el.dataset.error=String(isError);el.hidden=!message;
 }
 function r16Reset(){
- r16Ticket++;r16Preview=null;
+ r16Ticket++;r16Preview=null;r19Disarm();
  r16Status('');$('r16-output').replaceChildren();
  $('r16-active').textContent=state.base?.[state.month]?'Mes abierto en la pantalla: '+state.base[state.month].period+'.':'Carga el presupuesto primero.';
 }
@@ -2549,7 +2566,7 @@ function r16Render(preview){
  );
 }
 $('r16-input').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;e.target.value='';
+ const f=e.target.files[0];if(!f)return;e.target.value='';r19Disarm();
  const ticket=++r16Ticket,data=state.data,idx=state.month,base=state.base,previousClosure=[r10qActive?.close,state.rolling];
  const fresh=()=>ticket===r16Ticket&&data===state.data&&idx===state.month&&base===state.base&&previousClosure[0]===r10qActive?.close&&previousClosure[1]===state.rolling;
  try{
@@ -2562,6 +2579,7 @@ $('r16-input').onchange=async e=>{
   const source=r16Normalize(book,target),rhash=await r13SHA(bytes),shash=await r13SHA(enc.encode(JSON.stringify(source.canonical)));
   const original=state.r06BaseFileSha,planHash=original?{kind:'original',sha:original}:{kind:'normalized',sha:await r13SHA(enc.encode(JSON.stringify(data.tables)))};
   if(!fresh())return;
+  r19Guard(r19Receipts,target.scope,source.c.get("lote_id"),rhash,shash,[...source.movementIds]);
   const seen=r16Seen.get(target.scope);
   if(seen&&(seen.rhash===rhash||seen.shash===shash)){
    r16Status('Este mismo costeo ya se revisó en esta pestaña, aunque se haya renombrado o reformateado. No se cargó dos veces ni se cambió el presupuesto.');
@@ -2573,9 +2591,9 @@ $('r16-input').onchange=async e=>{
    fail('E_SEGUNDO_LOTE | Ya hay una vista previa para este mes. R16 no reemplaza ni suma otro lote.');
   }
   const ledger=r16Ledger(source,target,data,idx);
-  const preview={source,ledger,target,rhash,shash,planHash,fileName:f.name};
+  const preview={source,ledger,target,rhash,shash,planHash,fileName:f.name,bytes};
   r16Render(preview);
-  r16Preview=preview;
+  r16Preview=preview;r19Arm(preview);
   r16Seen.set(target.scope,{rhash,shash,batch:source.c.get('lote_id'),ids:source.movementIds});
   r16Status('Vista previa conciliada. No se modificó ningún dato del presupuesto.');
  }catch(err){
@@ -2588,4 +2606,124 @@ for(const [id,readClose] of [['r10q-file',()=>r10qActive?.close],['r06-close',()
  const prior=$(id).onchange;
  $(id).onchange=async e=>{const old=readClose();try{await prior(e);}finally{if(old!==readClose())r16Reset();}};
 }
+
+'use strict';
+const R19_COST_BYTES=150*1024;
+let r19Receipts=[],r19Armed=null,r19Busy=false;
+function r19Disarm(){
+ r19Armed=null;$('r19-confirm').disabled=true;$('r19-cancel').disabled=true;
+}
+function r19ResetBook(){r19Receipts=[];r19Disarm();r19RenderReceipts();}
+function r19ContextFingerprint(){
+ return [state.data,state.base,state.profiles,state.month,r13Plan,state.rolling,r10qActive?.close,state.profileOrigin];
+}
+function r19EqualRefs(a,b){return a.every((x,i)=>x===b[i]);}
+function r19Arm(p){
+ r19Armed={p,refs:r19ContextFingerprint()};
+ const confirmed=r19Receipts.some(r=>r.scope===p.target.scope);
+ $('r19-confirm').disabled=confirmed;
+ $('r19-cancel').disabled=false;
+}
+function r19RenderReceipts(){
+ const el=$('r19-receipts');el.replaceChildren();
+ if(!r19Receipts.length)return;
+ el.append(printable('Costos incorporados a copias',['Mes','Lote','Versión nueva','Fabricación','Utilidad nueva','Caja nueva'],r19Receipts.map(r=>{
+  const p=state.profiles.find(x=>x.id===r.profile);
+  const m=p?budget(validate(p.payload.tables)).find(x=>x.period===r.period):null;
+  return [r.period,r.batch,r.profile,m?money(m.productionCost):'No disponible',m?money(m.profit):'No disponible',m?money(m.cash):'No disponible'];
+ })));
+ const b=make('button','Ir a Guardar maestro Excel');b.type='button';b.onclick=()=>{show(3);$('r13-panel').open=true;$('r13-name').focus();if(typeof $('r13-panel').scrollIntoView==='function')$('r13-panel').scrollIntoView({block:'start'});};
+ el.append(make('p','La versión original sigue activa. Conserva las versiones y su procedencia en un solo maestro Excel.','evidence'),b);
+}
+function r19Tables(original,period,source){
+ const tables=r13Clone(original.tables);
+ const index=tables.Plan[0].indexOf('periodo'),row=tables.Plan.slice(1).find(r=>r[index]===period);
+ r16Check(index>=0&&row,'E_PERIODO','El mes no existe en el Excel del plan.');
+ for(const [code,col] of Object.entries(R16_FIELDS)){
+  const j=tables.Plan[0].indexOf(col.key),sol=source.funds.get(code)/100;
+  r16Check(j>=0,'E_CONTRATO','No existe una columna prevista en el plan.');
+  row[j]=col.rate?sol/source.units:sol;
+ }
+ return tables;
+}
+function r19PackReceipt(p,profile,plan){
+ const parts=[];for(let off=0;off<p.bytes.length;off+=R13_CHUNK)parts.push(r13Hex(p.bytes.subarray(off,off+R13_CHUNK)));
+ return {profile,period:p.target.cur.period,scope:p.target.scope,batch:p.source.c.get('lote_id'),raw:p.rhash,semantic:p.shash,base:plan.sha,name:r13FileName(p.fileName),ids:[...p.source.movementIds].sort(),parts};
+}
+function r19Guard(receipts,scope,batch,hash,semantic,ids){
+ const accepted=receipts.filter(x=>x.scope===scope);
+ for(const x of accepted){
+  r16Check(x.raw!==hash&&x.semantic!==semantic,'E_YA_APLICADO','Este costeo ya está en la versión '+x.profile+'. No se creó otra copia.');
+  r16Check(x.batch!==batch,'E_LOTE_CONFLICTO','El mismo lote tiene importes diferentes; no se reemplazó.');
+  r16Check(!ids.some(k=>x.ids.includes(k)),'E_ID_YA_APLICADO','El mes ya tiene movimientos con estos IDs; no se sumaron.');
+ }
+ r16Check(!accepted.length,'E_SEGUNDO_LOTE','Este mes ya tiene un lote aplicado. No se acumula ni reemplaza con otro.');
+}
+async function r19Recover(p,profiles,plan,original){
+ if(!Object.hasOwn(p,'costReceipts'))return [];
+ const rs=p.costReceipts;
+ r16Check(Array.isArray(rs)&&rs.length>0&&rs.length<=12,'E_RECIBOS','Registro de costos no válido.');
+ let nbytes=0;const seen=[],versionIds=new Set();
+ for(const rec of rs){
+  r13Keys(rec,['profile','period','scope','batch','raw','semantic','base','name','ids','parts'],'Recibo de costos');
+  const cur=original.base.find(row=>row.period===rec.period),sku=original.data.company.producto.split(/\s*\|\s*/)[0];
+  r16Check(cur&&original.data.company.nombre===R16_CASE.company&&sku===R16_CASE.sku&&original.data.company.moneda===R16_CASE.currency&&cur.period.startsWith(R16_CASE.year+'-'),'E_RECIBOS','Caso del recibo no coincide con el plan.');
+  const scope=[R16_CASE.project,R16_CASE.caseId,sku,cur.period,R16_CASE.currency].join('|');
+  const target={cur,sku,scope};
+  const profile=profiles.find(x=>x.id===rec.profile);
+  r16Check(rec.scope===scope&&rec.base===plan.sha&&profile&&!versionIds.has(rec.profile),'E_RECIBOS','Destino, base o versión de costo no coinciden.');
+  versionIds.add(rec.profile);
+  r13FileName(rec.name);
+  r16Check(/\.xlsx$/i.test(rec.name)&&Array.isArray(rec.parts)&&rec.parts.length>0&&rec.parts.length<=16,'E_RECIBOS','Original de costos inválido.');
+  const chunks=rec.parts.map(r13Unhex);
+  r16Check(chunks.slice(0,-1).every(x=>x.length===R13_CHUNK),'E_RECIBOS','Partes de origen incompletas.');
+  const len=chunks.reduce((a,x)=>a+x.length,0);nbytes+=len;
+  r16Check(nbytes<=R19_COST_BYTES,'E_RECIBOS','Originales de costos exceden el límite.');
+  const file=new Uint8Array(len);let pos=0;for(const x of chunks){file.set(x,pos);pos+=x.length;}
+  r16Check(await r13SHA(file)===rec.raw,'E_RECIBOS','Cambió la huella del Excel de costos original.');
+  const book=await parseXlsx(r13Source('COSTOS',rec.name,file),R16_SHEETS,{safePackage:true,maxFile:R19_COST_BYTES,maxParts:64,maxPart:2*1024*1024,maxAll:4*1024*1024,maxRows:501,exactSheets:true,visible:true});
+  const source=r16Normalize(book,target);
+  r13Equal([...source.movementIds].sort(),rec.ids,'Los movimientos del recibo');
+  r16Check(rec.batch===source.c.get('lote_id')&&rec.semantic===await r13SHA(enc.encode(JSON.stringify(source.canonical))),'E_RECIBOS','Lote o huella de contenido inconsistente.');
+  r19Guard(seen,scope,rec.batch,rec.raw,rec.semantic,rec.ids);
+  r13Equal(profile.payload.tables,r19Tables(original.data,cur.period,source),'La versión derivada del Excel de costos');
+  r16Check(profile.payload.adjustment.material===0&&profile.payload.adjustment.price===0&&profile.payload.period===cur.period&&profile.payload.revisions.length===0&&!profile.payload.quarter&&!profile.payload.lot,'E_RECIBOS','La copia de costos incorpora otro escenario o cierre.');
+  seen.push(rec);
+ }
+ return seen;
+}
+function r19Visible(receipts){
+ return receipts.map(r=>[r.profile,r.period,r.batch,r.name,r.raw,r.semantic,r.base,r.ids.length]);
+}
+$('r19-cancel').onclick=()=>{
+ const p=r19Armed?.p;if(p)r16Seen.delete(p.target.scope);
+ r16Reset();r19RenderReceipts();r16Status('Vista cancelada. No se creó ninguna versión ni se cambió el presupuesto.');
+};
+$('r19-confirm').onclick=async()=>{
+ if(r19Busy)return;
+ const q=r19Armed;if(!q)return;
+ const name=$('r19-name').value.trim();
+ r19Busy=true;$('r19-confirm').disabled=true;
+ try{
+  r16Check(r19EqualRefs(q.refs,r19ContextFingerprint()),'E_PREVIA_CADUCADA','Cambió el plan, el mes o el cierre. Vuelve a cargar el Excel.');
+  const p=q.p,target=r16Target(state.data,state.base,state.month);
+  r16Check(p.target.scope===target.scope,'E_PREVIA_CADUCADA','El destino cambió; vuelve a revisar el archivo.');
+  r16Check(r13Plan&&r13Plan.sha===state.r06BaseFileSha&&p.planHash.sha===r13Plan.sha,'E_ORIGINAL','Carga el Excel original del plan para guardar la fuente en el maestro.');
+  r16Check(!r13Waiting,'E_CIERRE','Espera a que termine la lectura del cierre.');
+  const ids=[...p.source.movementIds];
+  r19Guard(r19Receipts,target.scope,p.source.c.get('lote_id'),p.rhash,p.shash,ids);
+  const item=profileRecord(state.profiles,name||('Costos '+p.target.cur.period+' · '+p.source.c.get('lote_id')).slice(0,64),
+   {tables:r19Tables(state.data,p.target.cur.period,p.source),adjustment:{material:0,price:0},period:p.target.cur.period,revisions:[]});
+  const rec=r19PackReceipt(p,item.id,r13Plan),pending=[...r19Receipts,rec],profiles=[...state.profiles,item];
+  const m=r13Context($('r13-name').value.trim()||'ENVAPACK con costos');
+  m.profiles=packProfiles(profiles);m.costReceipts=pending;
+  await r13Pack(r13Plan,m,[...r13Closes],r13T1);
+  r16Check(r19Armed===q&&r19EqualRefs(q.refs,r19ContextFingerprint()),'E_PREVIA_CADUCADA','Cambió el trabajo antes de confirmar. No se creó la versión.');
+  state.profiles=profiles;r19Receipts=pending;r16Reset();r19RenderReceipts();renderProfiles();
+  r16Status('Se creó '+item.id+' como copia. El plan y los cierres siguen intactos. Guarda el maestro Excel para conservar esta versión y el lote.');
+ }catch(err){
+  r16Status(err.message+' No se aplicó nada.',true);
+  if(r19Armed===q&&r19EqualRefs(q.refs,r19ContextFingerprint()))$('r19-confirm').disabled=false;
+ }finally{r19Busy=false;}
+};
 </script></body></html>

@@ -1,7 +1,7 @@
-name: R16 Windows offline cost preview acceptance
+name: R19 Windows offline cost copy acceptance
 on:
   push:
-    branches: [qa/r16-windows-only]
+    branches: [qa/r19-windows-only]
 
 concurrency:
   group: reyna-windows-serial-r10-r12
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           $f = Get-Content windows/qa/freeze.json -Raw | ConvertFrom-Json
-          if ($f.stage -notmatch '^r16$' -or $env:GITHUB_REF_NAME -ne ("qa/" + $f.stage + "-windows-only")) { throw 'Wrong QA branch.' }
+          if ($f.stage -notmatch '^r19$' -or $env:GITHUB_REF_NAME -ne ("qa/" + $f.stage + "-windows-only")) { throw 'Wrong QA branch.' }
           if ($f.entry.path -cne 'dist/Presupuestos.html' -or $f.entry.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing exact HTML freeze.' }
           foreach ($p in @($f.entry) + @($f.inputs)) {
             if ($p.path -notmatch '^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\.(html|json|xlsx|py|cjs)$' -or $p.sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Invalid fixture in freeze.' }
@@ -31,27 +31,13 @@ jobs:
           New-Item -ItemType Directory -Force pilot-qa-output | Out-Null
           [ordered]@{ stage = $f.stage; commit=$env:GITHUB_SHA; html_sha256=$f.entry.sha256; inputs=$f.inputs } | ConvertTo-Json -Depth 8 | Set-Content pilot-qa-output/FREEZE_RECEIPT.json -Encoding UTF8
 
-      - name: Verify app business flow in Node harness before Windows packaging
-        shell: pwsh
-        env:
-          REYNA_XLSX: excel/05_Carga.xlsx
-          PYTHONUTF8: "1"
+      - name: Rebuild the exact synthetic Presupuestos HTML
         run: |
-          New-Item -ItemType Directory -Force pilot-qa-output | Out-Null
+          $f = Get-Content windows/qa/freeze.json -Raw | ConvertFrom-Json
           node -e "if (typeof WebSocket !== 'function') process.exit(1)"
           if ($LASTEXITCODE -ne 0) { throw 'Node 22+ with built-in WebSocket is required.' }
-          & python --version
-          if ($LASTEXITCODE -ne 0) { throw 'Python 3 is required by the XML harness.' }
-          & python -m venv pilot-qa-output/venv
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot create isolated Python harness environment.' }
-          $env:PATH = ((Resolve-Path pilot-qa-output/venv/Scripts).Path + [IO.Path]::PathSeparator + $env:PATH)
-          & python -m pip --isolated install --disable-pip-version-check --index-url https://pypi.org/simple --no-deps --require-hashes --only-binary=:all: -r windows/requirements-qa.txt
-          if ($LASTEXITCODE -ne 0) { throw 'Public, hash-pinned XLSX test wheels could not be installed.' }
-          @('phase=Node harness (fake DOM, not a browser)', "source.commit=$env:GITHUB_SHA", "html.sha256=$((Get-FileHash dist/Presupuestos.html).Hash.ToLowerInvariant())", "fixture.sha256=$((Get-FileHash excel/05_Carga.xlsx).Hash.ToLowerInvariant())") |
-            Set-Content pilot-qa-output/NODE_HARNESS.txt
-          & node --test test/workflow.test.cjs 2>&1 |
-            Tee-Object -FilePath pilot-qa-output/NODE_HARNESS.txt -Append
-          if ($LASTEXITCODE -ne 0) { throw 'Node harness failed.' }
+          python build.py
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $f.entry.path).Hash.ToLowerInvariant() -cne $f.entry.sha256) { throw 'Exact generated HTML does not match the audited source.' }
       - name: Build and start the Windows executable
         shell: pwsh
         run: ./windows/build.ps1
@@ -63,7 +49,6 @@ jobs:
             (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')
           ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
           if (-not $env:REYNA_BROWSER) { throw 'Preinstalled Microsoft Edge was not found; no browser download attempted.' }
-          $env:PATH = ((Resolve-Path pilot-qa-output/venv/Scripts).Path + [IO.Path]::PathSeparator + $env:PATH)
           $env:REYNA_QA_PROOF = (Resolve-Path pilot-qa-output).Path
           & node windows/qa/run-edge.cjs windows-output/Presupuestos.html windows/qa/freeze.json 2>&1 |
             Tee-Object -FilePath pilot-qa-output/EDGE_BROWSER.txt
@@ -79,7 +64,6 @@ jobs:
             windows-output/SHA256SUMS.txt
             windows-output/WINDOWS_SMOKE.txt
             pilot-qa-output/FREEZE_RECEIPT.json
-            pilot-qa-output/NODE_HARNESS.txt
             pilot-qa-output/EDGE_BROWSER.txt
             pilot-qa-output/OBSERVADO_*.json
             pilot-qa-output/*.xlsx

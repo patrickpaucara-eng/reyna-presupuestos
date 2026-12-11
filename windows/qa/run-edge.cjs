@@ -70,7 +70,7 @@ async function main(htmlArg, freezeArg) {
   const workbook=path.resolve('excel/05_Carga.xlsx'), proof=path.resolve(process.env.REYNA_QA_PROOF||'pilot-qa-output');
   const rootDir=path.resolve(__dirname,'../..');
   const sha = async file => createHash('sha256').update(await fs.readFile(file)).digest('hex');
-  assert.match(freeze.stage,/^r1[012356]$/);
+  assert.match(freeze.stage,/^r1[0123569]$/);
   if(process.env.GITHUB_REF_NAME) assert.equal(process.env.GITHUB_REF_NAME,"qa/"+freeze.stage+"-windows-only");
   const hash=await sha(html), fixtureHash=await sha(workbook);
   assert.equal(hash,freeze.entry.sha256);
@@ -176,7 +176,7 @@ async function main(htmlArg, freezeArg) {
     assert.deepEqual(client.errors, [], 'Uncaught page exceptions');
     assert.deepEqual(client.network, [], 'Packaged app attempted HTTP(S)');
     await fs.writeFile(path.join(proof,'OBSERVADO_'+freeze.stage+'.json'),JSON.stringify({stage:freeze.stage,commit:process.env.GITHUB_SHA||'local',html_sha256:hash,fixture_sha256:fixtureHash,browser:meta.Browser,http_requests:0,observed},null,2)+'\n');
-    console.log('PASS: exact HTML, stable original base, Windows Edge file://, zero HTTP(S) requests');
+    console.log('PASS: exact HTML, stable original base, headless browser file://, zero HTTP(S) requests');
     console.log('html.sha256=' + hash);
     console.log('source.commit=' + (process.env.GITHUB_SHA || 'local'));
   } finally {

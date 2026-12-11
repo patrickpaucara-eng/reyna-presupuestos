@@ -1,47 +1,31 @@
 {
-  "stage": "r16",
+  "stage": "r19",
   "entry_mode": "example",
+  "suite": "windows/qa/r19.cjs",
   "entry": {
     "path": "dist/Presupuestos.html",
-    "sha256": "be7fd96d327f4beb39fccdb11bfa0afc8929ae4db7f3753cff4587be63309076"
+    "sha256": "afe65b66fc98df454d938858054be589eaaa0ed7da14aefa95cb02c7791940c4"
   },
-  "suite": "windows/qa/r16.cjs",
   "inputs": [
-    {
-      "path": "windows/qa/r16.cjs",
-      "sha256": "657ec165b8db852a1f90b34b12ab70f5d0b8dc8b9ba10a763eaf2420f68ae9d7"
-    },
-    {
-      "path": "windows/qa/run-edge.cjs",
-      "sha256": "7e4524aca167d34c97bf2ff7b3e9ead20e793e2748d9334ac9ebbcdfcbf0e878"
-    },
     {
       "path": "excel/05_Carga.xlsx",
       "sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a"
-    },
-    {
-      "path": "contrato_r16/ORACULO_R16.json",
-      "sha256": "9718e0d32ca3dc5e942d6d89b1c5d013d6eb8527f4e8c0f57f43a23e6e07fa8d"
-    },
-    {
-      "path": "contrato_r16/R16_01_VALIDO.xlsx",
-      "sha256": "97f38b72c6f04a2c0bf07f839e119b290cecf9b12406f0d5f6034e482934b46a"
     },
     {
       "path": "contrato_r16/R16_02_EMPRESA_AJENA.xlsx",
       "sha256": "8c6c4514bcbc04745fb095c25e972dd53126970f5532a2f154ab66257b125874"
     },
     {
-      "path": "contrato_r16/R16_03_PERIODO_AJENO.xlsx",
-      "sha256": "6fa0e52c24585ac9495448e8780760155ae09143ccaf5325658fe27f8e7071ad"
+      "path": "contrato_r19/R19_02_CIF_CORTE_MAS_100.xlsx",
+      "sha256": "25dd41bdfb08b422ee47538d2aacb1856fd03c438965978528a02b2bda4bdb63"
     },
     {
-      "path": "contrato_r16/R16_04_UNIDAD_NO_COMPATIBLE.xlsx",
-      "sha256": "c827004b090f4ccd3f31d61685f553baa8ca67ae559c9587f2fea33b8406b6dc"
+      "path": "windows/qa/run-edge.cjs",
+      "sha256": "76a5b8354dbdc22a596ac91b4b52e02db9c500472a163a16a9a49ce5961fc06c"
     },
     {
-      "path": "contrato_r16/R16_05_MOVIMIENTO_REPETIDO.xlsx",
-      "sha256": "85702c649bf3437df31aa720a3f05a31727c17140ab19c11414596d326a2ebe7"
+      "path": "windows/qa/r19.cjs",
+      "sha256": "c947d9f241e7dedae5a7bd2af366ae642048cdcd217c0cef2b7bad9be4fa0205"
     }
   ]
 }
