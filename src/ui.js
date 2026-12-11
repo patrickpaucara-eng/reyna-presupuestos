@@ -1,0 +1,266 @@
+const $=id=>document.getElementById(id);
+const moneyFmt=new Intl.NumberFormat('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const intFmt=new Intl.NumberFormat('es-PE');
+const money=x=>'S/ '+moneyFmt.format(Math.abs(x)<.005?0:x);
+const pct=x=>x===null?'No aplica':moneyFmt.format(x*100)+' %';
+const int=x=>intFmt.format(x);
+const state={data:null,base:null,scenario:null,adjustment:{material:0,price:0},source:'',month:0};
+let opened=0;
+function make(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function show(n){
+ if(n!==1&&!state.data)return;
+ for(const i of [1,2,3]){$('screen'+i).hidden=i!==n;const b=$('go'+i);if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
+ $('screen'+n).querySelector('h1').setAttribute('tabindex','-1');$('screen'+n).querySelector('h1').focus();
+}
+function status(msg,error=false){const el=$('notice');el.textContent=msg;el.dataset.error=String(error);el.hidden=!msg;}
+function printable(title,headers,records){
+ const box=make('section',undefined,'detailbox');
+ box.append(make('h2',title));
+ const frame=make('div',undefined,'tablebox');frame.tabIndex=0;frame.setAttribute('aria-label',title);
+ const table=make('table'),head=make('thead'),body=make('tbody'),thead=make('tr');
+ for(const h of headers){const el=make('th',h);el.scope='col';thead.append(el);}
+ head.append(thead);table.append(head,body);
+ for(const rec of records){
+  const row=make('tr');
+  for(let i=0;i<rec.length;i++){
+   const el=make(i?'td':'th',rec[i]);
+   if(!i)el.scope='row';row.append(el);
+  }
+  body.append(row);
+ }
+ frame.append(table);box.append(frame);return box;
+}
+const lines=(title,rows)=>printable(title,['Concepto','Importe o cantidad'],rows);
+function metric(caption,value){const item=make('div',undefined,'metric');item.append(make('span',caption),make('b',value));return item;}
+function summaryRows(rows){return rows.map(r=>[r.period,int(r.made),money(r.sales),money(r.cogs),money(r.profit),money(r.cash),money(r.diff)]);}
+function renderBase(){
+ const a=aggregate(state.base),c=state.data.company;
+ $('company').textContent=c.nombre+' · Presupuesto';
+ $('source').textContent=c.producto+' · '+state.base[0].period+' a '+state.base.at(-1).period+' · '+state.source;
+ $('metrics').replaceChildren(metric('Ventas del periodo',money(a.sales)),metric('Utilidad neta',money(a.profit)),metric('Margen neto',pct(a.margin)),metric('Caja al cierre',money(a.cash)));
+ $('period').replaceChildren(...state.base.map(r=>make('option',r.period)));
+ $('period').selectedIndex=state.month;
+ $('monthly').replaceChildren(printable('Presupuesto por mes',['Mes','Producción (u)','Ventas','Costo de ventas','Utilidad neta','Caja final','Descuadre'],summaryRows(state.base)));
+ renderDetails();
+}
+function renderDetails(){
+ const r=state.base[state.month];
+ $('detail').replaceChildren(
+  lines(r.period+' · Producción y costeo por actividad',[
+   ['Inventario inicial (u)',int(r.begin)],['Ventas (u)',int(r.sold)],['Producción requerida (u)',int(r.made)],['Inventario final (u)',int(r.ending)],
+   ['Materia prima directa',money(r.mp)],['Mano de obra directa',money(r.labor)],['CIF de corte',money(r.cutting)],['CIF de armado',money(r.assembly)],['Depreciación de planta',money(r.dep)],['Costo total de producción',money(r.productionCost)],['Costo unitario producido',money(r.unitNew)],['Costo promedio de unidades disponibles',money(r.unit)],['Costo de ventas',money(r.cogs)],['Valor final de productos terminados',money(r.inventory)]
+  ]),
+  lines(r.period+' · Estado de resultados',[
+   ['Ventas',money(r.sales)],['Costo de ventas',money(r.cogs)],['Utilidad bruta',money(r.gross)],['Gastos administrativos',money(r.admin)],['Gastos de ventas',money(r.selling)],['Gastos financieros',money(r.finance)],['Resultado antes de impuestos',money(r.pretax)],['Impuesto estimado',money(r.tax)],['Utilidad neta',money(r.profit)],['Margen neto',pct(r.margin)]
+  ]),
+  lines(r.period+' · Flujo de caja',[
+   ['Caja inicial',money(r.openingCash)],['Cobros de clientes',money(r.collections)],['Pagos a proveedores',money(r.supplier)],['Mano de obra pagada',money(r.labor)],['CIF pagado (sin depreciación)',money(r.cutting+r.assembly)],['Otros gastos pagados',money(r.overhead)],['Impuesto pagado',money(r.tax)],['Flujo operativo neto',money(r.operations)],['Inversión pagada',money(r.capex)],['Caja final',money(r.cash)]
+  ]),
+  lines(r.period+' · Balance',[
+   ['Caja',money(r.cash)],['Cuentas por cobrar',money(r.ar)],['Inventario de productos terminados',money(r.inventory)],['Activo fijo neto',money(r.fixed)],['Total activo',money(r.assets)],['Cuentas por pagar',money(r.ap)],['Deuda',money(r.debt)],['Total pasivo',money(r.liabilities)],['Patrimonio',money(r.equity)],['Pasivo más patrimonio',money(r.liabEquity)],['Diferencia activo − pasivo y patrimonio',money(r.diff)]
+  ])
+ );
+ const warnings=make('p',r.risks.join(' ')||'No se activaron alertas en este mes.',r.risks.length?'warn':'ok');
+ $('detail').append(warnings);
+}
+function renderComparison(){
+ const b=aggregate(state.base),s=aggregate(state.scenario),x=state.adjustment;
+ const summary=make('p','Materia prima: '+pct(x.material/100)+' · Precio de venta: '+pct(x.price/100)+' · Meses con alertas: '+int(s.risky)+' de '+int(s.months));
+ const rows=[['Ventas',money(b.sales),money(s.sales),money(s.sales-b.sales)],['Utilidad neta',money(b.profit),money(s.profit),money(s.profit-b.profit)],['Margen neto',pct(b.margin),pct(s.margin),b.margin===null||s.margin===null?'No aplica':moneyFmt.format((s.margin-b.margin)*100)+' p.p.'],['Caja al cierre',money(b.cash),money(s.cash),money(s.cash-b.cash)]];
+ $('comparison').replaceChildren(summary,printable('Base frente al escenario',['Indicador','Base','Escenario','Diferencia'],rows));
+ $('comparison').append(printable('Variación por mes',['Mes','Δ Ventas','Δ Utilidad','Δ Caja final','Alertas del escenario'],state.scenario.map((r,i)=>[r.period,money(r.sales-state.base[i].sales),money(r.profit-state.base[i].profit),money(r.cash-state.base[i].cash),r.risks.join(' ')||'Sin alertas'])));
+ const h=state.data.history;
+ renderAnalytics();
+ const intro=make('p','Los datos históricos son descriptivos. No alimentan el plan ni constituyen un pronóstico.');
+ if(!h.length){$('history').replaceChildren(make('h2','Histórico recibido'),intro,make('p','El archivo no tiene meses históricos.'));return;}
+ $('history').replaceChildren(printable('Histórico recibido',['Mes','Producción (u)','Energía','Costo real','Ventas reales','Costo real por unidad'],h.map(r=>[r.periodo,int(r.unidades_producidas),money(r.energia_s),money(r.costo_real_s),money(r.ventas_reales_s),r.unidades_producidas?money(r.costo_real_s/r.unidades_producidas):'No aplica'])),intro);
+}
+function load(tables,source,adjustment={material:0,price:0},period,annualRates,quarter){
+ const data=validate(tables),base=budget(data),scenario=budget(data,adjustment);
+ const month=Math.max(0,base.findIndex(r=>r.period===period));
+ const annual=annualRates?{rates:annualRates,rows:forecast(data,annualRates)}:null;
+ const revision=quarter?{q:quarter.q,sales:quarter.sales,cogs:quarter.cogs,result:quarterRevision(base,quarter.q,quarter.sales,quarter.cogs)}:null;
+ Object.assign(state,{data,base,scenario,adjustment,source,month,annual,revision});
+ $('material').value=adjustment.material;$('price').value=adjustment.price;
+ $('year-units').value=annual?.rates.units??0;$('year-price').value=annual?.rates.price??0;$('year-mp').value=annual?.rates.material??0;
+ $('quarter-no').value=revision?.q??1;$('actual-sales').value=revision?.sales??'';$('actual-cogs').value=revision?.cogs??'';
+ $('go2').disabled=false;$('go3').disabled=false;
+ renderBase();renderComparison();renderForecast();renderQuarter();show(2);status(source+' cargado correctamente.');
+}
+function download(content,type,name){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const a=make('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportCsv(){
+ const output=[['version','periodo','produccion_u','ventas_s','costo_ventas_s','utilidad_neta_s','caja_final_s','activos_s','pasivo_patrimonio_s','diferencia_s']];
+ for(const [kind,series] of [['Base',state.base],['Escenario',state.scenario]])for(const r of series){
+  const v=x=>(Math.abs(x)<.005?0:x).toFixed(2);
+  output.push([kind,r.period,r.made,...[r.sales,r.cogs,r.profit,r.cash,r.assets,r.liabEquity,r.diff].map(v)]);
+ }
+ download('\ufeff'+output.map(r=>r.join(',')).join('\r\n'),'text/csv;charset=utf-8','REYNA-resultados.csv');
+}
+for(const i of [1,2,3])$('go'+i).onclick=()=>{status('');show(i);};
+$('demo').onclick=()=>{opened++;try{load(DEMO,'Caso sintético integrado');}catch(e){status(e.message,true);}};
+$('xlsx').onchange=async({target})=>{
+ const file=target.files[0];if(!file)return;
+ const ticket=++opened;target.value='';status('Leyendo el Excel sin conexión…');
+ try{
+  if(!/\.xlsx$/i.test(file.name))fail('Elige un archivo .xlsx.');
+  const tables=await parseXlsx(file);if(ticket===opened)load(tables,'Excel importado');
+ }catch(e){if(ticket===opened)status('No se pudo cargar. '+e.message,true);}
+};
+$('reopen').onchange=async({target})=>{
+ const file=target.files[0];if(!file)return;
+ const ticket=++opened;target.value='';
+ try{
+  if(file.size>300*1024)fail('El respaldo supera 300 KB.');
+  const saved=JSON.parse(await file.text());
+  if(!saved||saved.format!=='reyna-presupuesto'||saved.version!==1)fail('No es un respaldo compatible con este piloto.');
+  if(ticket===opened)load(saved.tables,'Respaldo reabierto',saved.adjustment,saved.period,saved.annualRates,saved.quarter);
+ }catch(e){if(ticket===opened)status('No se pudo reabrir. '+e.message,true);}
+};
+$('simGo').onclick=()=>{status('');show(3);};
+$('period').onchange=()=>{state.month=$('period').selectedIndex;renderDetails();};
+$('scenario').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const adjustment={material:$('material').valueAsNumber,price:$('price').valueAsNumber};
+  state.scenario=budget(state.data,adjustment);state.adjustment=adjustment;renderComparison();status('Escenario recalculado. El plan base no se modificó.');
+ }catch(e){status(e.message,true);}
+};
+$('save').onclick=()=>{
+ download(JSON.stringify({format:'reyna-presupuesto',version:1,tables:state.data.tables,adjustment:state.adjustment,period:state.base[state.month].period,annualRates:state.annual?.rates,quarter:state.revision?{q:state.revision.q,sales:state.revision.sales,cogs:state.revision.cogs}:undefined},null,2),'application/json;charset=utf-8','REYNA-respaldo.json');
+ status('Respaldo generado con el último escenario calculado.');
+};
+$('csv').onclick=()=>{exportCsv();status('CSV generado con el último escenario calculado.');};
+$('print').onclick=()=>window.print();
+for(const [sheet,fields] of Object.entries(SCHEMA)){
+ const keys={Empresa:EMP,Apertura:OPEN,Politicas:POL}[sheet];
+ const p=make('p');p.append(make('b',sheet+': '),document.createTextNode(fields.join(', ')+(keys?' · Claves: '+keys.join(', '):'')));
+ $('schema').append(p);
+}
+$('schema').append(make('p','Usa aaaa-mm como texto, porcentajes como números (0,30 = 30 %) y pega las fórmulas como valores.'));
+for(const p of [
+ 'Un producto en soles. Cada mes se fabrica lo vendido más el inventario final requerido, menos el inventario inicial. Los costos de materia prima y mano de obra se cargan directamente.',
+ 'Corte y armado son dos bolsas mensuales de actividad asignadas al único producto. La depreciación se muestra por separado dentro del CIF. No se cobra dos veces ni sale de caja. No hay inductores entre productos, inventario de materia prima ni producción en proceso.',
+ 'Se usa promedio ponderado mensual de productos terminados. Los gastos administrativos, de venta y financieros no forman parte del costo de fabricación.',
+ 'Al mes siguiente se cobra y paga el saldo de cuentas por cobrar y pagar. El pago a crédito se aplica únicamente a materia prima; mano de obra, CIF sin depreciación, gastos, impuesto e inversión se pagan ese mes.',
+ 'El impuesto presupuestado aplica sobre utilidad positiva y no recoge diferencias tributarias. La deuda no cambia; no hay aportes ni dividendos. No se redondea hasta mostrar los resultados.',
+ 'La simulación cambia solo precio y materia prima. Las alertas de margen, aumento de materia prima, CIF y caja sirven para revisar; no son recomendaciones automáticas.'
+])$('assumptions').append(make('p',p));
+
+function ratio(x){return x===null?'No aplica':moneyFmt.format(x)+'×';}
+function duPontRows(b,s){
+ return [['Margen neto',pct(b.margin),pct(s.margin)],['Rotación de activos',ratio(b.turnover),ratio(s.turnover)],['Multiplicador patrimonial',ratio(b.multiplier),ratio(s.multiplier)],['Rentabilidad del patrimonio (ROE)',pct(b.roe),pct(s.roe)]];
+}
+function renderAnalytics(){
+ const base=dupont(state.base,state.data.opening), sc=dupont(state.scenario,state.data.opening);
+ const a=$('analysis'),x=state.adjustment;
+ const meaning=[];
+ if(x.price)meaning.push('El precio '+(x.price>0?'sube':'baja')+' '+pct(Math.abs(x.price)/100)+'; cambia ventas y cobros sin modificar unidades.');
+ if(x.material)meaning.push('La materia prima '+(x.material>0?'sube':'baja')+' '+pct(Math.abs(x.material)/100)+'; cambia producción valorizada, pagos y costo de ventas.');
+ if(!meaning.length)meaning.push('No hay un cambio aplicado; ambos planes tienen las mismas premisas.');
+ const b=aggregate(state.base),s=aggregate(state.scenario);
+ meaning.push('El efecto neto del escenario en utilidad es '+money(s.profit-b.profit)+'. La caja final cambia '+money(s.cash-b.cash)+'.');
+ if(base.roe!==null&&sc.roe!==null&&base.turnover!==null&&sc.turnover!==null&&base.margin!==null&&sc.margin!==null&&base.multiplier!==null&&sc.multiplier!==null){
+  const fields=[['margen',(sc.margin-base.margin)*base.turnover*base.multiplier],['rotación',sc.margin*(sc.turnover-base.turnover)*base.multiplier],['apalancamiento',sc.margin*sc.turnover*(sc.multiplier-base.multiplier)]];
+  fields.sort((aa,bb)=>Math.abs(bb[1])-Math.abs(aa[1]));
+  if(Math.abs(fields[0][1])>.00005)meaning.push('En la descomposición del cambio de ROE, el mayor aporte viene de '+fields[0][0]+' ('+moneyFmt.format(fields[0][1]*100)+' p.p., orden margen → rotación → apalancamiento).');
+ }
+ a.replaceChildren(printable('DuPont: rentabilidad del patrimonio',['Componente','Base','Escenario'],duPontRows(base,sc)),make('p','Promedios simples de saldos inicial y final; rentabilidad sobre el horizonte importado, no anualizada.', 'evidence'),make('p',meaning.join(' ')));
+ const p=state.data.policy;
+ const maxCif=Math.max(...state.scenario.map(r=>r.cif));
+ const observedMargin=state.scenario.map(r=>r.margin).filter(v=>v!==null);
+ a.append(printable('Control de políticas',['Política','Límite','Observado','Resultado'],[
+  ['Margen neto mensual mínimo',pct(p.margen_minimo),observedMargin.length?pct(Math.min(...observedMargin)):'No aplica',observedMargin.length?(Math.min(...observedMargin)<p.margen_minimo?'Revisar':'Cumple'):'Sin ventas'],
+  ['Aumento máximo de materia prima',pct(p.alza_mp_max),pct(state.adjustment.material/100),state.adjustment.material/100>p.alza_mp_max?'Revisar':'Cumple'],
+  ['CIF mensual máximo (incluye depreciación)',money(p.cif_max_s),money(maxCif),maxCif>p.cif_max_s+.005?'Revisar':'Cumple']
+ ]),make('p','Caja negativa: '+state.scenario.filter(r=>r.cash<0).length+' de '+s.months+' meses.'));
+ const regression=historyRegression(state.data.history);
+ const risk=residualStress(state.scenario,state.data.plan,regression,p.margen_minimo);
+ if(!regression){a.append(make('p','Sin ajuste de riesgo: se necesitan al menos seis meses y variación independiente en unidades y energía.'));return;}
+ a.append(lines('Costo histórico y ejercicio de riesgo',[
+  ['Meses observados',int(regression.n)],['Costo asociado por unidad producida',money(regression.units)],['Costo asociado por cada sol de energía',money(regression.energy)],
+  ['R² dentro de la muestra',pct(regression.r2)],['Error cuadrático medio (raíz)',money(regression.rmse)],['Simulaciones reproducibles',risk?int(risk.simulations):'No aplica'],
+  ['Simulaciones bajo el margen mínimo del horizonte',risk?pct(risk.frequency):'No aplica'],['Utilidad percentil 10',risk?money(risk.p10):'No aplica'],['Utilidad percentil 90',risk?money(risk.p90):'No aplica']
+ ]),make('p','Regresión descriptiva (costo real frente a unidades y gasto de energía); energía ya está dentro del costo y no se vuelve a sumar. Se sortean residuos con reemplazo (semilla 314159265) como shocks directos de costo de ventas del escenario, sin recalcular inventario ni caja. Frecuencia interna del ejercicio, no probabilidad calibrada ni causalidad.','evidence'));
+}
+function renderForecast(){
+ const o=$('forecast-output');
+ if(!state.annual){o.replaceChildren();return;}
+ const {rates,rows}=state.annual;
+ o.replaceChildren(printable('Proyección desde el plan base',['Año','Ventas','Utilidad neta','Caja final','Activos','Patrimonio','Descuadre'],rows.map(r=>[String(r.year),money(r.sales),money(r.profit),money(r.cash),money(r.assets),money(r.equity),money(r.diff)])),
+ make('p','Supuestos compuestos por año: unidades '+pct(rates.units/100)+', precio '+pct(rates.price/100)+', materia prima '+pct(rates.material/100)+'. Se repite el resto del patrón mensual del año base, incluidas inversiones y depreciación. El saldo de cierre se arrastra al año siguiente. No es un pronóstico estadístico.','evidence'));
+}
+function renderQuarter(){
+ const o=$('quarter-output');
+ if(!state.revision){o.replaceChildren();return;}
+ const {q,result:r}=state.revision;
+ o.replaceChildren(printable('Cierre T'+q+' · Acumulado observado',['Indicador','Base acumulada','Real acumulado','Desvío'],[
+ ['Ventas',money(r.plannedSales),money(r.actualSales),money(r.actualSales-r.plannedSales)],['Costo de ventas',money(r.plannedCogs),money(r.actualCogs),money(r.actualCogs-r.plannedCogs)]]),
+ printable('Estimación de cierre anual',['Indicador','Base aprobada','Estimación','Desvío'],[
+ ['Ventas',money(r.fullSales),money(r.expectedSales),money(r.expectedSales-r.fullSales)],['Costo de ventas',money(r.fullCogs),money(r.expectedCogs),money(r.expectedCogs-r.fullCogs)],['Utilidad bruta',money(r.fullGross),money(r.expectedGross),money(r.expectedGross-r.fullGross)]]),
+ make('p','Para los meses restantes se ajustan por separado ventas y costo con su factor real/base acumulado: '+ratio(r.salesRatio)+' y '+ratio(r.cogsRatio)+'. En T4 no quedan meses por proyectar.','evidence'));
+}
+$('forecast').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const rates={units:$('year-units').valueAsNumber,price:$('year-price').valueAsNumber,material:$('year-mp').valueAsNumber};
+  state.annual={rates,rows:forecast(state.data,rates)};renderForecast();status('Proyección anual calculada sin cambiar el presupuesto base.');
+ }catch(e){status(e.message,true);}
+};
+$('quarter').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const q=Number($('quarter-no').value),sales=$('actual-sales').valueAsNumber,cogs=$('actual-cogs').valueAsNumber;
+  state.revision={q,sales,cogs,result:quarterRevision(state.base,q,sales,cogs)};renderQuarter();status('Pronóstico trimestral revisado sin sobrescribir el presupuesto base.');
+ }catch(e){status(e.message,true);}
+};
+function downloadBook(sheets,name){
+ const blob=excelBook(sheets);
+ download(blob,blob.type,name);
+ status('Archivo Excel generado con los resultados calculados.');
+}
+function bookMetadata(description){return [
+ ['Campo','Valor'],['Contenido',description],['Empresa',state.data.company.nombre],['Producto',state.data.company.producto],['Moneda','PEN'],
+ ['Fuente',state.source],['Versión','Piloto académico'],['Convención','Los números se guardan con precisión de cálculo; no son asientos a céntimos.'],
+ ['Escenario MP (fracción)',state.adjustment.material/100],['Escenario precio (fracción)',state.adjustment.price/100]
+];}
+$('export06').onclick=()=>{
+ const cols=[
+ ['Mes','period'],['Ventas unidades','sold'],['Producción unidades','made'],['Inventario final unidades','ending'],['Ventas S/','sales'],
+ ['Materia prima S/','mp'],['Mano de obra S/','labor'],['CIF corte S/','cutting'],['CIF armado S/','assembly'],['Depreciación S/','dep'],['Costo producido S/','productionCost'],['Costo promedio PT S/','unit'],['Inventario final S/','inventory'],['Costo de ventas S/','cogs'],['Utilidad bruta S/','gross'],
+ ['Administración S/','admin'],['Ventas gasto S/','selling'],['Financieros S/','finance'],['Antes de impuestos S/','pretax'],['Impuesto S/','tax'],['Utilidad neta S/','profit'],
+ ['Caja inicial S/','openingCash'],['Cobros S/','collections'],['Pago proveedores S/','supplier'],['Flujo operativo S/','operations'],['Inversión S/','capex'],['Caja final S/','cash'],
+ ['CxC S/','ar'],['CxP S/','ap'],['Activo fijo S/','fixed'],['Deuda S/','debt'],['Patrimonio S/','equity'],['Activos S/','assets'],['Pasivo y patrimonio S/','liabEquity'],['Diferencia S/','diff']
+ ];
+ const sheet=rows=>[cols.map(c=>c[0]),...rows.map(r=>cols.map(c=>r[c[1]]))];
+ downloadBook([['Ficha',bookMetadata('Presupuesto maestro por mes')],['Base',sheet(state.base)],['Escenario',sheet(state.scenario)]],'06_Resultados_REYNA.xlsx');
+};
+$('export07').onclick=()=>{
+ const pair=[dupont(state.base,state.data.opening),dupont(state.scenario,state.data.opening)];
+ const keys=[['Margen neto (fracción)','margin'],['Rotación activos','turnover'],['Multiplicador','multiplier'],['ROE (fracción)','roe']];
+ const dup=[['Componente','Base','Escenario'],...keys.map(([label,key])=>[label,...pair.map(q=>q[key])])];
+ const rg=historyRegression(state.data.history),rs=residualStress(state.scenario,state.data.plan,rg,state.data.policy.margen_minimo);
+ const risk=[['Indicador','Valor'],['Naturaleza','Regresión descriptiva; simulación no calibrada'],['Observaciones',rg?.n],['Coeficiente unidades',rg?.units],['Coeficiente energía',rg?.energy],['Intercepto',rg?.intercept],['R2',rg?.r2],['RMSE',rg?.rmse],['Simulaciones',rs?.simulations],['Semilla',rs?.seed],['Frecuencia bajo margen mínimo del horizonte',rs?.frequency],['Utilidad P10 S/',rs?.p10],['Utilidad P90 S/',rs?.p90]];
+ const p=state.data.policy;
+ const alerts=[['Periodo','Margen mensual','Mínimo margen','Cambio MP','Máximo alza MP','CIF S/','Tope CIF S/','Caja final S/','Alertas'],
+ ...state.scenario.map(r=>[r.period,r.margin,p.margen_minimo,state.adjustment.material/100,p.alza_mp_max,r.cif,p.cif_max_s,r.cash,r.risks.join(' · ')||'Sin alertas'])];
+ const hist=[HIST,...state.data.history.map(r=>HIST.map(k=>r[k]))];
+ downloadBook([['Ficha',bookMetadata('DuPont, políticas, regresión descriptiva y estrés')],['DuPont',dup],['Politicas',alerts],['Historico',hist],['Riesgo',risk]],'07_Analitica_REYNA.xlsx');
+};
+$('export08').onclick=()=>{
+ const q=state.revision,a=state.annual;
+ if(!a&&!q){status('Calcula una proyección anual o una revisión trimestral antes de exportar.',true);return;}
+ const meta=bookMetadata('Proyección anual y actualización de cierre');const sheets=[['Ficha',meta]];
+ if(a){
+  meta.push(['Variación anual unidades',a.rates.units/100],['Variación anual precio',a.rates.price/100],['Variación anual materia prima',a.rates.material/100],['Modelo anual','Repite los demás supuestos del plan base y arrastra saldos; no es un pronóstico estadístico.']);
+  sheets.push(['Proyeccion',[['Año','Ventas S/','Utilidad neta S/','Caja final S/','Activos S/','Patrimonio S/','Diferencia S/'],...a.rows.map(r=>[r.year,r.sales,r.profit,r.cash,r.assets,r.equity,r.diff])]]);
+ }
+ if(q){
+  const r=q.result;meta.push(['Trimestre cerrado',q.q],['Modelo trimestral','Extrapola el factor real/base de ventas y costo a los meses pendientes. Solo resultados brutos.']);
+  sheets.push(['Revision',[['Concepto','Base','Actualizado'],['Ventas acumuladas',r.plannedSales,r.actualSales],['Costo ventas acumulado',r.plannedCogs,r.actualCogs],['Ventas cierre',r.fullSales,r.expectedSales],['Costo ventas cierre',r.fullCogs,r.expectedCogs],['Utilidad bruta cierre',r.fullGross,r.expectedGross]]]);
+ }
+ downloadBook(sheets,'08_Proyecciones_REYNA.xlsx');
+};
