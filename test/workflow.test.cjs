@@ -872,3 +872,165 @@ test('R10 rejects invalid percentages, duplicated or crossed pools, missing cons
  ids['r10-ab-config'].value='{';ids['r10-ab-form'].onsubmit({preventDefault(){}});
  assert.match(ids.notice.textContent,/no es un JSON válido/);
 });
+
+const qf=path.join(here,'fixtures_r10q');
+const r11Expected=JSON.parse(fs.readFileSync(path.join(qf,'ESPERADOS_R10Q.json'),'utf8'));
+const qload=k=>JSON.parse(fs.readFileSync(path.join(qf,'CIERRE_'+k+'.json'),'utf8'));
+function qopen(x,payload,name='cierre.json'){
+ return x.ids['r10q-file'].onchange({target:{files:[file(typeof payload==='object'&&!Buffer.isBuffer(payload)?JSON.stringify(payload):payload,name)]}});
+}
+function qCompare(x,key){
+ const want=r11Expected[key],got=x.evalJS('r10qActive');
+ assert.equal(got.close.revised.length,12);
+ assert.equal(got.annual.length,3);
+ let n=0;
+ for(const [g,w] of [[got.close.revised,want.months],[got.close.base,want.base],[got.annual,want.annual]]){
+  for(let i=0;i<w.length;i++)for(const [k,v] of Object.entries(w[i])){
+   if(k==='period'||k==='origin'||k==='year')assert.equal(g[i][k],v);
+   else assert.ok(Math.abs(g[i][k]-Number(v))<.005001,[key,i,k,g[i][k],v].join(' | '));
+   n++;
+  }
+ }
+ return n;
+}
+async function qWorkbook(x,raw){
+ const f=x.evalJS('(()=>{const b='+JSON.stringify(raw)+
+  ';const meta=[["clave","valor"],...Object.entries(b.identity),["corte",b.cutoff],["base_sha256",b.base_sha256],["source_close_sha256",b.source_close_sha256]];'+
+  'const keys=["period",...R06_INPUT];return excelBook([["ControlR06",meta],["CierreCompleto",[keys,...b.actuals.map(r=>keys.map(k=>k==="period"?r[k]:Number(r[k])))]]]);})()');
+ return Buffer.from(await f.arrayBuffer());
+}
+test('R11 T1 to T4, preserves actuals and crosses three years; exact independent monthly/annual and export agreement',async()=>{
+ const x=await r06Prepare(),ids=x.ids; 
+ const original=x.evalJS('JSON.stringify([state.data,state.scenario,state.base,state.profiles,state.revisions,state.rolling,state.r08Report])');
+ let comparisons=0; let prior=[];
+ for(const key of ['T1','T2','T3','T4']){
+  const body=qload(key);
+  const wb=await qWorkbook(x,body);
+  if(process.env.REYNA_STAGE_R11==='1')fs.writeFileSync(path.join(qf,'CIERRE_'+key+'.xlsx'),wb);
+  await qopen(x,wb,'CIERRE_'+key+'.xlsx');
+  assert.equal(ids['r10q-status'].dataset.error,'false',ids['r10q-status'].textContent);
+  comparisons+=qCompare(x,key);
+  const now=JSON.parse(x.evalJS('JSON.stringify(r10qActive.close.entries)'));
+  assert.deepEqual(now.slice(0,prior.length),prior);
+  prior=now;
+  assert.equal(x.evalJS('JSON.stringify([state.data,state.scenario,state.base,state.profiles,state.revisions,state.rolling,state.r08Report])'),original);
+  const keyMonthIndex=key==='T1'?4:12; ids['r10q-variance-month'].value=String(keyMonthIndex);ids['r10q-variance-month'].onchange();
+  const capex=x.evalJS('r10qVariance(r10qActive.close,'+(keyMonthIndex-1)+','+keyMonthIndex+').at(-1)');
+  if(key==='T1'){
+   assert.equal(capex.observed,null);assert.equal(capex.delta,null);assert.equal(capex.rate,null);
+   assert.match(ids['r10q-variance'].querySelector('td').textContent,/Plan|S\//);
+  }else if(key==='T4'){assert.equal(capex.rate,null);}
+  const carry=x.evalJS('[r10qActive.close.december.cash,...r10qActive.annual.map(q=>q.cash)]');
+  const start=x.evalJS('r10qActive.annual.map(q=>q.openingCash)');
+  assert.deepEqual(Array.from(carry).slice(0,3),Array.from(start));
+ }
+ assert.equal(x.evalJS('r10qActive.close.revised.every(r=>r.origin==="CIERRE_SINTETICO")'),true);
+ ids['r10q-rates-units'].value='5';ids['r10q-rates-price'].value='-2';ids['r10q-rates-mp'].value='8';
+ ids['r10q-rate-form'].onsubmit({preventDefault(){}});
+ assert.equal(ids['r10q-status'].dataset.error,'false',ids['r10q-status'].textContent);
+ comparisons+=qCompare(x,'T4_CAMBIO');
+ assert.ok(comparisons>3000);
+ const memo=x.evalJS('JSON.stringify(r10qActive)');
+ ids['r10q-rates-mp'].value='51';ids['r10q-rate-form'].onsubmit({preventDefault(){}});
+ assert.equal(ids['r10q-status'].dataset.error,'true');
+ assert.equal(x.evalJS('JSON.stringify(r10qActive)'),memo);
+ ids['r10q-export'].onclick();const got=Buffer.from(await x.output.get('R11_Cierres_y_Pronostico.xlsx').arrayBuffer());
+ if(process.env.REYNA_STAGE_R11==='1')fs.writeFileSync(path.join(here,'R11_Cierres_y_Pronostico.xlsx'),got);
+ const check=spawnSync('python',['-c',[
+  'from openpyxl import load_workbook','import sys,io',
+  'w=load_workbook(io.BytesIO(sys.stdin.buffer.read()),data_only=True)',
+  'assert w.sheetnames==["Ficha","Meses","Tres años","Desvios rubros","Historico","Ref historica unitaria","Cortes"]',
+  'assert w["Meses"].max_row==25 and w["Cortes"].max_row==5 and w["Tres años"].max_row==4',
+  'rows=list(w["Desvios rubros"].values); assert any(r[-1]=="n/a" for r in rows)',
+  'assert all(abs(y[-1])<0.000001 for y in list(w["Tres años"].values)[1:])'
+ ].join('\n')],{input:got,encoding:'utf8'});
+ if(check.status!==0)throw new Error(check.stderr);
+ console.log('R11 comparaciones mensuales/anuales (datos e identificadores):',comparisons);
+});
+test('R11 rejects duplicate, old, skipped, missing, unbalanced, changed prior and incompatible closes atomically',async()=>{
+ const x=await r06Prepare(),ids=x.ids;
+ await qopen(x,qload('T1'));
+ const current=()=>x.evalJS('JSON.stringify([r10qActive,state.data,state.base,state.scenario,state.profiles,state.revisions,state.rolling])');
+ const before=current();
+ const variants=[
+  [qload('T1'),/ya existe/],[qload('T3'),/No saltes/],
+  [qload('T2'),/no coinciden/,r=>r.identity.moneda='USD'],
+  [qload('T2'),/huella del Excel/,r=>r.base_sha256='0'.repeat(64)],
+  [qload('T2'),/saltos/,r=>r.actuals.splice(4,1)],
+  [qload('T2'),/duplicados/,r=>r.actuals[4].period=r.actuals[3].period],
+  [qload('T2'),/falta/,r=>delete r.actuals[5].ar],
+  [qload('T2'),/no concilia/,r=>r.actuals[5].cash='0'],
+  [qload('T2'),/modifica un cierre/,r=>{
+   r.actuals[0].sales='14001';r.actuals[0].ar=String(Number(r.actuals[0].ar)+1);r.actuals[0].equity=String(Number(r.actuals[0].equity)+1);
+  }],
+  [qload('T2'),/Corte inválido/,r=>r.cutoff='2028-06']
+ ];
+ for(const [r,error,edit] of variants){if(edit)edit(r);await qopen(x,r);assert.match(ids['r10q-status'].textContent,error);assert.equal(current(),before);}
+ await qopen(x,qload('T2'));
+ const t2=current();await qopen(x,qload('T1'));
+ assert.match(ids['r10q-status'].textContent,/anterior/);assert.equal(current(),t2);
+ ids.demo.onclick();assert.equal(x.evalJS('r10qActive===null'),true);
+ await qopen(x,qload('T2'));assert.match(ids['r10q-status'].textContent,/Excel original/);
+ assert.equal(x.evalJS('r10qActive===null'),true);
+});
+test('R11 perturbations separate cash/cost and working capital: collection is not sales; CIF not counted twice',async()=>{
+ const x=await r06Prepare();
+ await qopen(x,qload('T1'));
+ await qopen(x,qload('T2_COBRO'));
+ assert.ok(qCompare(x,'T2_COBRO')>600);
+ const s=r11Expected.T2.months,c=x.evalJS('r10qActive.close.revised');
+ assert.ok(Math.abs(c[5].cash-Number(s[5].cash)-100)<.005001);
+ assert.ok(Math.abs(c[5].ar-Number(s[5].ar)+100)<.005001);
+ assert.equal(c[5].sales,Number(s[5].sales));
+ assert.ok(Math.abs(c[6].openingCash-Number(s[6].openingCash)-100)<.005001);
+ assert.ok(Math.abs(c[6].cash-Number(s[6].cash))<.005001);
+ const y=await r06Prepare();await qopen(y,qload('T1'));await qopen(y,qload('T2'));await qopen(y,qload('T3_CIF'));
+ assert.ok(qCompare(y,'T3_CIF')>600);
+ const t=y.evalJS('r10qActive.close.revised[8]'),z=r11Expected.T3.months[8];
+ assert.equal(t.profit,Number(z.profit));assert.equal(t.cogs,Number(z.cogs));
+ assert.ok(Math.abs(t.cash-Number(z.cash)+100)<.005001);
+ assert.ok(Math.abs(t.inventory-Number(z.inventory)-100)<.005001);
+ assert.ok(Math.abs(t.assets-Number(z.assets))<.005001);
+ const rub=y.evalJS('r10qVariance(r10qActive.close,8,9).find(r=>r.field==="cifCash")');
+ assert.equal(rub.delta,rub.observed-rub.expected);assert.equal(rub.rate,rub.delta/Math.abs(rub.expected));
+ console.log('R11 perturbaciones: cobro +100 cambia CxC y caja; CIF +100 capitalizado mantiene pronóstico contable separado.');
+});
+
+test('Serial R10→R11: reconcile manufacturing vs expenses once, and preserve ABC, risk, R06 and prior histories',async()=>{
+ const x=await r06Prepare(),{ids,evalJS,output}=x;
+ for(const [key,value] of [['period','0'],['seed','271828'],['cases','500'],['exposure','40'],['floor','4193.64']])ids['r10-ab-'+key].value=value;
+ ids['r10-ab-form'].onsubmit({preventDefault(){}});
+ assert.match(ids.notice.textContent,/Reparto conciliado/);
+ await ids['r06-close'].onchange({target:{files:[file(fs.readFileSync(exactCloseXlsx),'CIERRE_T1_R06.xlsx')]}});
+ assert.match(ids.notice.textContent,/Pronóstico integral calculado/);
+ saveRevision(x,'Corte de comparación preservado',1,42000,30000);
+ snap(x,'Base con R10 y cierre guardado');
+ ids['r08-volume'].value='0';ids['r08-form'].onsubmit({preventDefault(){}});
+ const preserve=()=>evalJS('JSON.stringify([state.data,state.base,state.scenario,state.revisions,state.profiles,state.lotAllocation,state.rolling,r08Current,r10AbCurrent])');
+ const d0=preserve(), abname='REYNA_ABC_Riesgo_2027-01.xlsx';
+ ids['r10-ab-export'].onclick();const before=Buffer.from(await output.get(abname).arrayBuffer());
+ await qopen(x,qload('T1'));
+ const initial=evalJS('r10qActive.close.base[0]'),comp=evalJS('r10qActive.close.revised[0]');
+ nearly(initial.productionCost,9550);nearly(initial.overhead,1100);nearly(initial.profit,3398.181818181818);
+ nearly(initial.cifCash,2000);nearly(initial.depreciation,200);
+ nearly(initial.productionCost,initial.mp+initial.labor+initial.cifCash+initial.depreciation);
+ nearly(initial.gross,initial.sales-initial.cogs);
+ nearly(initial.pretax,initial.gross-initial.admin-initial.selling-initial.finance);
+ nearly(comp.cash,evalJS('state.rolling.revised[0].cash'));
+ nearly(comp.profit,evalJS('state.rolling.revised[0].profit'));
+ for(const q of ['T2','T3','T4']){
+  await qopen(x,qload(q));assert.equal(ids['r10q-status'].dataset.error,'false');
+  assert.equal(preserve(),d0,'A previous front mutated: '+q);
+ }
+ const q4=evalJS('JSON.stringify(r10qActive)');
+ ids['r10-ab-export'].onclick();const after=Buffer.from(await output.get(abname).arrayBuffer());
+ assert.deepEqual(after,before);
+ const matrix=JSON.parse(evalJS('JSON.stringify(R10_AB_DEFAULT)'));
+ matrix.recursos[0].reparto=[{actividad:'CORTE',pct:60},{actividad:'ARMADO',pct:40}];
+ ids['r10-ab-config'].value=JSON.stringify(matrix);ids['r10-ab-config'].oninput();ids['r10-ab-form'].onsubmit({preventDefault(){}});
+ assert.match(ids.notice.textContent,/Reparto conciliado/);
+ assert.equal(evalJS('JSON.stringify(r10qActive)'),q4,'ABC redistribution must not become a second cost in R11');
+ assert.equal(evalJS('r10qActive.close.history.length'),4);
+ assert.equal(evalJS('r10qActive.annual[0].openingCash'),46954.76);
+ console.log('Serial R10→R11: export ABC idéntico antes/después de T1–T4; redistribución del recurso no altera cierre ni motor.');
+});
