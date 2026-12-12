@@ -1,0 +1,1369 @@
+{
+  "esquema": "reyna/hechos-cierre-r10q/1",
+  "naturaleza": "SIMULADA",
+  "identity": {
+    "nombre": "ENVAPACK DEMO",
+    "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+    "moneda": "PEN"
+  },
+  "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+  "corte": "2027-03",
+  "conocidos_hasta": "2027-04-01",
+  "eventos": [
+    {
+      "id": "E-2027-01-01-1",
+      "fuente": "VENTAS",
+      "referencia": "DET-E-2027-01-01-1",
+      "tipo": "VENTA",
+      "ocurrido": "2027-01-03",
+      "conocido": "2027-01-03",
+      "centavos": 700000,
+      "unidades": 485
+    },
+    {
+      "id": "E-2027-01-01-2",
+      "fuente": "VENTAS",
+      "referencia": "DET-E-2027-01-01-2",
+      "tipo": "VENTA",
+      "ocurrido": "2027-01-16",
+      "conocido": "2027-01-16",
+      "centavos": 700000,
+      "unidades": 485
+    },
+    {
+      "id": "E-2027-01-02-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-02-1",
+      "tipo": "COBRO",
+      "ocurrido": "2027-01-04",
+      "conocido": "2027-01-04",
+      "centavos": 545000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-02-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-02-2",
+      "tipo": "COBRO",
+      "ocurrido": "2027-01-17",
+      "conocido": "2027-01-17",
+      "centavos": 545000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-03-1",
+      "fuente": "COMPRAS",
+      "referencia": "DET-E-2027-01-03-1",
+      "tipo": "COMPRA_MP",
+      "ocurrido": "2027-01-05",
+      "conocido": "2027-01-05",
+      "centavos": 340000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-03-2",
+      "fuente": "COMPRAS",
+      "referencia": "DET-E-2027-01-03-2",
+      "tipo": "COMPRA_MP",
+      "ocurrido": "2027-01-18",
+      "conocido": "2027-01-18",
+      "centavos": 340000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-04-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-04-1",
+      "tipo": "PAGO_PROVEEDOR",
+      "ocurrido": "2027-01-06",
+      "conocido": "2027-01-06",
+      "centavos": 250500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-04-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-04-2",
+      "tipo": "PAGO_PROVEEDOR",
+      "ocurrido": "2027-01-19",
+      "conocido": "2027-01-19",
+      "centavos": 250500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-05-1",
+      "fuente": "PRODUCCION",
+      "referencia": "DET-E-2027-01-05-1",
+      "tipo": "FABRICACION",
+      "ocurrido": "2027-01-07",
+      "conocido": "2027-01-07",
+      "centavos": null,
+      "unidades": 510
+    },
+    {
+      "id": "E-2027-01-05-2",
+      "fuente": "PRODUCCION",
+      "referencia": "DET-E-2027-01-05-2",
+      "tipo": "FABRICACION",
+      "ocurrido": "2027-01-20",
+      "conocido": "2027-01-20",
+      "centavos": null,
+      "unidades": 510
+    },
+    {
+      "id": "E-2027-01-06-1",
+      "fuente": "NOMINAS",
+      "referencia": "DET-E-2027-01-06-1",
+      "tipo": "PAGO_MOD",
+      "ocurrido": "2027-01-08",
+      "conocido": "2027-01-08",
+      "centavos": 110000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-06-2",
+      "fuente": "NOMINAS",
+      "referencia": "DET-E-2027-01-06-2",
+      "tipo": "PAGO_MOD",
+      "ocurrido": "2027-01-21",
+      "conocido": "2027-01-21",
+      "centavos": 110000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-07-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-07-1",
+      "tipo": "PAGO_CIF",
+      "ocurrido": "2027-01-09",
+      "conocido": "2027-01-09",
+      "centavos": 47500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-07-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-07-2",
+      "tipo": "PAGO_CIF",
+      "ocurrido": "2027-01-22",
+      "conocido": "2027-01-22",
+      "centavos": 47500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-08-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-08-1",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "ocurrido": "2027-01-10",
+      "conocido": "2027-01-10",
+      "centavos": 34500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-08-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-08-2",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "ocurrido": "2027-01-23",
+      "conocido": "2027-01-23",
+      "centavos": 34500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-09-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-09-1",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "ocurrido": "2027-01-11",
+      "conocido": "2027-01-11",
+      "centavos": 14750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-09-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-09-2",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "ocurrido": "2027-01-24",
+      "conocido": "2027-01-24",
+      "centavos": 14750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-10-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-10-1",
+      "tipo": "GASTO_FIN_PAGADO",
+      "ocurrido": "2027-01-12",
+      "conocido": "2027-01-12",
+      "centavos": 5000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-10-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-10-2",
+      "tipo": "GASTO_FIN_PAGADO",
+      "ocurrido": "2027-01-25",
+      "conocido": "2027-01-25",
+      "centavos": 5000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-11-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-11-1",
+      "tipo": "IMPUESTO_PAGADO",
+      "ocurrido": "2027-01-13",
+      "conocido": "2027-01-13",
+      "centavos": 43725,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-11-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-11-2",
+      "tipo": "IMPUESTO_PAGADO",
+      "ocurrido": "2027-01-26",
+      "conocido": "2027-01-26",
+      "centavos": 43725,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-12-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-12-1",
+      "tipo": "CAPEX_PAGADO",
+      "ocurrido": "2027-01-14",
+      "conocido": "2027-01-14",
+      "centavos": 95000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-01-12-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-01-12-2",
+      "tipo": "CAPEX_PAGADO",
+      "ocurrido": "2027-01-27",
+      "conocido": "2027-01-27",
+      "centavos": 95000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-01-1",
+      "fuente": "VENTAS",
+      "referencia": "DET-E-2027-02-01-1",
+      "tipo": "VENTA",
+      "ocurrido": "2027-02-03",
+      "conocido": "2027-02-03",
+      "centavos": 675000,
+      "unidades": 460
+    },
+    {
+      "id": "E-2027-02-01-2",
+      "fuente": "VENTAS",
+      "referencia": "DET-E-2027-02-01-2",
+      "tipo": "VENTA",
+      "ocurrido": "2027-02-16",
+      "conocido": "2027-02-16",
+      "centavos": 675000,
+      "unidades": 460
+    },
+    {
+      "id": "E-2027-02-02-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-02-1",
+      "tipo": "COBRO",
+      "ocurrido": "2027-02-04",
+      "conocido": "2027-02-04",
+      "centavos": 675000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-02-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-02-2",
+      "tipo": "COBRO",
+      "ocurrido": "2027-02-17",
+      "conocido": "2027-02-17",
+      "centavos": 675000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-03-1",
+      "fuente": "COMPRAS",
+      "referencia": "DET-E-2027-02-03-1",
+      "tipo": "COMPRA_MP",
+      "ocurrido": "2027-02-05",
+      "conocido": "2027-02-05",
+      "centavos": 311500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-03-2",
+      "fuente": "COMPRAS",
+      "referencia": "DET-E-2027-02-03-2",
+      "tipo": "COMPRA_MP",
+      "ocurrido": "2027-02-18",
+      "conocido": "2027-02-18",
+      "centavos": 311500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-04-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-04-1",
+      "tipo": "PAGO_PROVEEDOR",
+      "ocurrido": "2027-02-06",
+      "conocido": "2027-02-06",
+      "centavos": 345000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-04-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-04-2",
+      "tipo": "PAGO_PROVEEDOR",
+      "ocurrido": "2027-02-19",
+      "conocido": "2027-02-19",
+      "centavos": 345000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-05-1",
+      "fuente": "PRODUCCION",
+      "referencia": "DET-E-2027-02-05-1",
+      "tipo": "FABRICACION",
+      "ocurrido": "2027-02-07",
+      "conocido": "2027-02-07",
+      "centavos": null,
+      "unidades": 465
+    },
+    {
+      "id": "E-2027-02-05-2",
+      "fuente": "PRODUCCION",
+      "referencia": "DET-E-2027-02-05-2",
+      "tipo": "FABRICACION",
+      "ocurrido": "2027-02-20",
+      "conocido": "2027-02-20",
+      "centavos": null,
+      "unidades": 465
+    },
+    {
+      "id": "E-2027-02-06-1",
+      "fuente": "NOMINAS",
+      "referencia": "DET-E-2027-02-06-1",
+      "tipo": "PAGO_MOD",
+      "ocurrido": "2027-02-08",
+      "conocido": "2027-02-08",
+      "centavos": 103000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-06-2",
+      "fuente": "NOMINAS",
+      "referencia": "DET-E-2027-02-06-2",
+      "tipo": "PAGO_MOD",
+      "ocurrido": "2027-02-21",
+      "conocido": "2027-02-21",
+      "centavos": 103000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-07-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-07-1",
+      "tipo": "PAGO_CIF",
+      "ocurrido": "2027-02-09",
+      "conocido": "2027-02-09",
+      "centavos": 48500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-07-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-07-2",
+      "tipo": "PAGO_CIF",
+      "ocurrido": "2027-02-22",
+      "conocido": "2027-02-22",
+      "centavos": 48500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-08-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-08-1",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "ocurrido": "2027-02-10",
+      "conocido": "2027-02-10",
+      "centavos": 35500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-08-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-08-2",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "ocurrido": "2027-02-23",
+      "conocido": "2027-02-23",
+      "centavos": 35500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-09-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-09-1",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "ocurrido": "2027-02-11",
+      "conocido": "2027-02-11",
+      "centavos": 14750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-09-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-09-2",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "ocurrido": "2027-02-24",
+      "conocido": "2027-02-24",
+      "centavos": 14750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-10-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-10-1",
+      "tipo": "GASTO_FIN_PAGADO",
+      "ocurrido": "2027-02-12",
+      "conocido": "2027-02-12",
+      "centavos": 5000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-10-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-10-2",
+      "tipo": "GASTO_FIN_PAGADO",
+      "ocurrido": "2027-02-25",
+      "conocido": "2027-02-25",
+      "centavos": 5000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-11-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-11-1",
+      "tipo": "IMPUESTO_PAGADO",
+      "ocurrido": "2027-02-13",
+      "conocido": "2027-02-13",
+      "centavos": 41925,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-02-11-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-02-11-2",
+      "tipo": "IMPUESTO_PAGADO",
+      "ocurrido": "2027-02-26",
+      "conocido": "2027-02-26",
+      "centavos": 41925,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-01-1",
+      "fuente": "VENTAS",
+      "referencia": "DET-E-2027-03-01-1",
+      "tipo": "VENTA",
+      "ocurrido": "2027-03-03",
+      "conocido": "2027-03-03",
+      "centavos": 725000,
+      "unidades": 525
+    },
+    {
+      "id": "E-2027-03-01-2",
+      "fuente": "VENTAS",
+      "referencia": "DET-E-2027-03-01-2",
+      "tipo": "VENTA",
+      "ocurrido": "2027-03-16",
+      "conocido": "2027-03-16",
+      "centavos": 725000,
+      "unidades": 525
+    },
+    {
+      "id": "E-2027-03-02-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-02-1",
+      "tipo": "COBRO",
+      "ocurrido": "2027-03-04",
+      "conocido": "2027-03-04",
+      "centavos": 717500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-02-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-02-2",
+      "tipo": "COBRO",
+      "ocurrido": "2027-03-17",
+      "conocido": "2027-03-17",
+      "centavos": 717500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-03-1",
+      "fuente": "COMPRAS",
+      "referencia": "DET-E-2027-03-03-1",
+      "tipo": "COMPRA_MP",
+      "ocurrido": "2027-03-05",
+      "conocido": "2027-03-05",
+      "centavos": 343500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-03-2",
+      "fuente": "COMPRAS",
+      "referencia": "DET-E-2027-03-03-2",
+      "tipo": "COMPRA_MP",
+      "ocurrido": "2027-03-18",
+      "conocido": "2027-03-18",
+      "centavos": 343500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-04-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-04-1",
+      "tipo": "PAGO_PROVEEDOR",
+      "ocurrido": "2027-03-06",
+      "conocido": "2027-03-06",
+      "centavos": 312000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-04-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-04-2",
+      "tipo": "PAGO_PROVEEDOR",
+      "ocurrido": "2027-03-19",
+      "conocido": "2027-03-19",
+      "centavos": 312000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-05-1",
+      "fuente": "PRODUCCION",
+      "referencia": "DET-E-2027-03-05-1",
+      "tipo": "FABRICACION",
+      "ocurrido": "2027-03-07",
+      "conocido": "2027-03-07",
+      "centavos": null,
+      "unidades": 535
+    },
+    {
+      "id": "E-2027-03-05-2",
+      "fuente": "PRODUCCION",
+      "referencia": "DET-E-2027-03-05-2",
+      "tipo": "FABRICACION",
+      "ocurrido": "2027-03-20",
+      "conocido": "2027-03-20",
+      "centavos": null,
+      "unidades": 535
+    },
+    {
+      "id": "E-2027-03-06-1",
+      "fuente": "NOMINAS",
+      "referencia": "DET-E-2027-03-06-1",
+      "tipo": "PAGO_MOD",
+      "ocurrido": "2027-03-08",
+      "conocido": "2027-03-08",
+      "centavos": 114500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-06-2",
+      "fuente": "NOMINAS",
+      "referencia": "DET-E-2027-03-06-2",
+      "tipo": "PAGO_MOD",
+      "ocurrido": "2027-03-21",
+      "conocido": "2027-03-21",
+      "centavos": 114500,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-07-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-07-1",
+      "tipo": "PAGO_CIF",
+      "ocurrido": "2027-03-09",
+      "conocido": "2027-03-09",
+      "centavos": 51000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-07-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-07-2",
+      "tipo": "PAGO_CIF",
+      "ocurrido": "2027-03-22",
+      "conocido": "2027-03-22",
+      "centavos": 51000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-08-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-08-1",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "ocurrido": "2027-03-10",
+      "conocido": "2027-03-10",
+      "centavos": 35750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-08-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-08-2",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "ocurrido": "2027-03-23",
+      "conocido": "2027-03-23",
+      "centavos": 35750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-09-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-09-1",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "ocurrido": "2027-03-11",
+      "conocido": "2027-03-11",
+      "centavos": 15750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-09-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-09-2",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "ocurrido": "2027-03-24",
+      "conocido": "2027-03-24",
+      "centavos": 15750,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-10-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-10-1",
+      "tipo": "GASTO_FIN_PAGADO",
+      "ocurrido": "2027-03-12",
+      "conocido": "2027-03-12",
+      "centavos": 5000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-10-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-10-2",
+      "tipo": "GASTO_FIN_PAGADO",
+      "ocurrido": "2027-03-25",
+      "conocido": "2027-03-25",
+      "centavos": 5000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-11-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-11-1",
+      "tipo": "IMPUESTO_PAGADO",
+      "ocurrido": "2027-03-13",
+      "conocido": "2027-03-13",
+      "centavos": 44550,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-11-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-11-2",
+      "tipo": "IMPUESTO_PAGADO",
+      "ocurrido": "2027-03-26",
+      "conocido": "2027-03-26",
+      "centavos": 44550,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-12-1",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-12-1",
+      "tipo": "CAPEX_PAGADO",
+      "ocurrido": "2027-03-14",
+      "conocido": "2027-03-14",
+      "centavos": 20000,
+      "unidades": null
+    },
+    {
+      "id": "E-2027-03-12-2",
+      "fuente": "TESORERIA",
+      "referencia": "DET-E-2027-03-12-2",
+      "tipo": "CAPEX_PAGADO",
+      "ocurrido": "2027-03-27",
+      "conocido": "2027-03-27",
+      "centavos": 20000,
+      "unidades": null
+    }
+  ],
+  "cobertura": [
+    {
+      "periodo": "2027-01",
+      "tipo": "VENTA",
+      "fuente": "VENTAS",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-01",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "COBRO",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-02",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "COMPRA_MP",
+      "fuente": "COMPRAS",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-03",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "PAGO_PROVEEDOR",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-04",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "FABRICACION",
+      "fuente": "PRODUCCION",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-05",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "PAGO_MOD",
+      "fuente": "NOMINAS",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-06",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "PAGO_CIF",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-07",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-08",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-09",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "GASTO_FIN_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-10",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "IMPUESTO_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-11",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-01",
+      "tipo": "CAPEX_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "emitido": "2027-02-01",
+      "referencia": "COB-2027-01-12",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "VENTA",
+      "fuente": "VENTAS",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-01",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "COBRO",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-02",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "COMPRA_MP",
+      "fuente": "COMPRAS",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-03",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "PAGO_PROVEEDOR",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-04",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "FABRICACION",
+      "fuente": "PRODUCCION",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-05",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "PAGO_MOD",
+      "fuente": "NOMINAS",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-06",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "PAGO_CIF",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-07",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-08",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-09",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "GASTO_FIN_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-10",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "IMPUESTO_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-11",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-02",
+      "tipo": "CAPEX_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-02-01",
+      "hasta": "2027-02-28",
+      "emitido": "2027-03-01",
+      "referencia": "COB-2027-02-12",
+      "cantidad": 0
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "VENTA",
+      "fuente": "VENTAS",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-01",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "COBRO",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-02",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "COMPRA_MP",
+      "fuente": "COMPRAS",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-03",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "PAGO_PROVEEDOR",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-04",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "FABRICACION",
+      "fuente": "PRODUCCION",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-05",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "PAGO_MOD",
+      "fuente": "NOMINAS",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-06",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "PAGO_CIF",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-07",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "GASTO_ADMIN_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-08",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "GASTO_VENTA_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-09",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "GASTO_FIN_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-10",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "IMPUESTO_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-11",
+      "cantidad": 2
+    },
+    {
+      "periodo": "2027-03",
+      "tipo": "CAPEX_PAGADO",
+      "fuente": "TESORERIA",
+      "desde": "2027-03-01",
+      "hasta": "2027-03-31",
+      "emitido": "2027-04-01",
+      "referencia": "COB-2027-03-12",
+      "cantidad": 2
+    }
+  ],
+  "reportes": [
+    {
+      "periodo": "2027-01",
+      "fuente": "COSTOS",
+      "referencia": "CST-EXT-2027-01",
+      "conocido": "2027-01-31",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "mp": 680000,
+        "labor": 220000,
+        "cifCash": 95000,
+        "depreciation": 20000,
+        "cogs": 1000000,
+        "inventory": 55000
+      }
+    },
+    {
+      "periodo": "2027-01",
+      "fuente": "TESORERIA",
+      "referencia": "REP-TESORERIA-2027-01",
+      "conocido": "2027-02-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "cash": 388050,
+        "debt": 250000
+      }
+    },
+    {
+      "periodo": "2027-01",
+      "fuente": "COBRANZAS",
+      "referencia": "REP-COBRANZAS-2027-01",
+      "conocido": "2027-02-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "ar": 460000
+      }
+    },
+    {
+      "periodo": "2027-01",
+      "fuente": "PAGOS",
+      "referencia": "REP-PAGOS-2027-01",
+      "conocido": "2027-02-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "ap": 279000
+      }
+    },
+    {
+      "periodo": "2027-01",
+      "fuente": "INVENTARIO",
+      "referencia": "REP-INVENTARIO-2027-01",
+      "conocido": "2027-02-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "units": 100
+      }
+    },
+    {
+      "periodo": "2027-01",
+      "fuente": "CONTABILIDAD",
+      "referencia": "REP-CONTABILIDAD-2027-01",
+      "conocido": "2027-02-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "fixed": 870000,
+        "equity": 1244050
+      }
+    },
+    {
+      "periodo": "2027-02",
+      "fuente": "COSTOS",
+      "referencia": "CST-EXT-2027-02",
+      "conocido": "2027-02-28",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "mp": 623000,
+        "labor": 206000,
+        "cifCash": 97000,
+        "depreciation": 21000,
+        "cogs": 960000,
+        "inventory": 42000
+      }
+    },
+    {
+      "periodo": "2027-02",
+      "fuente": "TESORERIA",
+      "referencia": "REP-TESORERIA-2027-02",
+      "conocido": "2027-03-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "cash": 550700,
+        "debt": 250000
+      }
+    },
+    {
+      "periodo": "2027-02",
+      "fuente": "COBRANZAS",
+      "referencia": "REP-COBRANZAS-2027-02",
+      "conocido": "2027-03-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "ar": 460000
+      }
+    },
+    {
+      "periodo": "2027-02",
+      "fuente": "PAGOS",
+      "referencia": "REP-PAGOS-2027-02",
+      "conocido": "2027-03-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "ap": 212000
+      }
+    },
+    {
+      "periodo": "2027-02",
+      "fuente": "INVENTARIO",
+      "referencia": "REP-INVENTARIO-2027-02",
+      "conocido": "2027-03-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "units": 110
+      }
+    },
+    {
+      "periodo": "2027-02",
+      "fuente": "CONTABILIDAD",
+      "referencia": "REP-CONTABILIDAD-2027-02",
+      "conocido": "2027-03-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "fixed": 849000,
+        "equity": 1439700
+      }
+    },
+    {
+      "periodo": "2027-03",
+      "fuente": "COSTOS",
+      "referencia": "CST-EXT-2027-03",
+      "conocido": "2027-03-31",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "mp": 687000,
+        "labor": 229000,
+        "cifCash": 102000,
+        "depreciation": 21500,
+        "cogs": 1040000,
+        "inventory": 41500
+      }
+    },
+    {
+      "periodo": "2027-03",
+      "fuente": "TESORERIA",
+      "referencia": "REP-TESORERIA-2027-03",
+      "conocido": "2027-04-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "cash": 788600,
+        "debt": 250000
+      }
+    },
+    {
+      "periodo": "2027-03",
+      "fuente": "COBRANZAS",
+      "referencia": "REP-COBRANZAS-2027-03",
+      "conocido": "2027-04-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "ar": 475000
+      }
+    },
+    {
+      "periodo": "2027-03",
+      "fuente": "PAGOS",
+      "referencia": "REP-PAGOS-2027-03",
+      "conocido": "2027-04-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "ap": 275000
+      }
+    },
+    {
+      "periodo": "2027-03",
+      "fuente": "INVENTARIO",
+      "referencia": "REP-INVENTARIO-2027-03",
+      "conocido": "2027-04-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "units": 130
+      }
+    },
+    {
+      "periodo": "2027-03",
+      "fuente": "CONTABILIDAD",
+      "referencia": "REP-CONTABILIDAD-2027-03",
+      "conocido": "2027-04-01",
+      "identity": {
+        "nombre": "ENVAPACK DEMO",
+        "producto": "CJ-COR-01 | Caja de cartón corrugado 40 × 30 × 25 cm",
+        "moneda": "PEN"
+      },
+      "base_sha256": "7c3b30b4976c3a65d568f02548248bdbb2ad6d2f295526d3dda6d866cc33a59a",
+      "valores": {
+        "fixed": 867500,
+        "equity": 1647600
+      }
+    }
+  ]
+}
