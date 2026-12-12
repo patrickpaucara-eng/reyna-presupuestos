@@ -1,0 +1,33 @@
+name: REYNA MONO2 - arranque limpio
+on:
+  push:
+    branches: ['qa/mono2-windows-02b6e954']
+    paths: ['qa-mono2-cierre/**', '.github/workflows/windows-mono2-02b6e954.yml']
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Extraer ZIP y verificar un solo candidato
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = (Resolve-Path './qa-mono2-cierre/REYNA_MONO2_Prueba.zip').Path
+          $expectedZip = '7f0d855c53c724d3cf2dfbba89aeb120c6873550e5f7b0e6c9f7b31ffa0afad8'
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant() -ne $expectedZip) { throw 'Test ZIP checksum differs' }
+          $work = Join-Path $env:RUNNER_TEMP ('REYNA MONO2 ' + [guid]::NewGuid().ToString('n'))
+          Expand-Archive -LiteralPath $zip -DestinationPath $work
+          $expectedExe = '29019f1b4136889afa47d997f3dee15c738c26c9d0154682adeb0bd21d4f607e'
+          $expectedHtml = '02b6e9546ada05d4ad3b1c57dae4146dbf458bab0b53507c344017e7a266ceb5'
+          $output = Join-Path $work 'reporte'
+          & (Join-Path $work 'validar-en-windows.ps1') -Exe (Join-Path $work 'ReynaPresupuestos.exe') -ExeSHA256 $expectedExe -HtmlSHA256 $expectedHtml -OutDir $output
+          if (!$?) { throw 'Acceptance did not finish' }
+          $report = Get-Content -Raw -LiteralPath (Join-Path $output 'WINDOWS_RECEIPT.json') | ConvertFrom-Json
+          if ($report.status -ne 'PASS_WINDOWS_COLD_DEFAULT_LAUNCH_AND_EDGE_DEPLOYED_HTML' -or $report.html_sha256 -ne $expectedHtml -or $report.exe_sha256 -ne $expectedExe) { throw 'Missing exact Windows acceptance receipt' }
+          Write-Output ('ZIP SHA-256: '+$expectedZip)
+          $report | ConvertTo-Json
