@@ -1,0 +1,58 @@
+name: Validate exact REYNA 2150 executable
+on:
+  push:
+    branches: ['qa/mono2-2150-cdc16beb']
+    paths:
+      - '.github/workflows/windows-reyna-2150.yml'
+      - 'qa-reyna-2150/**'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Start exact EXE and extract exact embedded HTML
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expectedExe = 'cdc16beb7b3c7a4b7406a0ff1ab3273e909ebc3614c5270416613efea8865377'
+          $expectedHtml = '25fadc8278f8bd4a4c62bc4258e1dbd996986b6cf722b51d82ba148e9ea36b46'
+          $exe = (Resolve-Path -LiteralPath 'qa-reyna-2150/ReynaPresupuestos_2150.exe').Path
+          $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+          if($actual -ne $expectedExe){throw 'Unexpected binary'}
+          Write-Host "exe.sha256=$actual"
+          $receipt = Join-Path $env:RUNNER_TEMP 'reyna-corte10-selftest.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test',$expectedHtml,('"' + $receipt + '"')) -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Get-Content $receipt; throw 'Native EXE self-test failed' }
+          Get-Content $receipt
+          $a = [System.Reflection.Assembly]::LoadFile($exe)
+          $s = $a.GetManifestResourceStream('REYNA.Presupuestos.html')
+          if ($null -eq $s) { throw 'Expected manifest resource is absent' }
+          $path = Join-Path $env:RUNNER_TEMP 'reyna-corte10-exact.html'
+          $f = [System.IO.File]::Create($path)
+          try { $s.CopyTo($f) } finally { $f.Dispose(); $s.Dispose() }
+          $actualHtml = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
+          if ($actualHtml -ne $expectedHtml) { throw 'Unexpected HTML' }
+          Write-Host "html.sha256=$actualHtml"
+      - name: Exercise exact HTML in Edge with HTTP blocked
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $edge = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Microsoft/Edge/Application/msedge.exe'),
+            (Join-Path $env:ProgramFiles 'Microsoft/Edge/Application/msedge.exe')
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$edge) { throw 'Microsoft Edge not found' }
+          $node = (Get-Command node).Source
+          $netApi = & $node -p "typeof WebSocket"
+          if ($netApi -ne 'function') {
+            $cached = Get-ChildItem -Path (Join-Path $env:RUNNER_TOOL_CACHE 'node') -Directory | Where-Object { [version]$_.Name -ge [version]'22.0.0' } | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+            if (!$cached) { throw 'Node with built-in WebSocket not found' }
+            $node = Join-Path $cached.FullName 'x64/node.exe'
+          }
+          & $node qa-reyna-2150/reyna-2150-edge.cjs $edge (Join-Path $env:RUNNER_TEMP 'reyna-corte10-exact.html')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
